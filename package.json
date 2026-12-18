@@ -9,10 +9,12 @@
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "build": "npm run typecheck && vite build --config frontend/vite.config.ts",
-    "typecheck": "npm run typecheck:frontend && npm run typecheck:contracts",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:contracts && npm run typecheck:backend",
     "typecheck:frontend": "tsc --noEmit -p frontend/tsconfig.json",
     "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
+    "typecheck:backend": "tsc --noEmit -p backend/tsconfig.json",
     "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
+    "test:engines": "tsc -p backend/tsconfig.json && node --test tests/engines/*.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts",
     "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs"
   },
