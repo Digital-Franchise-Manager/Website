@@ -14,7 +14,11 @@ This document records the initial repository foundation and current implementati
 - `backend/core/sports/drl/shared/players/`: canonical player identity types and effective-dated external identity mapping.
 - `backend/core/sports/drl/shared/statistics/`: validated provider-statistic normalisation, deduplication, quarantine and immutable snapshot envelope preparation.
 - `backend/core/sports/drl/shared/points/`: deterministic, versioned shared player-match scoring calculations.
+- `backend/core/sports/drl/shared/fixtures/`: deterministic round-robin fixture generation, bye markers and result validation.
 - `backend/core/sports/drl/classic/pricing/`: Classic-only player price, Magic Number and break-even calculations.
+- `backend/core/sports/drl/classic/rankings/`: Classic Cup ladder calculations and configurable tiebreakers.
+- `backend/core/sports/drl/draft/rankings/`: independent Draft Premiership ladder calculations.
+- `backend/core/sports/drl/draft/engine/`: Draft order, snake/linear turns, pick validation and immutable draft state transitions.
 - `packages/contracts/`: shared, runtime-validated API and data contracts.
 - `supabase/functions/`: trusted server-side Edge Function source; deployment is separate and requires explicit approval.
 - `tests/`: contract, security and deterministic engine verification.
