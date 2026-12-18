@@ -36,7 +36,6 @@ export default function PlayingFieldModel() {
           {MEDIA_RESTRAINING_LINES.map(line => (
             <line key={line.x} x1={line.x} y1="0" x2={line.x} y2="116" className="field-media-line" />
           ))}
-          <rect x=".35" y=".35" width="67.3" height="115.3" fill="none" stroke="#fff" strokeWidth=".3" />
           <line x1="0" y1="8" x2="68" y2="8" className="field-goal-line" />
           <line x1="0" y1="108" x2="68" y2="108" className="field-goal-line" />
           <line x1="0" y1="0" x2="68" y2="0" className="field-boundary-line" />
