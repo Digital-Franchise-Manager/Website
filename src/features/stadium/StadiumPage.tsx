@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import PlayingFieldModel from './field/PlayingFieldModel';
 import GrandstandConfiguration from './grandstand/GrandstandConfiguration';
+import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
+import { amenityAssetRecords } from './amenities/amenitiesModel';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -34,13 +36,7 @@ const grandstandRecords = [
   { name: 'Seating inventory', detail: 'Seat types, allocations and verified capacity', status: 'Not configured', icon: '▥' },
 ];
 
-const amenityRecords = [
-  { name: 'Public toilets', detail: 'Public convenience areas and accessibility', status: 'Not configured', icon: '⌂' },
-  { name: 'Food and beverage', detail: 'Kiosks, catering and spectator service points', status: 'Not configured', icon: '♨' },
-  { name: 'First aid points', detail: 'Spectator first aid and emergency support points', status: 'Not configured', icon: '+' },
-  { name: 'Accessible viewing', detail: 'Accessible spectator viewing and amenities', status: 'Not configured', icon: '◇' },
-  { name: 'Family and community areas', detail: 'Designated family and community spaces', status: 'Not configured', icon: '⌂' },
-];
+const amenityRecords = amenityAssetRecords;
 
 const facilityRecords = [
   { name: 'Home team change rooms', detail: 'Player preparation and team facilities', status: 'Not configured', icon: '♙' },
@@ -216,6 +212,8 @@ export default function StadiumPage() {
                 <FieldConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'stands' ? (
                 <GrandstandConfiguration onSelect={setSelectedRecord} />
+              ) : activeSection === 'amenities' ? (
+                <AmenitiesConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
