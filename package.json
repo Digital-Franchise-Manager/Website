@@ -13,7 +13,7 @@
     "typecheck:frontend": "tsc --noEmit -p frontend/tsconfig.json",
     "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
     "typecheck:backend": "tsc --noEmit -p backend/tsconfig.json",
-    "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
+    "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs && npm run test:engines",
     "test:engines": "tsc -p backend/tsconfig.json && node --test tests/engines/*.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts",
     "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs"
