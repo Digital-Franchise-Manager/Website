@@ -2,10 +2,10 @@ import { useState } from 'react';
 import PlayingFieldModel from './field/PlayingFieldModel';
 import GrandstandConfiguration from './grandstand/GrandstandConfiguration';
 import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
-import { amenityAssetRecords } from './amenities/amenitiesModel';
 import FacilitiesConfiguration from './facilities/FacilitiesConfiguration';
-import { facilityAssetRecords } from './facilities/facilitiesModel';
 import StaffConfiguration, { getStaffRole } from './staff/StaffConfiguration';
+import AssetsConfiguration from './assets/AssetsConfiguration';
+import { getAssetRecord } from './assets/assetModel';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -27,31 +27,6 @@ const sections: SectionDefinition[] = [
   { id: 'assets', title: 'Assets', description: 'Complete stadium infrastructure and equipment register.', icon: '▣' },
   { id: 'staff', title: 'Staff', description: 'Stadium personnel, roles and operational assignments.', icon: '♙' },
 ];
-
-const fieldRecords = [
-  { name: 'Playing surface', detail: 'Turf condition and surface specification', status: 'Not configured', icon: '▧' },
-  { name: 'Field markings', detail: 'Playing dimensions and line-marking plan', status: 'Awaiting standards', icon: '⌗' },
-  { name: 'Drainage system', detail: 'Surface water management and drainage', status: 'Not configured', icon: '⌁' },
-];
-
-const grandstandRecords = [
-  { name: 'Grandstand structure', detail: 'Seating, access and structural information', status: 'Not configured', icon: '▥' },
-  { name: 'Seating inventory', detail: 'Seat types, allocations and verified capacity', status: 'Not configured', icon: '▥' },
-];
-
-const amenityRecords = amenityAssetRecords;
-
-const facilityRecords = facilityAssetRecords;
-
-const equipmentRecords = [
-  { name: 'Lighting system', detail: 'Field illumination and control systems', status: 'Not configured', icon: '☼' },
-  { name: 'Scoreboard', detail: 'Match display and stadium information', status: 'Not configured', icon: '▣' },
-  { name: 'Sound system', detail: 'Public address and audio equipment', status: 'Not configured', icon: '♫' },
-  { name: 'Security equipment', detail: 'Installed safety and security equipment', status: 'Not configured', icon: '◇' },
-  { name: 'Maintenance equipment', detail: 'Groundskeeping and facility maintenance equipment', status: 'Not configured', icon: '⚒' },
-];
-
-const allAssetRecords = [...fieldRecords, ...grandstandRecords, ...amenityRecords, ...facilityRecords, ...equipmentRecords];
 
 const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intro: string }> = {
   overview: {
@@ -101,16 +76,7 @@ export default function StadiumPage() {
   const [selectedRecord, setSelectedRecord] = useState<string | null>(null);
   const current = sectionCopy[activeSection];
   const selectedStaffRole = activeSection === 'staff' && selectedRecord ? getStaffRole(selectedRecord) : undefined;
-
-  const visibleRecords = activeSection === 'field'
-    ? fieldRecords
-    : activeSection === 'stands'
-      ? grandstandRecords
-      : activeSection === 'amenities'
-        ? amenityRecords
-        : activeSection === 'facilities'
-          ? facilityRecords
-          : allAssetRecords;
+  const selectedAssetRecord = activeSection === 'assets' && selectedRecord ? getAssetRecord(selectedRecord) : undefined;
 
   return (
     <div className="stadium-page">
@@ -205,6 +171,8 @@ export default function StadiumPage() {
                 <FacilitiesConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'staff' ? (
                 <StaffConfiguration onSelect={setSelectedRecord} />
+              ) : activeSection === 'assets' ? (
+                <AssetsConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
@@ -225,7 +193,33 @@ export default function StadiumPage() {
             <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedRecord(null)} aria-label="Close record details">×</button></div>
             <span className="stadium-detail-symbol">▥</span>
             <h3>{selectedRecord}</h3>
-            {selectedStaffRole ? (
+            {selectedAssetRecord ? (
+              <>
+                <p>{selectedAssetRecord.description}</p>
+                <div className="stadium-detail-rows">
+                  <div><span>Category</span><b>{selectedAssetRecord.category}</b></div>
+                  <div><span>Asset tag</span><b>{selectedAssetRecord.lifecycle.assetTag}</b></div>
+                  <div><span>Location</span><b>{selectedAssetRecord.lifecycle.location}</b></div>
+                  <div><span>Manufacturer / model</span><b>{selectedAssetRecord.lifecycle.manufacturer} / {selectedAssetRecord.lifecycle.model}</b></div>
+                  <div><span>Serial number</span><b>{selectedAssetRecord.lifecycle.serialNumber}</b></div>
+                  <div><span>Acquisition date / cost</span><b>{selectedAssetRecord.lifecycle.acquisitionDate} / {selectedAssetRecord.lifecycle.acquisitionCost}</b></div>
+                  <div><span>Supplier / ownership</span><b>{selectedAssetRecord.lifecycle.supplier} / {selectedAssetRecord.lifecycle.ownership}</b></div>
+                  <div><span>Warranty / useful life</span><b>{selectedAssetRecord.lifecycle.warranty} / {selectedAssetRecord.lifecycle.usefulLife}</b></div>
+                  <div><span>Depreciation</span><b>{selectedAssetRecord.lifecycle.depreciationMethod}</b></div>
+                  <div><span>Condition / operation</span><b>{selectedAssetRecord.lifecycle.condition} / {selectedAssetRecord.lifecycle.operationalStatus}</b></div>
+                  <div><span>Criticality</span><b>{selectedAssetRecord.lifecycle.criticality}</b></div>
+                  <div><span>Inspection</span><b>{selectedAssetRecord.lifecycle.lastInspection} / {selectedAssetRecord.lifecycle.nextInspection}</b></div>
+                  <div><span>Maintenance plan</span><b>{selectedAssetRecord.lifecycle.maintenancePlan}</b></div>
+                  <div><span>Maintenance history</span><b>{selectedAssetRecord.lifecycle.lastMaintenance} / {selectedAssetRecord.lifecycle.nextMaintenance}</b></div>
+                  <div><span>Replacement plan</span><b>{selectedAssetRecord.lifecycle.replacementPlan}</b></div>
+                  <div><span>Disposal record</span><b>{selectedAssetRecord.lifecycle.disposalRecord}</b></div>
+                </div>
+                <div className="staff-detail-responsibilities">
+                  <b>Supporting evidence</b>
+                  <small>{selectedAssetRecord.lifecycle.evidence}</small>
+                </div>
+              </>
+            ) : selectedStaffRole ? (
               <>
                 <p>{selectedStaffRole.purpose}</p>
                 <div className="stadium-detail-rows">
