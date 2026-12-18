@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './stadium.css';
 
-type StadiumSection = 'overview' | 'field' | 'stands' | 'amenities' | 'projects';
+type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
 
 type SectionDefinition = {
   id: StadiumSection;
@@ -11,29 +11,54 @@ type SectionDefinition = {
 };
 
 const sections: SectionDefinition[] = [
-  { id: 'overview', title: 'Overview', description: 'Stadium condition and development summary.', icon: '⌂' },
-  { id: 'field', title: 'Playing field', description: 'Surface, markings, drainage and field compliance.', icon: '▧' },
-  { id: 'stands', title: 'Grandstands', description: 'Seating structures, capacity and spectator areas.', icon: '▥' },
-  { id: 'amenities', title: 'Stadium amenities', description: 'Lighting, scoreboards, access and spectator services.', icon: '◈' },
-  { id: 'projects', title: 'Development projects', description: 'Plan and review future stadium works.', icon: '⚒' },
+  { id: 'overview', title: 'Overview', description: 'Stadium status and management summary.', icon: '⌂' },
+  { id: 'finances', title: 'Finances', description: 'Operating budget, income, expenditure and forecasts.', icon: '$' },
+  { id: 'field', title: 'Playing Field', description: 'Surface, markings, drainage and field compliance.', icon: '▧' },
+  { id: 'stands', title: 'Grandstand', description: 'Seating structures, capacity and spectator areas.', icon: '▥' },
+  { id: 'amenities', title: 'Amenities', description: 'Spectator amenities and match-day services.', icon: '◈' },
+  { id: 'facilities', title: 'Facilities', description: 'Team, operational, medical and public facilities.', icon: '⌂' },
+  { id: 'assets', title: 'Assets', description: 'Complete stadium infrastructure and equipment register.', icon: '▣' },
+  { id: 'staff', title: 'Staff', description: 'Stadium personnel, roles and operational assignments.', icon: '♙' },
 ];
 
 const assetGroups = [
   { name: 'Playing surface', detail: 'Turf condition and surface specification', status: 'Not configured', icon: '▧' },
   { name: 'Field markings', detail: 'Playing dimensions and line-marking plan', status: 'Awaiting standards', icon: '⌗' },
   { name: 'Drainage system', detail: 'Surface water management and drainage', status: 'Not configured', icon: '⌁' },
-  { name: 'North grandstand', detail: 'Seating, access and structural information', status: 'Not configured', icon: '▥' },
-  { name: 'South grandstand', detail: 'Seating, access and structural information', status: 'Not configured', icon: '▥' },
+  { name: 'Grandstand structure', detail: 'Seating, access and structural information', status: 'Not configured', icon: '▥' },
+  { name: 'Seating inventory', detail: 'Seat types, allocations and verified capacity', status: 'Not configured', icon: '▥' },
   { name: 'Lighting system', detail: 'Field illumination and control systems', status: 'Not configured', icon: '☼' },
   { name: 'Scoreboard', detail: 'Match display and stadium information', status: 'Not configured', icon: '▣' },
-  { name: 'Spectator amenities', detail: 'Amenities, accessibility and circulation', status: 'Not configured', icon: '⌂' },
+  { name: 'Sound system', detail: 'Public address and audio equipment', status: 'Not configured', icon: '♫' },
+];
+
+const facilityRecords = [
+  { name: 'Home team change rooms', detail: 'Player preparation and team facilities', status: 'Not configured', icon: '♙' },
+  { name: 'Away team change rooms', detail: 'Visiting team preparation facilities', status: 'Not configured', icon: '♙' },
+  { name: 'Officials rooms', detail: 'Match officials and referee facilities', status: 'Not configured', icon: '▣' },
+  { name: 'Medical room', detail: 'First aid and player medical facilities', status: 'Not configured', icon: '+' },
+  { name: 'Media facilities', detail: 'Press, broadcast and media work areas', status: 'Not configured', icon: '▤' },
+  { name: 'Public concourse', detail: 'Spectator circulation and access areas', status: 'Not configured', icon: '⌂' },
+];
+
+const staffRecords = [
+  { name: 'Stadium manager', detail: 'Overall stadium operations and accountability', status: 'Position unassigned', icon: '♙' },
+  { name: 'Groundskeeping team', detail: 'Playing surface care and field preparation', status: 'Position unassigned', icon: '♧' },
+  { name: 'Facilities team', detail: 'Building services, maintenance and inspections', status: 'Position unassigned', icon: '⚒' },
+  { name: 'Match-day operations', detail: 'Event readiness and operational coordination', status: 'Position unassigned', icon: '◷' },
+  { name: 'Safety and security', detail: 'Safety procedures and security coordination', status: 'Position unassigned', icon: '◇' },
 ];
 
 const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intro: string }> = {
   overview: {
     eyebrow: 'STADIUM COMMAND',
     title: 'Your home ground.',
-    intro: 'A central management view of the stadium, its infrastructure and future development.',
+    intro: 'A central management view of stadium operations, finances, infrastructure, personnel and development.',
+  },
+  finances: {
+    eyebrow: 'STADIUM FINANCIAL MANAGEMENT',
+    title: 'Stadium finances.',
+    intro: 'Manage stadium-specific budgets, operating income, expenditure, maintenance costs and financial forecasts. These finances remain separate from franchise treasury and fantasy competition banks.',
   },
   field: {
     eyebrow: 'FIELD MANAGEMENT',
@@ -42,18 +67,28 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
   },
   stands: {
     eyebrow: 'SPECTATOR INFRASTRUCTURE',
-    title: 'Grandstands.',
-    intro: 'Manage each stand as an independent stadium asset, including seating, accessibility, structural condition and verified capacity.',
+    title: 'Grandstand.',
+    intro: 'Manage the grandstand as a stadium facility, including seating, accessibility, structural condition and verified capacity.',
   },
   amenities: {
-    eyebrow: 'STADIUM SYSTEMS',
-    title: 'Amenities & systems.',
-    intro: 'Manage the operational systems and spectator amenities that support match-day activity.',
+    eyebrow: 'SPECTATOR AMENITIES',
+    title: 'Amenities.',
+    intro: 'Manage spectator amenities and match-day services, including accessibility, public conveniences and visitor support.',
   },
-  projects: {
-    eyebrow: 'CAPITAL DEVELOPMENT',
-    title: 'Development projects.',
-    intro: 'Review proposed improvements and future construction. Project costs, approvals and financial commitments must be server-authoritative.',
+  facilities: {
+    eyebrow: 'STADIUM FACILITIES',
+    title: 'Facilities.',
+    intro: 'Manage the operational spaces that support teams, officials, medical services, media and the public.',
+  },
+  assets: {
+    eyebrow: 'STADIUM ASSET REGISTER',
+    title: 'Assets.',
+    intro: 'Maintain the central register of stadium infrastructure, equipment, specifications, condition assessments and supporting documentation.',
+  },
+  staff: {
+    eyebrow: 'STADIUM PERSONNEL',
+    title: 'Staff.',
+    intro: 'Manage stadium roles, personnel records, responsibilities and operational assignments. Staff records remain unassigned until verified information is entered.',
   },
 };
 
@@ -62,13 +97,17 @@ export default function StadiumPage() {
   const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
   const current = sectionCopy[activeSection];
 
-  const visibleAssets = activeSection === 'field'
+  const visibleRecords = activeSection === 'field'
     ? assetGroups.slice(0, 3)
     : activeSection === 'stands'
       ? assetGroups.slice(3, 5)
       : activeSection === 'amenities'
         ? assetGroups.slice(5)
-        : assetGroups;
+        : activeSection === 'facilities'
+          ? facilityRecords
+          : activeSection === 'staff'
+            ? staffRecords
+            : assetGroups;
 
   return (
     <div className="stadium-page">
@@ -86,7 +125,7 @@ export default function StadiumPage() {
       </section>
 
       <div className="stadium-layout">
-        <aside className="stadium-nav" aria-label="Stadium sections">
+        <aside className="stadium-nav" aria-label="Stadium management sections">
           <span className="eyebrow">STADIUM MANAGEMENT</span>
           {sections.map(section => (
             <button
@@ -103,7 +142,7 @@ export default function StadiumPage() {
           ))}
           <div className="stadium-nav-note">
             <b>Stand-alone module</b>
-            <p>Stadium infrastructure is managed independently from franchise commercial assets and fantasy competition banks.</p>
+            <p>Stadium operations and finances are managed independently from franchise commercial assets and fantasy competition banks.</p>
           </div>
         </aside>
 
@@ -119,8 +158,19 @@ export default function StadiumPage() {
                 <Metric label="Playing surface" value="—" note="Specification not recorded" />
                 <Metric label="Stadium condition" value="—" note="Assessment outstanding" />
               </div>
-              <div className="stadium-asset-heading"><div><span className="eyebrow">INFRASTRUCTURE REGISTER</span><h3>Stadium assets</h3></div><span>{assetGroups.length.toString().padStart(2, '0')} CATEGORIES</span></div>
-              <AssetGrid assets={assetGroups} onSelect={setSelectedAsset} />
+              <div className="stadium-asset-heading"><div><span className="eyebrow">MANAGEMENT AREAS</span><h3>Stadium management</h3></div><span>08 SECTIONS</span></div>
+              <div className="stadium-asset-grid">
+                {sections.filter(section => section.id !== 'overview').map((section, index) => (
+                  <button type="button" className="stadium-asset-card" key={section.id} onClick={() => setActiveSection(section.id)}>
+                    <span className="stadium-asset-icon">{section.icon}</span>
+                    <span className="stadium-asset-index">0{index + 1}</span>
+                    <b>{section.title}</b>
+                    <small>{section.description}</small>
+                    <span className="stadium-asset-status">Management area</span>
+                    <i>Open section ↗</i>
+                  </button>
+                ))}
+              </div>
             </>
           )}
 
@@ -128,21 +178,26 @@ export default function StadiumPage() {
             <>
               <div className="stadium-section-heading">
                 <div><span className="eyebrow">{current.eyebrow}</span><h3>{sections.find(item => item.id === activeSection)?.title}</h3></div>
-                <span className="stadium-status-pill">CONFIGURATION PENDING</span>
+                <span className="stadium-status-pill">{activeSection === 'finances' ? 'FINANCIAL RECORDS NOT CONNECTED' : 'CONFIGURATION PENDING'}</span>
               </div>
-              {activeSection === 'projects' ? (
-                <div className="stadium-empty-projects">
-                  <span className="project-symbol">⚒</span>
-                  <h3>No approved projects</h3>
-                  <p>Construction proposals will appear here after the project workflow, approvals and financial controls are connected.</p>
-                  <span className="subtle-tag">PROJECT REGISTER NOT CONNECTED</span>
-                </div>
-              ) : (
+              {activeSection === 'finances' ? (
                 <>
-                  <AssetGrid assets={visibleAssets} onSelect={setSelectedAsset} />
+                  <div className="stadium-metrics">
+                    <Metric label="Operating budget" value="—" note="No approved budget recorded" />
+                    <Metric label="Operating income" value="—" note="No income records connected" />
+                    <Metric label="Operating expenditure" value="—" note="No expenditure records connected" />
+                  </div>
                   <div className="stadium-compliance-note">
                     <span>i</span>
-                    <p><b>Standards and compliance:</b> technical specifications, field geometry, structural requirements and accessibility rules must be validated against the applicable authoritative standards before any construction or compliance status is displayed.</p>
+                    <p><b>Financial controls:</b> stadium finances will have their own ledger and reporting. No figures are displayed until verified records and server-authoritative financial controls are connected.</p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <AssetGrid assets={visibleRecords} onSelect={setSelectedAsset} />
+                  <div className="stadium-compliance-note">
+                    <span>i</span>
+                    <p><b>Records and verification:</b> technical specifications, structural requirements, accessibility rules, staff details and operating statuses must be validated before being treated as authoritative records.</p>
                   </div>
                 </>
               )}
@@ -154,10 +209,10 @@ export default function StadiumPage() {
       {selectedAsset && (
         <div className="stadium-detail-backdrop" onClick={() => setSelectedAsset(null)}>
           <aside className="stadium-detail-panel" onClick={event => event.stopPropagation()}>
-            <div className="stadium-detail-top"><span className="eyebrow">STADIUM ASSET RECORD</span><button type="button" onClick={() => setSelectedAsset(null)} aria-label="Close asset details">×</button></div>
+            <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedAsset(null)} aria-label="Close record details">×</button></div>
             <span className="stadium-detail-symbol">▥</span>
             <h3>{selectedAsset}</h3>
-            <p>Asset configuration and verified operating information will be maintained in this record.</p>
+            <p>Configuration and verified operating information will be maintained in this record.</p>
             <div className="stadium-detail-rows">
               <div><span>Configuration</span><b>Not configured</b></div>
               <div><span>Condition assessment</span><b>Not recorded</b></div>
@@ -176,7 +231,7 @@ function Metric({ label, value, note }: { label: string; value: string; note: st
   return <div className="stadium-metric"><span>{label}</span><b>{value}</b><small>{note}</small></div>;
 }
 
-function AssetGrid({ assets, onSelect }: { assets: typeof assetGroups; onSelect: (name: string) => void }) {
+function AssetGrid({ assets, onSelect }: { assets: { name: string; detail: string; status: string; icon: string }[]; onSelect: (name: string) => void }) {
   return (
     <div className="stadium-asset-grid">
       {assets.map((asset, index) => (
