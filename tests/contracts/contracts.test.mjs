@@ -41,11 +41,12 @@ test("validates and normalises franchise display names", () => {
   });
   assert.equal(validateFranchiseDisplayName("AB").issue, "too_short");
   assert.equal(validateFranchiseDisplayName("A".repeat(49)).issue, "too_long");
-  assert.equal(validateFranchiseDisplayName(""), {
+  assert.deepEqual(validateFranchiseDisplayName(""), {
     valid: false,
     normalised: "",
     issue: "required"
   });
   assert.equal(validateFranchiseDisplayName("Club<script>").issue, "invalid_characters");
   assert.equal(validateFranchiseDisplayName("Café United").valid, true);
+  assert.equal(validateFranchiseDisplayName(null).issue, "required");
 });
