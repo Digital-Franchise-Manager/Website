@@ -18,7 +18,7 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--pitch); }
 button, a { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 .app-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0,1fr); }
 .sidebar { background: #0d120e; border-right: 1px solid var(--line); padding: 28px 18px 20px; display: flex; flex-direction: column; min-height: 100vh; }
 .brand-lockup { display: flex; align-items: center; gap: 11px; color: var(--white); text-decoration: none; padding: 4px 7px 34px; }
@@ -91,6 +91,27 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
 .feature-list { display: grid; gap: 8px; padding: 13px 0 18px; margin-bottom: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #c7d0c8; font-size: 11px; }
 .feature-list span:before { content: "—"; color: var(--lime); margin-right: 8px; }
 .intro-copy { max-width: 760px; }
+.franchise-form-panel, .franchise-profile-panel, .franchise-next-steps { padding: 24px; border: 1px solid var(--line); border-radius: 11px; background: #121914; }
+.franchise-form-panel .intro-copy { margin: 0 0 22px; }
+.franchise-form { display: grid; gap: 10px; max-width: 560px; }
+.franchise-form label { color: #e6eee6; font-size: 12px; font-weight: 750; }
+.franchise-form input { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid #3b493d; border-radius: 7px; background: #0b100c; color: var(--white); font: inherit; font-size: 14px; }
+.franchise-form input[aria-invalid="true"] { border-color: #e18a79; }
+.field-help, .field-error { margin: 0; font-size: 11px; line-height: 1.5; }
+.field-help { color: var(--muted); }
+.field-error { color: #ffb3a5; }
+.primary-action, .secondary-action { width: fit-content; min-height: 43px; padding: 0 17px; border-radius: 7px; font-size: 12px; font-weight: 800; }
+.primary-action { margin-top: 10px; border: 1px solid var(--lime); background: var(--lime); color: var(--pitch); }
+.primary-action:hover { background: #d0ff45; }
+.secondary-action { margin-top: 18px; border: 1px solid #647665; background: #17221a; color: var(--white); }
+.secondary-action:hover { border-color: var(--lime); }
+.franchise-profile-panel { display: flex; align-items: center; gap: 20px; background: linear-gradient(115deg,#173d2a,#122017); }
+.franchise-profile-copy .eyebrow { margin: 0 0 7px; color: var(--lime); }
+.franchise-profile-copy h3 { margin: 0; font-size: clamp(20px,3vw,28px); overflow-wrap: anywhere; }
+.franchise-profile-copy p:last-child { max-width: 650px; color: #b6c4b8; font-size: 12px; line-height: 1.65; }
+.franchise-next-steps { margin-top: 16px; }
+.franchise-next-steps h3 { margin: 0 0 12px; font-size: 14px; }
+.franchise-next-steps ul { margin: 0; padding-left: 20px; color: #b6c4b8; font-size: 12px; line-height: 1.9; }
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 210px minmax(0,1fr); }
   .workspace-grid, .module-grid, .info-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -122,6 +143,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--lime); outline-
   .franchise-banner h2 { font-size: 20px; }
   .initial-badge { width: 48px; height: 48px; font-size: 15px; }
   .competition-card { padding: 19px; }
+  .franchise-form-panel, .franchise-profile-panel, .franchise-next-steps { padding: 18px; }
+  .franchise-profile-panel { align-items: flex-start; flex-direction: column; }
+  .primary-action, .secondary-action { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
