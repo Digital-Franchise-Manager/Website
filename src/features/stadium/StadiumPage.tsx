@@ -3,6 +3,8 @@ import PlayingFieldModel from './field/PlayingFieldModel';
 import GrandstandConfiguration from './grandstand/GrandstandConfiguration';
 import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
 import { amenityAssetRecords } from './amenities/amenitiesModel';
+import FacilitiesConfiguration from './facilities/FacilitiesConfiguration';
+import { facilityAssetRecords } from './facilities/facilitiesModel';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -38,14 +40,7 @@ const grandstandRecords = [
 
 const amenityRecords = amenityAssetRecords;
 
-const facilityRecords = [
-  { name: 'Home team change rooms', detail: 'Player preparation and team facilities', status: 'Not configured', icon: '♙' },
-  { name: 'Away team change rooms', detail: 'Visiting team preparation facilities', status: 'Not configured', icon: '♙' },
-  { name: 'Officials rooms', detail: 'Match officials and referee facilities', status: 'Not configured', icon: '▣' },
-  { name: 'Medical room', detail: 'Player first aid and medical facilities', status: 'Not configured', icon: '+' },
-  { name: 'Media facilities', detail: 'Press, broadcast and media work areas', status: 'Not configured', icon: '▤' },
-  { name: 'Public concourse', detail: 'Spectator circulation and access areas', status: 'Not configured', icon: '⌂' },
-];
+const facilityRecords = facilityAssetRecords;
 
 const equipmentRecords = [
   { name: 'Lighting system', detail: 'Field illumination and control systems', status: 'Not configured', icon: '☼' },
@@ -214,6 +209,8 @@ export default function StadiumPage() {
                 <GrandstandConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'amenities' ? (
                 <AmenitiesConfiguration onSelect={setSelectedRecord} />
+              ) : activeSection === 'facilities' ? (
+                <FacilitiesConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
