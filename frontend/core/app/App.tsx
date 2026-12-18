@@ -2,6 +2,7 @@ import { useState } from "react";
 import Navigation, { type SectionId } from "./navigation/Navigation";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
+import ProtectedRoute from "../identity/ProtectedRoute";
 import DrlGateway from "../sports/drl";
 
 const sectionTitles: Record<SectionId, string> = {
@@ -38,11 +39,11 @@ export default function App() {
           </div>
           <div className="topbar-meta">
             <span className="environment-label">FOUNDATION</span>
-            <button className="avatar-button" type="button" aria-label="Account menu">DF</button>
+            <button className="avatar-button" type="button" aria-label="Open account" onClick={() => setActiveSection("account")}>DF</button>
           </div>
         </header>
 
-        {activeSection === "overview" && (
+        {activeSection === "overview" ? (
           <section className="page-content">
             <div className="welcome-panel">
               <div className="welcome-copy">
@@ -52,9 +53,7 @@ export default function App() {
                   One home for franchise management and independent digital sports competitions.
                 </p>
               </div>
-              <div className="welcome-emblem" aria-hidden="true">
-                <span>DFM</span><i />
-              </div>
+              <div className="welcome-emblem" aria-hidden="true"><span>DFM</span><i /></div>
             </div>
 
             <div className="section-heading">
@@ -64,38 +63,37 @@ export default function App() {
 
             <div className="workspace-grid">
               <button className="workspace-card" onClick={() => setActiveSection("franchise")} type="button">
-                <span className="card-kicker">01 / ORGANISATION</span>
-                <span className="card-icon">⌂</span>
+                <span className="card-kicker">01 / ORGANISATION</span><span className="card-icon">⌂</span>
                 <strong>Franchise HQ</strong>
                 <span className="card-description">Identity, facilities, assets, staff and franchise operations.</span>
                 <span className="card-link">Open workspace <b>↗</b></span>
               </button>
               <button className="workspace-card" onClick={() => setActiveSection("drl")} type="button">
-                <span className="card-kicker">02 / SPORTS</span>
-                <span className="card-icon">◎</span>
+                <span className="card-kicker">02 / SPORTS</span><span className="card-icon">◎</span>
                 <strong>Digital Rugby League</strong>
                 <span className="card-description">Enter the separate Classic Cup and Draft Premiership systems.</span>
                 <span className="card-link">Open gateway <b>↗</b></span>
               </button>
               <button className="workspace-card workspace-card-muted" onClick={() => setActiveSection("account")} type="button">
-                <span className="card-kicker">03 / PERSONAL</span>
-                <span className="card-icon">◉</span>
+                <span className="card-kicker">03 / PERSONAL</span><span className="card-icon">◉</span>
                 <strong>Account & identity</strong>
                 <span className="card-description">Account security and private profile settings.</span>
-                <span className="card-link">View foundation <b>↗</b></span>
+                <span className="card-link">View account <b>↗</b></span>
               </button>
             </div>
 
             <div className="notice-panel">
               <span className="notice-symbol">i</span>
-              <div><strong>Development foundation</strong><p>This interface is the first structural milestone. Live accounts, franchise records, competition data and database connections are not active yet.</p></div>
+              <div><strong>Development foundation</strong><p>Authentication source is implemented, but public environment configuration, profile provisioning and the franchise API deployment remain outstanding.</p></div>
             </div>
           </section>
-        )}
+        ) : null}
 
-        {activeSection === "franchise" && <FranchiseOverview />}
-        {activeSection === "drl" && <DrlGateway />}
-        {activeSection === "account" && <IdentityOverview />}
+        {activeSection === "franchise" ? (
+          <ProtectedRoute><FranchiseOverview /></ProtectedRoute>
+        ) : null}
+        {activeSection === "drl" ? <DrlGateway /> : null}
+        {activeSection === "account" ? <IdentityOverview /> : null}
       </main>
     </div>
   );
