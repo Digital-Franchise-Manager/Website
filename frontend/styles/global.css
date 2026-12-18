@@ -177,3 +177,41 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .account-facts div { align-items: flex-start; flex-direction: column; gap: 5px; }
   .account-facts dd { text-align: left; overflow-wrap: anywhere; }
 }
+
+/* DRL Classic and Draft roster builders */
+.back-link { margin: 18px clamp(16px,4vw,58px) 0; padding: 8px 0; border: 0; background: transparent; color: var(--lime); font-size: 12px; font-weight: 800; }
+.roster-page { padding-top: 12px; }
+.roster-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 20px 0; }
+.roster-summary > div { display: grid; gap: 5px; padding: 16px; border: 1px solid var(--line); border-radius: 9px; background: #121914; }
+.roster-summary strong { color: var(--lime); font-size: 21px; }
+.roster-summary span { color: var(--muted); font-size: 10px; }
+.roster-section { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #101611; }
+.roster-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: #17221a; }
+.roster-section-heading h3 { margin: 0; font-size: 14px; }
+.roster-section-heading span { color: var(--muted); font-size: 10px; }
+.roster-table { display: grid; }
+.roster-row { display: grid; grid-template-columns: 90px minmax(100px,1fr) minmax(105px,150px) auto; align-items: center; gap: 10px; padding: 9px 13px; border-bottom: 1px solid var(--line); }
+.roster-row:last-child { border-bottom: 0; }
+.roster-row > label:first-child { color: var(--lime); font-size: 11px; font-weight: 800; }
+.roster-row input:not([type="checkbox"]), .roster-row select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid #3b493d; border-radius: 6px; background: #0b100c; color: var(--white); font: inherit; font-size: 12px; }
+.roster-row select { color: #dbe5dc; }
+.emergency-toggle { display: flex; align-items: center; gap: 6px; color: #cbd5cb; font-size: 10px; white-space: nowrap; }
+.emergency-toggle input { accent-color: var(--lime); width: 16px; height: 16px; }
+.roster-validation { margin-top: 18px; padding: 16px; border: 1px solid rgba(225,138,121,.35); border-radius: 9px; background: rgba(225,138,121,.06); }
+.roster-validation strong { color: #ffb3a5; font-size: 12px; }
+.roster-validation ul { margin: 10px 0 0; padding-left: 19px; color: #d8b4ad; font-size: 11px; line-height: 1.7; }
+.roster-validation p { margin: 8px 0 0; color: #b6c4b8; font-size: 11px; }
+.roster-validation.roster-valid { border-color: rgba(183,240,0,.28); background: rgba(183,240,0,.045); }
+.roster-validation.roster-valid strong { color: var(--lime); }
+.roster-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+@media (max-width: 640px) {
+  .roster-summary { gap: 7px; }
+  .roster-summary > div { padding: 11px 9px; }
+  .roster-summary strong { font-size: 17px; }
+  .roster-summary span { font-size: 9px; }
+  .roster-row { grid-template-columns: 54px minmax(90px,1fr) 100px; gap: 6px; padding: 8px; }
+  .roster-row > label:first-child { font-size: 10px; }
+  .roster-row input:not([type="checkbox"]), .roster-row select { min-height: 40px; padding: 7px 6px; font-size: 11px; }
+  .emergency-toggle { grid-column: 2 / -1; padding: 2px 0 3px; }
+  .roster-actions .secondary-action { width: 100%; }
+}
