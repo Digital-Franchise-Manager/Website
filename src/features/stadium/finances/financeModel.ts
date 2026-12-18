@@ -7,9 +7,9 @@ export type StadiumFinanceRecord = {
   type: FinanceRecordType;
   category: string;
   description: string;
-  amount: null;
+  amountMinorUnits: number | null;
   currency: 'AUD';
-  transactionDate: null;
+  transactionDate: string | null;
   budgetPeriod: string;
   approvalStatus: FinanceApprovalStatus;
   evidence: string;
@@ -20,10 +20,10 @@ export type StadiumFinanceRecord = {
 export type StadiumBudgetPeriod = {
   id: string;
   label: string;
-  startDate: null;
-  endDate: null;
+  startDate: string | null;
+  endDate: string | null;
   status: FinancePeriodStatus;
-  approvedBudget: null;
+  approvedBudgetMinorUnits: number | null;
   approvalReference: string;
 };
 
@@ -106,5 +106,5 @@ export const STADIUM_FINANCE_BOUNDARIES = [
 ] as const;
 
 export function getFinanceDomain(id: string) {
-  return STADIUM_FINANCE_DOMAINS.find(domain => domain.id === id);
+  return STADIUM_FINANCE_DOMAINS.find(domain => domain.id === id || domain.title === id);
 }
