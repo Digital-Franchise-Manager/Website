@@ -1,0 +1,115 @@
+# DFM Visual Foundation — Engineering Handover
+
+**Project:** Digital Franchise Manager  
+**Department:** Visual Arts & UI Design  
+**Status:** Phase 1 foundation / design preview  
+**Branch:** `feat/dfm-visual-foundation`
+
+## 1. Scope
+
+This branch establishes the initial React 19 + TypeScript + Vite frontend shell. It is a presentation prototype, not a connected production application. No backend actions, competition results, balances, player data, authentication, or permissions are simulated as authoritative.
+
+## 2. Local development
+
+Requirements: Node.js 20 or newer.
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+## 3. Corporate design tokens
+
+| Token | Value | Use |
+|---|---|---|
+| Mint Green | `#A8E6CF` | Secondary brand accent, focus and selected surfaces |
+| Lime Green | `#B7F000` | Primary action and key active state |
+| Pitch Black | `#080B08` | Application foundation |
+| Pure White | `#FFFFFF` | High-emphasis text and contrast |
+
+Neutral greens and dark surfaces are used as interface neutrals. Forest Green and Charcoal remain unresolved pending Project Owner palette approval. Franchise-level colours must not override DFM corporate tokens.
+
+Fonts are system-local; the prototype has no remote font dependency.
+
+## 4. Navigation model
+
+Only one contextual navigation list is rendered at a time:
+
+- **Global contexts:** DFM HQ, Franchise, DRL, Account.
+- **Franchise:** Precinct Overview, Chat, Stadium, Facilities, Assets, Staff, Finances, Sports.
+- **Classic:** Overview, Squad, Trades, Bank, Leagues, Rankings, Awards.
+- **Draft:** Overview, Squad, Draft Room, Waivers, Leagues, Rankings, Awards.
+
+Classic and Draft use independent navigation definitions and page namespaces. The Franchise Treasury and Classic Bank are separate destinations.
+
+The default prototype route is the Franchise Precinct.
+
+## 5. Initial screen coverage
+
+| Screen / component | Current implementation |
+|---|---|
+| Global application shell | Header, contextual sidebar, mobile bottom navigation |
+| Franchise Precinct | Conceptual isometric SVG scene and selectable object pins |
+| Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
+| DFM HQ | Overview metrics and quick links |
+| Franchise management | Initial Chat, Stadium, Facilities, Assets, Staff, Finances and Sports destinations |
+| DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
+| Classic Cup | Independent navigation and overview destinations |
+| Draft Premiership | Independent navigation and overview destinations |
+| Account | Initial privacy, security and accessibility destination cards |
+| Notifications | Empty-state placeholder |
+
+The complete screen inventory in the master design handover remains the target. This branch is the initial reusable shell and first screen group, not completion of all listed screens.
+
+## 6. Spatial precinct rules
+
+The precinct SVG is a conceptual navigation illustration. It is not a surveyed site plan and must not be used as a regulation NRL field model. Detailed playing-field geometry must be implemented separately against the NRL construction standard.
+
+Selectable objects open a contextual drawer. Data fields are placeholders until server contracts are supplied.
+
+## 7. Responsive and accessibility baseline
+
+- Mobile-first breakpoints with desktop sidebar and mobile bottom navigation.
+- Touch-friendly controls and safe-area padding.
+- Keyboard-visible focus outlines.
+- Reduced-motion media query.
+- Semantic buttons and labelled navigation regions.
+- Responsive precinct layout, cards and metric grids.
+
+Further accessibility validation, screen-reader testing, landscape testing and browser/device QA remain outstanding.
+
+## 8. Engineering integration boundaries
+
+Backend integration must supply authoritative data for:
+
+- Franchise identity, progression, rank, reputation and membership.
+- Treasury balances, transactions, asset values and project costs.
+- Permissions, staff assignments and contracts.
+- Classic scoring, player prices, break-even, trades and Classic Bank.
+- Draft player ownership, draft order, waivers, roster validation and outcomes.
+- Notifications, messages and moderation outcomes.
+
+A success state must only appear after a successful server response. Do not expose service URLs, private endpoints, database metadata, credentials or secrets in public UI code.
+
+## 9. Known limitations / next work
+
+1. Implement all specified screen destinations and route-level components.
+2. Replace conceptual object metadata with typed API contracts when supplied.
+3. Build the full stadium section detail and construction catalogue.
+4. Add dedicated Classic and Draft league environments.
+5. Implement form validation, confirmation and server-driven loading/error/permission states.
+6. Add unit, component, accessibility and production build tests.
+7. Resolve the final corporate palette with the Project Owner.
+8. Verify on Samsung Galaxy Note20 Ultra 5G / Android 13, iOS Safari, iPad and desktop browsers.
+
+## 10. File map
+
+- `package.json` — project scripts and dependencies.
+- `index.html` — browser entry document.
+- `tsconfig.json` — strict TypeScript configuration.
+- `vite.config.ts` — Vite configuration.
+- `src/main.tsx` — initial application shell, navigation and screen components.
+- `src/styles.css` — design tokens, component styling and responsive rules.
+- `docs/design/DFM-UI-FOUNDATION.md` — this handover.
