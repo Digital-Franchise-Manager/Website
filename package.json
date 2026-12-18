@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=20.19.0" },
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "build": "npm run typecheck && vite build --config frontend/vite.config.ts",
@@ -11,11 +13,13 @@
     "typecheck:frontend": "tsc --noEmit -p frontend/tsconfig.json",
     "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
     "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
-    "preview": "vite preview --config frontend/vite.config.ts"
+    "preview": "vite preview --config frontend/vite.config.ts",
+    "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@supabase/supabase-js": "2.120.1"
   },
   "devDependencies": {
     "@types/react": "^19.0.0",
