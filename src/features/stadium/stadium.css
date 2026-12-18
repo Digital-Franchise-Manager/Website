@@ -1,0 +1,65 @@
+.stadium-page { display: grid; gap: 16px; }
+.stadium-hero { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 185px; padding: 25px 28px; overflow: hidden; border: 1px solid rgba(168,230,207,.18); border-radius: 13px; background: radial-gradient(circle at 82% 45%, rgba(168,230,207,.13), transparent 29%), linear-gradient(110deg, #19271d, #111811 72%); }
+.stadium-hero-copy { max-width: 650px; position: relative; z-index: 1; }
+.stadium-hero h2 { margin: 10px 0 7px; font-size: clamp(27px, 3vw, 37px); letter-spacing: -1.5px; }
+.stadium-hero p { max-width: 620px; margin: 0; color: #a0ada1; font-size: 10px; line-height: 1.8; }
+.stadium-hero-tags { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 17px; color: #91a092; font: 8px var(--mono); letter-spacing: .65px; }
+.stadium-hero-tags span { display: inline-flex; align-items: center; gap: 7px; }
+.stadium-hero-tags i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
+.stadium-hero-mark { position: relative; margin-right: 5%; color: rgba(168,230,207,.14); font-size: 90px; font-weight: 800; letter-spacing: -8px; }
+.stadium-hero-mark span { position: absolute; right: -20px; bottom: 4px; color: var(--lime); font: 10px var(--mono); letter-spacing: 0; }
+.stadium-layout { display: grid; grid-template-columns: minmax(220px, .68fr) minmax(0, 1.8fr); gap: 14px; align-items: start; }
+.stadium-nav, .stadium-workspace { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: linear-gradient(145deg, rgba(20,28,21,.94), rgba(14,19,14,.96)); }
+.stadium-nav > .eyebrow { display: block; padding: 1px 8px 12px; }
+.stadium-nav-item { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 57px; padding: 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; text-align: left; }
+.stadium-nav-item:hover { background: rgba(255,255,255,.035); }
+.stadium-nav-item.active { border-color: rgba(168,230,207,.16); background: rgba(168,230,207,.07); }
+.stadium-nav-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border: 1px solid var(--line); border-radius: 8px; color: var(--mint); font-size: 15px; }
+.stadium-nav-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.stadium-nav-copy b { color: #dce6dc; font-size: 9px; }
+.stadium-nav-copy small { color: #829084; font-size: 8px; line-height: 1.45; }
+.stadium-nav-item > i { color: #819083; font-size: 15px; font-style: normal; }
+.stadium-nav-item.active .stadium-nav-copy b, .stadium-nav-item.active > i { color: var(--mint); }
+.stadium-nav-note { margin-top: 15px; padding: 12px; border: 1px solid rgba(183,240,0,.13); border-radius: 8px; background: rgba(183,240,0,.035); }
+.stadium-nav-note b { color: #d8e3d5; font-size: 9px; }
+.stadium-nav-note p { margin: 6px 0 0; color: #91a092; font-size: 8px; line-height: 1.7; }
+.stadium-workspace { display: grid; gap: 15px; }
+.stadium-section-heading, .stadium-asset-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.stadium-section-heading h3, .stadium-asset-heading h3 { margin: 6px 0 0; color: #e7eee6; font-size: 13px; }
+.stadium-status-pill { padding: 5px 7px; border: 1px solid rgba(183,240,0,.17); border-radius: 5px; color: var(--lime); background: rgba(183,240,0,.05); font: 7px var(--mono); letter-spacing: .45px; }
+.stadium-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.stadium-metric { display: grid; gap: 6px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); }
+.stadium-metric span { color: #91a092; font-size: 8px; }
+.stadium-metric b { color: #edf4eb; font: 21px var(--mono); }
+.stadium-metric small { color: #728073; font-size: 7px; line-height: 1.5; }
+.stadium-asset-heading { margin-top: 3px; }
+.stadium-asset-heading > span { color: #728073; font: 8px var(--mono); }
+.stadium-asset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.stadium-asset-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 150px; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.018); text-align: left; transition: border-color .18s ease, background .18s ease; }
+.stadium-asset-card:hover { border-color: rgba(168,230,207,.28); background: rgba(168,230,207,.035); }
+.stadium-asset-icon { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(168,230,207,.17); border-radius: 8px; background: rgba(168,230,207,.05); color: var(--mint); font-size: 15px; }
+.stadium-asset-index { position: absolute; top: 17px; right: 13px; color: #596759; font: 8px var(--mono); }
+.stadium-asset-card > b { margin-top: 11px; color: #e2ebe1; font-size: 9px; }
+.stadium-asset-card > small { margin-top: 4px; color: #849185; font-size: 7px; line-height: 1.5; }
+.stadium-asset-status { margin-top: 10px; color: #9eaa9f; font: 7px var(--mono); }
+.stadium-asset-card > i { margin-top: 10px; color: var(--mint); font: normal 8px var(--mono); }
+.stadium-empty-projects { display: grid; justify-items: center; align-content: center; min-height: 260px; padding: 25px; border: 1px dashed rgba(168,230,207,.17); border-radius: 9px; text-align: center; }
+.project-symbol { color: var(--mint); font-size: 27px; }
+.stadium-empty-projects h3 { margin: 12px 0 5px; color: #e7eee6; font-size: 14px; }
+.stadium-empty-projects p { max-width: 370px; margin: 0 0 13px; color: #8d9a8e; font-size: 9px; line-height: 1.8; }
+.stadium-compliance-note { display: flex; align-items: flex-start; gap: 9px; padding: 11px; border: 1px solid rgba(183,240,0,.13); border-radius: 8px; background: rgba(183,240,0,.035); }
+.stadium-compliance-note > span { display: grid; place-items: center; width: 16px; height: 16px; flex: 0 0 16px; border: 1px solid rgba(183,240,0,.3); border-radius: 50%; color: var(--lime); font: 9px var(--mono); }
+.stadium-compliance-note p { margin: 0; color: #9ba99b; font-size: 8px; line-height: 1.7; }
+.stadium-compliance-note b { color: #d8e3d5; }
+.stadium-detail-backdrop { position: fixed; z-index: 61; inset: 0; display: flex; justify-content: flex-end; background: rgba(0,0,0,.64); backdrop-filter: blur(3px); }
+.stadium-detail-panel { width: min(410px, 100%); height: 100%; padding: 24px; overflow-y: auto; border-left: 1px solid var(--line); background: #101710; box-shadow: -20px 0 60px rgba(0,0,0,.35); }
+.stadium-detail-top { display: flex; justify-content: space-between; align-items: center; }
+.stadium-detail-top button { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #182119; color: #d6e0d5; font-size: 20px; }
+.stadium-detail-symbol { display: grid; place-items: center; width: 50px; height: 50px; margin-top: 31px; border: 1px solid rgba(168,230,207,.18); border-radius: 12px; background: rgba(168,230,207,.06); color: var(--mint); font-size: 22px; }
+.stadium-detail-panel h3 { margin: 15px 0 7px; color: #eef4ec; font-size: 22px; }
+.stadium-detail-panel > p { color: #91a092; font-size: 10px; line-height: 1.7; }
+.stadium-detail-rows { margin: 23px 0; border-top: 1px solid var(--line); }
+.stadium-detail-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 9px; }
+.stadium-detail-rows span { color: #91a092; }.stadium-detail-rows b { color: #e0e9df; text-align: right; font-weight: 600; }
+@media (max-width: 900px) { .stadium-layout { grid-template-columns: 1fr; }.stadium-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }.stadium-nav > .eyebrow, .stadium-nav-note { grid-column: 1 / -1; }.stadium-nav-item { min-width: 0; }.stadium-nav-copy small { display: none; } }
+@media (max-width: 520px) { .stadium-hero { min-height: 170px; padding: 19px; }.stadium-hero-mark { display: none; }.stadium-layout { gap: 10px; }.stadium-nav, .stadium-workspace { padding: 11px; }.stadium-nav { grid-template-columns: 1fr 1fr; }.stadium-nav-item { min-height: 47px; gap: 6px; padding: 6px; }.stadium-nav-icon { width: 25px; height: 25px; flex-basis: 25px; font-size: 12px; }.stadium-nav-copy b { font-size: 8px; }.stadium-metrics { grid-template-columns: 1fr; }.stadium-metric { grid-template-columns: 1fr auto; align-items: center; }.stadium-metric b { grid-column: 2; grid-row: 1 / span 2; }.stadium-metric small { grid-column: 1; }.stadium-asset-grid { grid-template-columns: 1fr; }.stadium-asset-card { min-height: 135px; }.stadium-status-pill { max-width: 115px; text-align: center; line-height: 1.4; }.stadium-detail-backdrop { align-items: flex-end; }.stadium-detail-panel { width: 100%; height: min(82vh, 680px); border-left: 0; border-top: 1px solid var(--line); border-radius: 17px 17px 0 0; } }
