@@ -106,8 +106,8 @@
 .playing-field-canvas { display: flex; justify-content: center; width: 100%; padding: 12px 8px; border: 1px solid var(--line); border-radius: 8px; background: #0a100b; }
 .playing-field-canvas svg { display: block; width: min(100%, 390px); height: auto; overflow: visible; }
 .field-media-line { stroke: #e14b4b; stroke-width: .1; stroke-dasharray: .65 .35; }
-.field-goal-line { stroke: #fff; stroke-width: .28; }
-.field-boundary-line { stroke: #fff; stroke-width: .25; }
+.field-goal-line { stroke: #fff; stroke-width: .15; }
+.field-boundary-line { stroke: #fff; stroke-width: .15; }
 .field-distance-line { stroke: #fff; stroke-width: .15; }
 .field-distance-line.red { stroke: #e14b4b; }
 .field-distance-number { fill: #fff; font: 2.1px Arial, sans-serif; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #174322; stroke-width: .45px; }
