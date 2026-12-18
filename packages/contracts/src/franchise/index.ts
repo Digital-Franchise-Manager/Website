@@ -53,7 +53,7 @@ export function validateFranchiseDisplayName(
     return { valid: false, normalised: "", issue: "required" };
   }
 
-  const normalised = value.trim().replace(/\\s+/g, " ");
+  const normalised = value.trim().replace(/\s+/g, " ");
   if (!normalised) {
     return { valid: false, normalised, issue: "required" };
   }
@@ -63,7 +63,7 @@ export function validateFranchiseDisplayName(
   if (normalised.length > 48) {
     return { valid: false, normalised, issue: "too_long" };
   }
-  if (!/^[\\p{L}\\p{N}][\\p{L}\\p{N} '&.-]*$/u.test(normalised)) {
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} '&.-]*$/u.test(normalised)) {
     return { valid: false, normalised, issue: "invalid_characters" };
   }
 
