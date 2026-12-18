@@ -1,0 +1,3 @@
+export interface RosterRevisionRecord{readonly revisionId:string;readonly mode:"CLASSIC"|"DRAFT";readonly competitionId:string;readonly teamId:string;readonly revision:number;readonly submittedAt:string;readonly payload:unknown}
+export interface RosterPersistence{submitClassic(input:{teamId:string;payload:unknown;idempotencyKey:string}):Promise<RosterRevisionRecord>;submitDraft(input:{leagueId:string;teamId:string;payload:unknown;idempotencyKey:string}):Promise<RosterRevisionRecord>}
+export function validateRosterPayload(v:unknown):asserts v is{players:readonly unknown[]}{if(!v||typeof v!=="object"||!Array.isArray((v as{players?:unknown}).players)||(v as{players:unknown[]}).players.length>64)throw new TypeError("Invalid roster payload")}
