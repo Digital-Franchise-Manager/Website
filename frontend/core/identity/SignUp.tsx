@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
-import { validateCredentials } from "./auth.validation";
+import { validateRegistrationCredentials } from "./auth.validation";
 
 type Props = { onBackToSignIn: () => void };
 
@@ -17,7 +17,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
     event.preventDefault();
     setError(null);
     setMessage(null);
-    const validation = validateCredentials(email, password);
+    const validation = validateRegistrationCredentials(email, password);
     if (!validation.valid) {
       setError(validation.issue === "invalid_email"
         ? "Enter a valid email address."
