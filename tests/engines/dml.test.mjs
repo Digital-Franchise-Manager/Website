@@ -1,18 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 
-import { calculatePlayerScore } from "../../backend/dist/dml/shared/scoring/scoring-engine.js";
-import { calculateClassicPlayerPrice } from "../../backend/dist/dml/classic/pricing/classic-pricing-engine.js";
-import { calculateMagicNumber, estimateBreakEven } from "../../backend/dist/dml/classic/pricing/classic-price-calibration.js";
-import { appendClassicBankEntries, buildClassicBankReversal, calculateClassicBankBalance } from "../../backend/dist/dml/classic/bank/classic-bank-ledger.js";
-import { validateClassicRoster } from "../../backend/dist/dml/classic/roster/classic-roster-validation.js";
-import { validateDraftPick } from "../../backend/dist/dml/draft/draft-room/draft-pick-execution.js";
-import { validateDraftRoster } from "../../backend/dist/dml/draft/roster/draft-roster-validation.js";
-import { validateDraftTrade } from "../../backend/dist/dml/draft/trades/draft-trade-validation.js";
-import { createScoreRevision } from "../../backend/dist/dml/shared/scoring/score-revisions.js";
-import { calculateH2HStandings } from "../../backend/dist/dml/standings/h2h-standings.js";
-import { appendFranchisePointEntries } from "../../backend/dist/dml/franchise-points/points-ledger.js";
-import { processRoundAwards } from "../../backend/dist/dml/awards/calculations/round-award-processing.js";
+const { calculatePlayerScore } = require("../../backend/dist/dml/shared/scoring/scoring-engine.js");
+const { calculateClassicPlayerPrice } = require("../../backend/dist/dml/classic/pricing/classic-pricing-engine.js");
+const { calculateMagicNumber, estimateBreakEven } = require("../../backend/dist/dml/classic/pricing/classic-price-calibration.js");
+const { appendClassicBankEntries, buildClassicBankReversal, calculateClassicBankBalance } = require("../../backend/dist/dml/classic/bank/classic-bank-ledger.js");
+const { validateClassicRoster } = require("../../backend/dist/dml/classic/roster/classic-roster-validation.js");
+const { validateDraftPick } = require("../../backend/dist/dml/draft/draft-room/draft-pick-execution.js");
+const { validateDraftRoster } = require("../../backend/dist/dml/draft/roster/draft-roster-validation.js");
+const { validateDraftTrade } = require("../../backend/dist/dml/draft/trades/draft-trade-validation.js");
+const { createScoreRevision } = require("../../backend/dist/dml/shared/scoring/score-revisions.js");
+const { calculateH2HStandings } = require("../../backend/dist/dml/standings/h2h-standings.js");
+const { appendFranchisePointEntries } = require("../../backend/dist/dml/franchise-points/points-ledger.js");
+const { processRoundAwards } = require("../../backend/dist/dml/awards/calculations/round-award-processing.js");
 
 test("scoring is deterministic and quarantines unknown event codes", () => {
   const ruleset = { id: "test", version: "1", effectiveFrom: "2026-01-01", rules: [
@@ -80,7 +82,10 @@ test("H2H standings and Franchise Points ledger calculate independently", () => 
     { homeFranchiseId: "A", awayFranchiseId: "B", homeScore: 20, awayScore: 10 },
     { homeFranchiseId: "A", awayFranchiseId: "C", homeScore: 10, awayScore: 10 },
   ]);
-  assert.deepEqual(rows.find((row) => row.franchiseId === "A"), assert.matching ? assert.matching({ wins: 1, draws: 1, losses: 0 }) : rows.find((row) => row.franchiseId === "A"));
+  const franchiseA = rows.find((row) => row.franchiseId === "A");
+  assert.equal(franchiseA.wins, 1);
+  assert.equal(franchiseA.draws, 1);
+  assert.equal(franchiseA.losses, 0);
   const entry = { entryId: "e1", franchiseId: "A", sourceEventId: "award-r1", category: "PAP", points: 3, createdAt: "2026-01-01T00:00:00Z" };
   assert.equal(appendFranchisePointEntries([], [entry]).status, "appended");
   assert.equal(appendFranchisePointEntries([entry], [entry]).status, "duplicate");
