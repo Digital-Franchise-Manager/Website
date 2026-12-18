@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {validateDraftRoster} from "../../backend/dist/sports/drl/draft/roster/roster.engine.js";test("enforces league roster capacity",()=>assert.throws(()=>validateDraftRoster({leagueId:"l",teamId:"t",players:[{playerId:"p",position:"H"}]},{configId:"c",version:"1",maxPlayers:0,positionLimits:{}})));

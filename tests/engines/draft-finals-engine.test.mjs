@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {createDraftFinalsBracket} from "../../backend/dist/sports/drl/draft/finals/finals.engine.js";test("pairs Draft finals seeds",()=>assert.equal(createDraftFinalsBracket([{teamId:"a",seed:1},{teamId:"b",seed:2}],{configId:"d",version:"1",qualifiers:2}).length,1));

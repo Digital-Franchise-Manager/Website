@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {validateClassicRoster} from "../../backend/dist/sports/drl/classic/roster/roster.engine.js";test("enforces Classic salary cap",()=>assert.throws(()=>validateClassicRoster({players:[{playerId:"p",position:"H",price:200}]},{configId:"c",version:"1",maxPlayers:2,salaryCap:100,positionLimits:{}})));
