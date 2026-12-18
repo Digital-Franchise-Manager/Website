@@ -85,7 +85,6 @@ function App() {
     else if (['precinct', 'chat', 'stadium', 'facilities', 'assets', 'staff', 'finances', 'sports'].includes(next)) setContext('franchise');
   };
 
-  const activeNav = navItems.some(item => item.id === page);
   const title = pageTitles[page];
 
   return (
@@ -149,11 +148,11 @@ function App() {
             page.startsWith('draft-') ? <Competition mode="draft" page={page} onNavigate={navigate} /> :
             page === 'notifications' ? <EmptyPanel title="Notifications" text="Competition updates, franchise activity and important account notices will be collected here." /> :
             page === 'account' ? <AccountPanel /> :
-            <SectionPage page={page} onNavigate={navigate} />}
+            <SectionPage page={page} onNavigate={navigate} onSelect={setSelectedObject} />}
         </main>
       </div>
 
-      {selectedObject && <ObjectPanel name={selectedObject} onClose={() => setSelectedObject(null)} onManage={() => { setSelectedObject(null); navigate(selectedObject === 'Playing field' || selectedObject.includes('Stand') ? 'stadium' : 'facilities'); }} />}
+      {selectedObject && <ObjectPanel name={selectedObject} onClose={() => setSelectedObject(null)} onManage={() => { setSelectedObject(null); navigate(selectedObject === 'Playing field' || selectedObject.includes('Stand') ? 'stadium' : selectedObject.toLowerCase().includes('asset') ? 'assets' : selectedObject.toLowerCase().includes('staff') ? 'staff' : selectedObject.toLowerCase().includes('finance') || selectedObject.toLowerCase().includes('treasury') ? 'finances' : 'facilities'); }} />}
       <nav className="mobile-bottom-nav" aria-label="Primary navigation">
         <button className={context === 'hq' ? 'selected' : ''} onClick={() => changeContext('hq')}><span>⌂</span><small>HQ</small></button>
         <button className={context === 'franchise' ? 'selected' : ''} onClick={() => changeContext('franchise')}><span>▦</span><small>Franchise</small></button>
@@ -288,7 +287,7 @@ function HQ({ onNavigate }: { onNavigate: (page: Page) => void }) {
 function Metric({ label, value, note }: { label: string; value: string; note: string }) { return <div className="metric-card"><span>{label}</span><b>{value}</b><small>{note}</small></div>; }
 function QuickLink({ label, desc, onClick }: { label: string; desc: string; onClick: () => void }) { return <button className="quick-link" onClick={onClick}><span><b>{label}</b><small>{desc}</small></span><i>↗</i></button>; }
 
-function SectionPage({ page, onNavigate }: { page: Page; onNavigate: (page: Page) => void }) {
+function SectionPage({ page, onNavigate, onSelect }: { page: Page; onNavigate: (page: Page) => void; onSelect: (name: string) => void }) {
   const data: Record<string, { intro: string; cards: { title: string; desc: string; icon: string }[] }> = {
     chat: { intro: 'Keep your franchise community connected. Private conversations and public community features will use separate privacy controls.', cards: [{ title: 'Franchise chat', desc: 'Community conversations and updates.', icon: '◌' }, { title: 'Direct messages', desc: 'Private one-to-one conversations.', icon: '✉' }, { title: 'Coaches Lounge', desc: 'Connect with the wider DFM community.', icon: '◎' }] },
     stadium: { intro: 'Your home ground is a collection of independently managed sections and components.', cards: [{ title: 'Playing field', desc: 'Regulation field geometry and turf condition.', icon: '▧' }, { title: 'North Stand', desc: 'Independent stand development.', icon: '▥' }, { title: 'South Stand', desc: 'Independent stand development.', icon: '▥' }, { title: 'East Stand', desc: 'Independent stand development.', icon: '▥' }, { title: 'West Stand', desc: 'Independent stand development.', icon: '▥' }, { title: 'Construction catalogue', desc: 'Review eligible stadium projects.', icon: '⌂' }] },
@@ -299,7 +298,7 @@ function SectionPage({ page, onNavigate }: { page: Page; onNavigate: (page: Page
     sports: { intro: 'Access the sports directory and enter the active competition environments.', cards: [{ title: 'Digital Rugby League', desc: 'Classic Cup and Draft Premiership.', icon: '◎' }, { title: 'AFL', desc: 'Sport directory destination.', icon: '◈' }, { title: 'Cricket', desc: 'Sport directory destination.', icon: '◈' }, { title: 'Soccer', desc: 'Sport directory destination.', icon: '◈' }] },
   };
   const section = data[page] ?? data.stadium;
-  return <div className="content-stack"><div className="section-intro"><span className="eyebrow">FRANCHISE MANAGEMENT</span><p>{section.intro}</p></div><div className="feature-grid">{section.cards.map((card, index) => <button className="feature-card" key={card.title} onClick={() => page === 'sports' ? onNavigate('gateway') : page === 'stadium' ? onNavigate('stadium') : undefined}><span className="feature-icon">{card.icon}</span><span className="feature-number">0{index + 1}</span><h3>{card.title}</h3><p>{card.desc}</p><span className="feature-arrow">Explore ↗</span></button>)}</div><div className="design-note"><span>i</span><p><b>Design preview</b> — These interface destinations are being established before the corresponding service contracts are connected. No financial or competition action is currently executed.</p></div></div>;
+  return <div className="content-stack"><div className="section-intro"><span className="eyebrow">FRANCHISE MANAGEMENT</span><p>{section.intro}</p></div><div className="feature-grid">{section.cards.map((card, index) => <button className="feature-card" key={card.title} onClick={() => page === 'sports' ? onNavigate('gateway') : onSelect(card.title)}><span className="feature-icon">{card.icon}</span><span className="feature-number">0{index + 1}</span><h3>{card.title}</h3><p>{card.desc}</p><span className="feature-arrow">Explore ↗</span></button>)}</div><div className="design-note"><span>i</span><p><b>Design preview</b> — These interface destinations are being established before the corresponding service contracts are connected. No financial or competition action is currently executed.</p></div></div>;
 }
 
 function Competition({ mode, page, onNavigate }: { mode: 'classic' | 'draft'; page: Page; onNavigate: (page: Page) => void }) {
