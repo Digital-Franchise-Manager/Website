@@ -4,12 +4,14 @@ import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
 import DrlGateway from "../sports/drl";
+import StadiumPage from "../stadium/StadiumPage";
 
 const sectionTitles: Record<SectionId, string> = {
   overview: "Command centre",
   franchise: "Franchise HQ",
   drl: "Digital Rugby League",
   account: "Account",
+  stadium: "Stadium Management",
 };
 
 export default function App() {
@@ -94,6 +96,7 @@ export default function App() {
         ) : null}
         {activeSection === "drl" ? <DrlGateway /> : null}
         {activeSection === "account" ? <IdentityOverview /> : null}
+        {activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
       </main>
     </div>
   );

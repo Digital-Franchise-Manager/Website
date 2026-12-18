@@ -1,8 +1,9 @@
-export type SectionId = "overview" | "franchise" | "drl" | "account";
+export type SectionId = "overview" | "franchise" | "stadium" | "drl" | "account";
 
 const items: { id: SectionId; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "⌂" },
   { id: "franchise", label: "Franchise HQ", icon: "▦" },
+  { id: "stadium", label: "Stadium", icon: "▥" },
   { id: "drl", label: "Digital Rugby League", icon: "◎" },
   { id: "account", label: "Account", icon: "◉" },
 ];
