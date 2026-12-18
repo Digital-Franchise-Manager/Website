@@ -131,3 +131,67 @@
   .playing-field-canvas { padding: 8px 4px; }
   .field-model-legend { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Grandstand engineering module */
+.grandstand-configuration { display: grid; gap: 13px; min-width: 0; }
+.grandstand-readiness { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px; border: 1px solid rgba(183,240,0,.16); border-radius: 9px; background: linear-gradient(110deg, rgba(183,240,0,.05), rgba(168,230,207,.025)); }
+.grandstand-readiness > div { display: grid; gap: 6px; }
+.grandstand-readiness > div > b { color: #e7eee6; font-size: 14px; }
+.grandstand-readiness small { max-width: 510px; color: #91a092; font-size: 8px; line-height: 1.65; }
+.grandstand-readiness-symbol { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid rgba(168,230,207,.2); border-radius: 10px; color: var(--mint); background: rgba(168,230,207,.06); font-size: 21px; }
+.grandstand-plan-panel, .grandstand-data-panel, .grandstand-validation-panel { display: grid; gap: 11px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.014); }
+.grandstand-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.grandstand-section-heading h4 { margin: 5px 0 0; color: #e5ede3; font-size: 11px; }
+.grandstand-section-count { color: #849185; font: 7px var(--mono); text-align: right; }
+.grandstand-note { margin: 0; color: #849185; font-size: 8px; line-height: 1.65; }
+.grandstand-plan { display: grid; grid-template-rows: 31px minmax(95px, auto) 31px; gap: 6px; padding: 10px; border: 1px solid rgba(168,230,207,.12); border-radius: 8px; background: #0a100b; }
+.grandstand-plan-north, .grandstand-plan-south { display: grid; place-items: center; border: 1px solid rgba(168,230,207,.24); border-radius: 5px; color: var(--mint); background: rgba(168,230,207,.06); font: 7px var(--mono); letter-spacing: .7px; }
+.grandstand-plan-middle { display: grid; grid-template-columns: 28px minmax(0,1fr) 28px; gap: 6px; min-height: 95px; }
+.grandstand-plan-west, .grandstand-plan-east { display: grid; place-items: center; border: 1px solid rgba(168,230,207,.24); border-radius: 5px; color: var(--mint); background: rgba(168,230,207,.06); font: 7px var(--mono); writing-mode: vertical-rl; }
+.grandstand-plan-west { transform: rotate(180deg); }
+.grandstand-plan-field { display: grid; place-items: center; border: 1px solid rgba(255,255,255,.55); border-radius: 4px; color: rgba(255,255,255,.85); background: repeating-linear-gradient(0deg, #245b32 0 8px, #28643a 8px 16px); font: 8px var(--mono); letter-spacing: 1px; }
+.grandstand-stand-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.grandstand-stand-card { display: grid; gap: 6px; min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); text-align: left; }
+.grandstand-stand-card:hover { border-color: rgba(168,230,207,.3); background: rgba(168,230,207,.035); }
+.grandstand-card-index { color: var(--mint); font: 7px var(--mono); letter-spacing: .7px; }
+.grandstand-stand-card > b { color: #e2ebe1; font-size: 10px; }
+.grandstand-stand-card > small { color: #849185; font-size: 7px; line-height: 1.5; }
+.grandstand-stand-card > span:not(.grandstand-card-index) { color: #a0ad9f; font: 7px var(--mono); }
+.grandstand-stand-card > i { margin-top: 4px; color: var(--mint); font: normal 8px var(--mono); }
+.grandstand-capacity-summary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.grandstand-capacity-summary > div { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); }
+.grandstand-capacity-summary span, .grandstand-inventory-item span { color: #91a092; font-size: 8px; }
+.grandstand-capacity-summary b { color: #edf4eb; font: 22px var(--mono); }
+.grandstand-capacity-summary small, .grandstand-inventory-item small { color: #728073; font-size: 7px; }
+.grandstand-inventory-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.grandstand-inventory-item { display: grid; gap: 5px; min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(255,255,255,.014); }
+.grandstand-inventory-item b { color: #edf4eb; font: 17px var(--mono); }
+.grandstand-record-list { display: grid; }
+.grandstand-record-row { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding: 10px 2px; border: 0; border-top: 1px solid rgba(255,255,255,.055); background: transparent; text-align: left; }
+.grandstand-record-row:hover b { color: var(--mint); }
+.grandstand-record-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid rgba(168,230,207,.14); border-radius: 7px; color: var(--mint); font-size: 12px; }
+.grandstand-record-row > span:nth-child(2) { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.grandstand-record-row b { color: #dce6dc; font-size: 8px; }
+.grandstand-record-row small { color: #849185; font-size: 7px; line-height: 1.45; }
+.grandstand-record-row em { max-width: 125px; color: #a0ad9f; font: normal 7px var(--mono); text-align: right; line-height: 1.4; }
+.grandstand-record-row > i { color: #829084; font-size: 14px; font-style: normal; }
+.grandstand-inspection-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.grandstand-inspection-grid > div { display: grid; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 7px; }
+.grandstand-inspection-grid span { color: #91a092; font-size: 7px; }
+.grandstand-inspection-grid b { color: #dce6dc; font-size: 8px; }
+.grandstand-check-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.055); }
+.grandstand-check-icon { display: grid; place-items: center; width: 19px; height: 19px; flex: 0 0 19px; border: 1px solid rgba(183,240,0,.25); border-radius: 50%; color: var(--lime); font: 9px var(--mono); }
+.grandstand-check-icon.passed { border-color: rgba(168,230,207,.25); color: var(--mint); }
+.grandstand-check-row > span:last-child { display: grid; gap: 4px; }
+.grandstand-check-row b { color: #dce6dc; font-size: 8px; }
+.grandstand-check-row small { color: #849185; font-size: 7px; }
+@media (max-width: 520px) {
+  .grandstand-plan-panel, .grandstand-data-panel, .grandstand-validation-panel { padding: 10px; }
+  .grandstand-stand-grid { grid-template-columns: 1fr; }
+  .grandstand-inventory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .grandstand-record-row { flex-wrap: wrap; gap: 7px; }
+  .grandstand-record-row > span:nth-child(2) { flex-basis: calc(100% - 42px); }
+  .grandstand-record-row em { margin-left: 37px; max-width: none; text-align: left; }
+  .grandstand-record-row > i { margin-left: auto; }
+}
