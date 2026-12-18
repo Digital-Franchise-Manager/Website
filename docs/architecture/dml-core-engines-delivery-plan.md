@@ -131,6 +131,8 @@ This is a domain-oriented target for the approved Website repository, not a clai
 - Security review for ownership checks, authorization boundaries and data disclosure.
 - Documentation of every unresolved owner decision.
 
-## Current repository limitation
+## Current repository verification status
 
-The repository baseline currently has no package manifest, application entry point, configured TypeScript build, or test runner. Existing DML award tests are therefore not yet executable through a repository-defined test command. The PR must not claim tests passed until the repository's actual build/test tooling is established and run.
+The repository now has a root package manifest and backend TypeScript configuration. The backend configuration explicitly includes both `core/**/*.ts` and `dml/**/*.ts`. The root `test:engines` script compiles the backend and invokes a Node built-in test suite at `tests/engines/dml.test.mjs`; the suite covers scoring, Classic pricing and Bank, Draft validation, score revisions, standings, Franchise Points and round awards. The original Vitest-based files under `tests/unit/dml/` remain as historical tests and are not invoked by the new Node runner.
+
+The repository does not currently contain a committed dependency lockfile. These configuration changes have not been executed in a local runtime or CI during this change; do not report type-check/build/test success until the commands have actually run. A successful backend compile is a prerequisite for the Node test suite. Frontend and contracts type-checks remain separate commands.

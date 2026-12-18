@@ -1,18 +1,21 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
     "strict": true,
     "noEmit": false,
     "declaration": true,
     "sourceMap": true,
-    "rootDir": "core",
+    "rootDir": ".",
     "outDir": "dist",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["core/**/*.ts"]
+  "include": [
+    "core/**/*.ts",
+    "dml/**/*.ts"
+  ]
 }

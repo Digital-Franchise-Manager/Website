@@ -25,7 +25,10 @@ npm run dev
 ```bash
 npm run typecheck
 npm run build
+npm run test:engines
 ```
+
+The DML engine test suite uses Node's built-in test runner and compiles the backend first. The original Vitest-based files under `tests/unit/dml/` are not part of this runner.
 
 ## Architecture
 
