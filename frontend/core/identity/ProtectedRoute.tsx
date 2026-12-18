@@ -15,7 +15,7 @@ function MfaChallenge() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    if (!/^\\d{6,8}$/.test(code.trim())) {
+    if (!/^\d{6,8}$/.test(code.trim())) {
       setError("Enter the current code from your authenticator app.");
       return;
     }
@@ -57,7 +57,7 @@ function MfaChallenge() {
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <label htmlFor="mfa-code">Authenticator code</label>
         <input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 8))}
+          onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 8))}
           maxLength={8} required />
         {error ? <p className="field-error" role="alert">{error}</p> : null}
         <button className="primary-action" type="submit" disabled={busy}>
@@ -99,7 +99,9 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     };
   }, [session?.user.id, session?.access_token, assurance?.status, profileRetry]);
 
-  const currentProfileGate = profileGate?.userId === session?.user.id ? profileGate.status : "checking";\n\n  if (isLoading || (session && assurance === null)) {
+  const currentProfileGate = profileGate?.userId === session?.user.id ? profileGate.status : "checking";
+
+  if (isLoading || (session && assurance === null)) {
     return <div className="auth-loading" role="status">Checking secure session…</div>;
   }
   if (!session) {
