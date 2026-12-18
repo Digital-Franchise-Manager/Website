@@ -4,8 +4,8 @@ import {
   GOAL_STRUCTURES,
   TRANSVERSE_MARKINGS,
   SCRUM_MARKING_REQUIREMENTS,
-} from './fieldGeometry';
-import { getFieldValidationSummary } from './fieldValidation';
+} from './field/fieldGeometry';
+import { getFieldValidationSummary } from './field/fieldValidation';
 import {
   GRANDSTAND_STANDS,
   SEATING_INVENTORY,
