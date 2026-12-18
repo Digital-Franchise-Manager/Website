@@ -128,7 +128,7 @@ export function validateFieldGeometry(): ValidationCheck[] {
     {
       id: 'goal-line-position',
       label: 'Goal structures are positioned on their goal lines',
-      passed: GOAL_STRUCTURES.every(goal => FIELD_BOUNDARIES.goalLines.includes(goal.goalLineY)),
+      passed: GOAL_STRUCTURES.every(goal => FIELD_BOUNDARIES.goalLines.some(line => line === goal.goalLineY)),
       expected: 'Y=8 and Y=108',
       actual: GOAL_STRUCTURES.map(goal => String(goal.goalLineY)).join(', '),
     },
