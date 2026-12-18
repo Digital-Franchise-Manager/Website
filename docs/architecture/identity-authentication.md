@@ -40,7 +40,11 @@ A read-only inspection of the production schema and grants found:
 
 The M2.2 source implementation adds a trusted account-profile provisioning Edge Function and a browser profile-completion form. The function validates the bearer token, confirmed email and MFA assurance, derives the owner ID from the verified Auth user, and performs an insert-only write using a server-side service-role secret. The browser never receives this secret. The function is source-only and undeployed; JARVIS remains read-only, so profile provisioning is not operational until separately approved deployment and configuration.
 
-## Account profile provisioning\n\nSee [account-profile-provisioning.md](./account-profile-provisioning.md) for the source design, schema constraints, privileged server-side boundary and deployment prerequisites. The service-role key is permitted only as a server-side Function secret; it must never be present in browser code, VITE variables or source control.\n\n## Franchise API boundary
+## Account profile provisioning
+
+See [account-profile-provisioning.md](./account-profile-provisioning.md) for the source design, schema constraints, privileged server-side boundary and deployment prerequisites. The service-role key is permitted only as a server-side Function secret; it must never be present in browser code, VITE variables or source control.
+
+## Franchise API boundary
 
 The existing franchise Edge Function source remains separate and undeployed. The frontend franchise service uses the shared authenticated Supabase client to invoke it, so the SDK supplies the active session token. No direct browser call to a privileged database function is introduced.
 
