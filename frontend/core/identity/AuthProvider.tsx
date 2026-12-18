@@ -17,6 +17,10 @@ function safeAuthError(): string {
   return "The authentication request could not be completed. Check your details and try again.";
 }
 
+function unavailableAssurance(): AuthAssurance {
+  return { status: "unavailable", currentLevel: null, nextLevel: null };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -29,15 +33,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (error) {
-      setAssurance(null);
-      return;
+    try {
+      const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (error) {
+        setAssurance(unavailableAssurance());
+        return;
+      }
+      setAssurance({
+        status: "ready",
+        currentLevel: data.currentLevel ?? null,
+        nextLevel: data.nextLevel ?? null
+      });
+    } catch {
+      setAssurance(unavailableAssurance());
     }
-    setAssurance({
-      currentLevel: data.currentLevel ?? null,
-      nextLevel: data.nextLevel ?? null
-    });
   }, [session]);
 
   useEffect(() => {
@@ -66,15 +75,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data, error }) => {
       if (!active) return;
       if (error) {
-        setAssurance(null);
+        setAssurance(unavailableAssurance());
         return;
       }
       setAssurance({
+        status: "ready",
         currentLevel: data.currentLevel ?? null,
         nextLevel: data.nextLevel ?? null
       });
     }).catch(() => {
-      if (active) setAssurance(null);
+      if (active) setAssurance(unavailableAssurance());
     });
 
     return () => {
@@ -84,26 +94,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
     if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error ? safeAuthError() : null };
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      return { error: error ? safeAuthError() : null };
+    } catch {
+      return { error: safeAuthError() };
+    }
   }, []);
 
   const signUp = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
     if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { emailRedirectTo: window.location.origin }
-    });
-
-    if (error) return { error: safeAuthError() };
-    return { error: null, needsEmailConfirmation: !data.session };
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (error) return { error: safeAuthError() };
+      return { error: null, needsEmailConfirmation: !data.session };
+    } catch {
+      return { error: safeAuthError() };
+    }
   }, []);
 
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
     if (!supabase) return { error: null };
-    const { error } = await supabase.auth.signOut();
-    return { error: error ? "Sign-out could not be completed. Please try again." : null };
+    try {
+      const { error } = await supabase.auth.signOut();
+      return { error: error ? "Sign-out could not be completed. Please try again." : null };
+    } catch {
+      return { error: "Sign-out could not be completed. Please try again." };
+    }
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
