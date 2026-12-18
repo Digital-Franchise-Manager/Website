@@ -210,6 +210,8 @@ export default function StadiumPage() {
                     <p><b>Financial controls:</b> stadium finances will have their own ledger and reporting. No figures are displayed until verified records and server-authoritative financial controls are connected.</p>
                   </div>
                 </>
+              ) : activeSection === 'field' ? (
+                <FieldConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
@@ -241,6 +243,80 @@ export default function StadiumPage() {
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+
+const fieldSpecificationGroups = [
+  {
+    title: 'Playing area geometry',
+    note: 'Dimensions must be entered from the currently approved rugby league field standard.',
+    records: [
+      { name: 'Field length', detail: 'Distance between the goal lines', status: 'Awaiting verified measurement', icon: '↔' },
+      { name: 'Field width', detail: 'Distance between the touch lines', status: 'Awaiting verified measurement', icon: '↕' },
+      { name: 'In-goal areas', detail: 'End-zone dimensions and goal-line relationship', status: 'Awaiting verified measurement', icon: '▱' },
+      { name: 'Safety run-off', detail: 'Clear space outside the playing boundary', status: 'Standard review required', icon: '◇' },
+    ],
+  },
+  {
+    title: 'Surface and ground systems',
+    note: 'Condition and maintenance records require an inspection or verified supplier documentation.',
+    records: [
+      { name: 'Surface type', detail: 'Natural turf, hybrid or approved alternative', status: 'Not recorded', icon: '♧' },
+      { name: 'Surface condition', detail: 'Ground condition and maintenance assessment', status: 'Inspection outstanding', icon: '▧' },
+      { name: 'Irrigation system', detail: 'Watering infrastructure and operating controls', status: 'Not recorded', icon: '⌁' },
+      { name: 'Drainage system', detail: 'Subsurface and surface water management', status: 'Not recorded', icon: '⌁' },
+    ],
+  },
+  {
+    title: 'Markings and compliance',
+    note: 'The approved competition and venue standard must be identified before field approval.',
+    records: [
+      { name: 'Line-marking plan', detail: 'Verified markings, line locations and dimensions', status: 'Awaiting approved plan', icon: '⌗' },
+      { name: 'Goal posts and padding', detail: 'Equipment specifications, placement and condition', status: 'Not assessed', icon: '⊥' },
+      { name: 'Inspection record', detail: 'Latest field inspection and assessor details', status: 'No inspection recorded', icon: '▤' },
+      { name: 'Compliance evidence', detail: 'Approved standard, certificate and supporting files', status: 'Documentation pending', icon: '✓' },
+    ],
+  },
+];
+
+function FieldConfiguration({ onSelect }: { onSelect: (name: string) => void }) {
+  return (
+    <div className="field-configuration">
+      <div className="field-readiness">
+        <div>
+          <span className="eyebrow">FIELD READINESS</span>
+          <b>Not assessed</b>
+          <small>Configuration cannot be approved until the field data and supporting evidence are verified.</small>
+        </div>
+        <span className="field-readiness-icon">▧</span>
+      </div>
+      <div className="field-spec-groups">
+        {fieldSpecificationGroups.map((group, index) => (
+          <section className="field-spec-group" key={group.title}>
+            <div className="field-spec-heading">
+              <div><span className="eyebrow">0{index + 1} / FIELD RECORDS</span><h4>{group.title}</h4></div>
+              <span>{group.records.length} RECORDS</span>
+            </div>
+            <p>{group.note}</p>
+            <div className="field-spec-list">
+              {group.records.map(record => (
+                <button type="button" className="field-spec-row" key={record.name} onClick={() => onSelect(record.name)}>
+                  <span className="field-spec-icon">{record.icon}</span>
+                  <span className="field-spec-copy"><b>{record.name}</b><small>{record.detail}</small></span>
+                  <span className="field-spec-status">{record.status}</span>
+                  <i>›</i>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="stadium-compliance-note">
+        <span>i</span>
+        <p><b>Standards gate:</b> this screen deliberately contains no preset field dimensions. The Project Owner must identify the applicable NRL competition and venue standard, then engineering can model its exact requirements and validation rules.</p>
+      </div>
     </div>
   );
 }
