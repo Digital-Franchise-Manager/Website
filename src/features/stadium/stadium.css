@@ -63,3 +63,35 @@
 .stadium-detail-rows span { color: #91a092; }.stadium-detail-rows b { color: #e0e9df; text-align: right; font-weight: 600; }
 @media (max-width: 900px) { .stadium-layout { grid-template-columns: 1fr; }.stadium-nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px; }.stadium-nav > .eyebrow, .stadium-nav-note { grid-column: 1 / -1; }.stadium-nav-item { min-width: 0; }.stadium-nav-copy small { display: none; } }
 @media (max-width: 520px) { .stadium-hero { min-height: 170px; padding: 19px; }.stadium-hero-mark { display: none; }.stadium-layout { gap: 10px; }.stadium-nav, .stadium-workspace { padding: 11px; }.stadium-nav { grid-template-columns: 1fr 1fr; }.stadium-nav-item { min-height: 47px; gap: 6px; padding: 6px; }.stadium-nav-icon { width: 25px; height: 25px; flex-basis: 25px; font-size: 12px; }.stadium-nav-copy b { font-size: 8px; }.stadium-metrics { grid-template-columns: 1fr; }.stadium-metric { grid-template-columns: 1fr auto; align-items: center; }.stadium-metric b { grid-column: 2; grid-row: 1 / span 2; }.stadium-metric small { grid-column: 1; }.stadium-asset-grid { grid-template-columns: 1fr; }.stadium-asset-card { min-height: 135px; }.stadium-status-pill { max-width: 115px; text-align: center; line-height: 1.4; }.stadium-detail-backdrop { align-items: flex-end; }.stadium-detail-panel { width: 100%; height: min(82vh, 680px); border-left: 0; border-top: 1px solid var(--line); border-radius: 17px 17px 0 0; } }
+
+
+/* Playing field technical configuration */
+.field-configuration { display: grid; gap: 15px; }
+.field-readiness { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px; border: 1px solid rgba(183,240,0,.16); border-radius: 9px; background: linear-gradient(110deg, rgba(183,240,0,.055), rgba(168,230,207,.025)); }
+.field-readiness > div { display: grid; gap: 6px; }
+.field-readiness > div > b { color: #e7eee6; font-size: 14px; }
+.field-readiness small { max-width: 480px; color: #91a092; font-size: 8px; line-height: 1.65; }
+.field-readiness-icon { display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border: 1px solid rgba(168,230,207,.2); border-radius: 10px; color: var(--mint); background: rgba(168,230,207,.06); font-size: 21px; }
+.field-spec-groups { display: grid; gap: 12px; }
+.field-spec-group { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.014); }
+.field-spec-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.field-spec-heading h4 { margin: 5px 0 0; color: #e5ede3; font-size: 11px; }
+.field-spec-heading > span { color: #718071; font: 7px var(--mono); white-space: nowrap; }
+.field-spec-group > p { margin: 7px 0 10px; color: #849185; font-size: 8px; line-height: 1.6; }
+.field-spec-list { display: grid; }
+.field-spec-row { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 10px 2px; border: 0; border-top: 1px solid rgba(255,255,255,.055); background: transparent; text-align: left; }
+.field-spec-row:hover .field-spec-copy b { color: var(--mint); }
+.field-spec-icon { display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px; border: 1px solid rgba(168,230,207,.14); border-radius: 7px; color: var(--mint); font-size: 13px; }
+.field-spec-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.field-spec-copy b { color: #dce6dc; font-size: 8px; }
+.field-spec-copy small { color: #849185; font-size: 7px; line-height: 1.4; }
+.field-spec-status { max-width: 145px; color: #a0ad9f; font: 7px var(--mono); text-align: right; line-height: 1.45; }
+.field-spec-row > i { color: #829084; font-size: 14px; font-style: normal; }
+@media (max-width: 520px) {
+  .field-readiness { padding: 12px; }
+  .field-spec-group { padding: 10px; }
+  .field-spec-row { flex-wrap: wrap; gap: 7px; }
+  .field-spec-copy { flex-basis: calc(100% - 45px); }
+  .field-spec-status { margin-left: 36px; max-width: none; text-align: left; }
+  .field-spec-row > i { margin-left: auto; }
+}
