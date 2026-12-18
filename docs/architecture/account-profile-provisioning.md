@@ -21,7 +21,7 @@ The new account-profile-provisioning Edge Function:
 1. Accepts POST only, enforces a bounded JSON body and exact configured browser origin.
 2. Requires a bearer access token and independently validates it with Supabase Auth getUser().
 3. Rejects anonymous accounts and accounts whose email is not confirmed.
-4. Inspects MFA assurance and verified factors; if a verified factor exists, AAL2 is required.
+4. Inspects MFA assurance and verified factors; if a verified factor exists, AAL2 is required. The current browser challenge supports verified TOTP authenticator-app factors only. A verified phone/SMS factor without a usable TOTP factor remains blocked; the UI explains this rather than silently bypassing MFA.
 5. Validates only first_name, last_name and postcode. It rejects unknown fields, including any caller-supplied user_id.
 6. Derives user_id exclusively from the verified Auth user.
 7. Uses SUPABASE_SERVICE_ROLE_KEY only inside the Edge Function runtime to insert the profile row. It never returns the key or accepts it from the browser.
@@ -35,6 +35,10 @@ The service-role key bypasses RLS and is a privileged credential. It must be con
 The Account page displays the profile completion form only for a signed-in, email-confirmed user whose current session satisfies any verified MFA requirement. The form sends first name, last name and a four-digit Australian postcode to the trusted Edge Function. It does not send a user ID. The backend determines ownership from the validated access token.
 
 Franchise HQ independently checks that the authenticated account has a profile row before rendering the workspace.
+
+## MFA support and zero-cost constraint
+
+The current DFM sign-in challenge supports verified TOTP authenticator-app factors. Phone/SMS MFA is not implemented in the browser flow because messaging delivery can introduce provider charges and the project has a strict $0 AUD operating budget. If an account has only a verified phone factor, the protected route fails closed and instructs the user that the factor is unsupported. Do not enable paid SMS/WhatsApp MFA delivery without a separate project-owner decision and a verified $0-cost delivery arrangement.
 
 ## Validation
 
