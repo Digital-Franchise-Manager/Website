@@ -104,7 +104,7 @@ A success state must only appear after a successful server response. Do not expo
 3. Validate the DFM NRL Playing Field Construction Standard against the current applicable NRL competition marking diagram, including scrum markings, number orientation, arrows, run-off and venue-specific requirements.
 4. Connect Stadium Amenities and Facilities records to verified venue plans, operating arrangements, inspection evidence and maintenance histories; connect Stadium Staff & Operations to verified personnel, role requirements, qualification evidence, roster and shift-handover contracts only after privacy, permissions and data-retention requirements are approved.
 5. Connect the Stadium Asset Lifecycle register to verified physical inventories, asset tags, acquisition evidence, accounting-approved valuation/depreciation policy, maintenance systems and disposal approvals. Do not calculate depreciation or valuation until the finance policy and authoritative source data are approved.
-5. Connect the Grandstand Engineering register to verified venue drawings, seating inventories, structural inspection records, accessibility plans and approved emergency/evacuation documentation.
+6. Connect the Stadium Financial Management model to server-authoritative budget, ledger, approval, reconciliation and reporting contracts. Establish finance roles, approval limits, segregation of duties, period-close policy and audit retention before enabling transactions.\n7. Connect the Grandstand Engineering register to verified venue drawings, seating inventories, structural inspection records, accessibility plans and approved emergency/evacuation documentation.
 6. Add dedicated Classic and Draft league environments.
 7. Implement form validation, confirmation and server-driven loading/error/permission states.
 8. Add unit, component, accessibility and production build tests.
@@ -133,7 +133,7 @@ A success state must only appear after a successful server response. Do not expo
 - `src/features/stadium/staff/staffModel.ts` — typed stadium operating-role catalogue and unassigned workforce record defaults.
 - `src/features/stadium/staff/StaffConfiguration.tsx` — Stadium Staff & Operations workspace, role detail selection and workforce readiness registers.
 - `src/features/stadium/assets/assetModel.ts` — typed stadium asset catalogue and lifecycle record schema, composed from field, grandstand, amenity and facility inventory sources.
-- `src/features/stadium/assets/AssetsConfiguration.tsx` — filterable Stadium Asset Lifecycle workspace and governance register.
+- `src/features/stadium/assets/AssetsConfiguration.tsx` — filterable Stadium Asset Lifecycle workspace and governance register.\n- `src/features/stadium/finances/financeModel.ts` — typed stadium finance periods, ledger record schema, financial domains, governance controls and strict financial-domain boundaries.\n- `src/features/stadium/finances/FinanceConfiguration.tsx` — Stadium Financial Management workspace for budget control, revenue, expenditure, capital acquisition, reporting and approvals.
 - `docs/standards/DFM-NRL-PLAYING-FIELD-STANDARD.md` — permanent DFM field construction standard.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
