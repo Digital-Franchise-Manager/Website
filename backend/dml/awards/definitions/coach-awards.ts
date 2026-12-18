@@ -15,6 +15,7 @@ export interface AwardCredit {
 
 export interface HeadToHeadGame {
   gameId: string;
+  competitionMode: CompetitionMode;
   roundId: string;
   homeFranchiseId: string;
   awayFranchiseId: string;
@@ -28,7 +29,9 @@ export interface HeadToHeadGame {
 }
 
 export interface RoundFranchiseScore {
+  competitionMode: CompetitionMode;
   franchiseId: string;
+  roundId: string;
   teamBaseScore: number;
 }
 
@@ -45,18 +48,7 @@ export interface CoachAwardResults {
   cotr: CoachAwardWinner[];
 }
 
-/**
- * Coach award definitions:
- * POTW = highest C + VC base score across all H2H games in the round (1).
- * COTM = largest winning margin across all completed H2H games in the round (2).
- * COTR = highest franchise team base score across the round (3).
- * All exact ties receive the full award.
- */
-export const COACH_AWARD_WEIGHTS = {
-  POTW: 1,
-  COTM: 2,
-  COTR: 3,
-} as const;
+export const COACH_AWARD_WEIGHTS = { POTW: 1, COTM: 2, COTR: 3 } as const;
 
 export function coachAwardCredits(
   mode: CompetitionMode,
