@@ -74,7 +74,7 @@ export default function FranchiseOnboarding({ onCreate }: Props) {
         <p className="intro-copy">
           Define the core public identity of your organisation. These details match the
           current JARVIS franchise identity contract; this screen remains a local preview
-          until authenticated sign-in is available.
+          until the profile provisioning permission and franchise API deployment are completed.
         </p>
 
         <form className="franchise-form" onSubmit={handleSubmit} noValidate>
