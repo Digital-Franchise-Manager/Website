@@ -1,0 +1,53 @@
+# DFM identity and authentication foundation
+
+## Status
+
+M2.1 source implementation on the approved GitHub feature branch. This code has not been deployed. No production JARVIS changes, Edge Function deployment or Cloudflare changes are included.
+
+## Browser client
+
+The Vite React application uses one browser-side Supabase client. Configure these public build-time variables in the deployment environment:
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY` (or the project's public publishable key where supported)
+
+These values are public client configuration and are visible to browser users. They are not credentials. Never place a service-role key, secret API key, database password or other privileged value in a `VITE_` variable.
+
+The client enables Supabase Auth session persistence, automatic token refresh, URL session detection and PKCE flow. Browser sessions are stored by the Supabase client in browser storage. Any script executing in the origin can potentially access browser-held tokens; protect against XSS, avoid unsafe HTML injection, keep dependencies current and apply a restrictive content security policy at the eventual hosting layer.
+
+## Authentication flow
+
+- Email/password registration.
+- Email/password sign-in.
+- Email confirmation redirect to the current application origin.
+- Auth state subscription for initial session, sign-in, sign-out and token refresh.
+- Sign-out through Supabase Auth.
+- Generic user-facing errors to avoid returning raw provider diagnostics.
+- Client-side credential format validation.
+- MFA assurance inspection using Supabase Auth AAL.
+- TOTP challenge and verification when the session must advance from AAL1 to AAL2.
+
+The app does not assume that email registration automatically creates a complete DFM account profile.
+
+## Current JARVIS account-profile constraint
+
+A read-only inspection of the production schema and grants found:
+
+- `public.dfm_account_profiles` has required `user_id`, `first_name`, `last_name`, `postcode` and `completed_at` fields.
+- An authenticated-user-owned INSERT RLS policy exists.
+- The `authenticated` role currently has SELECT but not INSERT table privilege.
+- No trigger on `auth.users` or public profile-provisioning RPC was found in the inspected catalog.
+
+Therefore this source implementation does not attempt to insert or update account profiles. The Account screen reports whether a profile row exists and explains the provisioning blocker. A separate, explicitly approved JARVIS production change is required to add a safe provisioning path before new accounts can complete DFM profile onboarding or pass the current franchise access check.
+
+## Franchise API boundary
+
+The existing franchise Edge Function source remains separate and undeployed. The frontend franchise service uses the shared authenticated Supabase client to invoke it, so the SDK supplies the active session token. No direct browser call to a privileged database function is introduced.
+
+Franchise HQ is protected by authentication and an AAL2 challenge when the account has a verified MFA factor. Database-side ownership, email confirmation and MFA checks remain authoritative.
+
+## Test boundaries
+
+The pure credential validator has automated tests. These do not prove live Auth provider configuration, email delivery, session persistence in supported browsers, MFA factor enrollment, database profile provisioning or the deployed Edge Function.
+
+Before production use, configure the Supabase Auth site URL and allowed redirect URLs for the approved DFM domain, verify email delivery and confirmation settings, configure the browser public environment values, and run end-to-end tests in a disposable non-production environment.
