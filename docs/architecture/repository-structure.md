@@ -6,27 +6,30 @@ This document records the initial repository foundation and current implementati
 ## Current implementation
 
 - `frontend/core/app/`: application bootstrap, shell and contextual navigation.
-- `frontend/core/identity/`: account identity feature boundary.
-- `frontend/core/franchise/`: Franchise HQ onboarding and session-only profile preview.
+- `frontend/core/identity/`: account identity feature boundary; authentication/session provider is not yet implemented.
+- `frontend/core/franchise/`: Franchise HQ onboarding, identity validation, trusted API client and session-only profile preview.
 - `frontend/core/sports/drl/`: DRL gateway; Classic and Draft are presented as distinct modes.
 - `frontend/components/`: reusable presentation components.
 - `frontend/styles/`: responsive design tokens and global styles.
 - `packages/contracts/`: shared, runtime-validated API and data contracts.
-- `tests/`: contract and unit verification.
+- `supabase/functions/`: source for trusted server-side Edge Functions; deployment is separate and requires explicit approval.
+- `tests/`: contract and security verification.
 - `docs/architecture/`: architecture decisions and ownership documentation.
 - `.github/workflows/`: automated frontend verification.
 
-## M2 franchise vertical slice
+## M2 franchise vertical slice and API boundary
 
-The M2 frontend currently supports:
-- franchise display-name entry;
-- shared contract validation and input normalisation;
+The M2 frontend supports:
+- structured primary/secondary franchise identity, abbreviation and brand colours;
+- client-side input validation;
 - a session-memory profile preview;
 - editing the preview by returning to onboarding.
 
-The preview is intentionally not persisted. No account identity, email, date of birth, postcode, ownership identifier, credential or franchise financial information is collected. Refreshing or leaving the page clears the preview.
+The frontend service `frontend/core/franchise/franchise.service.ts` is prepared to submit the approved identity contract using an access token from a real Supabase Auth session. The current foundation has no sign-in/session provider, so the form intentionally remains preview-only and does not call the API without a real authenticated session.
 
-There is no trusted application API in this branch yet. The frontend must not call privileged JARVIS functions directly, use a service-role key, or treat a browser-generated preview as an authoritative franchise record. Server-side authentication, ownership verification, persistence and idempotency remain integration requirements for a later approved step.
+The Edge Function source at `supabase/functions/franchise-onboarding/` verifies the caller through Supabase Auth and invokes the existing `dfm_save_franchise` RPC with the caller's JWT. It does not use a service-role key or accept a client-supplied owner ID. It returns a minimal identity projection rather than the raw database row.
+
+No production Edge Function deployment, database migration, schema change, policy change, or Cloudflare change is included in this source implementation.
 
 ## Target backend domains
 
@@ -60,4 +63,4 @@ M0 repository baseline; M1 contracts and data; M2 franchise vertical slice; M3 F
 
 ## Current limitations
 
-The frontend foundation and M2 preview do not connect to Supabase, authenticate users, persist franchise records, ingest NRL data or execute competition operations.
+The frontend foundation does not yet authenticate users. Franchise creation remains a local preview until the identity/session provider is implemented and the Edge Function is separately reviewed and deployed. No competition operations or NRL data ingestion are active.
