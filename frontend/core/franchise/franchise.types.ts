@@ -1,4 +1,18 @@
-export interface FranchiseDraft {
+export interface FranchiseIdentityInput {
+  primaryName: string;
+  secondaryName: string;
+  abbreviation: string;
+  primaryColour: string;
+  secondaryColour: string;
+  tertiaryColour?: string;
+  accentColour?: string;
+}
+
+export interface FranchiseIdentityRecord extends FranchiseIdentityInput {
+  launched: boolean;
+}
+
+export interface FranchiseDraft extends FranchiseIdentityInput {
   displayName: string;
   status: "preview";
 }
