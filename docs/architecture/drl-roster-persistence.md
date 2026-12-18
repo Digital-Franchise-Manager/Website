@@ -1,0 +1,5 @@
+# DRL roster submission and persistence
+Classic salary-cap rosters and Draft league rosters remain separate persistence domains. Shared player identity and eligibility do not merge competition state, scoring, ownership or transactions.
+The browser submits player IDs and roster slots only. The server must resolve status, eligibility, price and Draft availability from trusted records. Client prices and eligibility are never authoritative. Submission requires an authenticated non-anonymous user, ownership checks, bounded payloads and idempotency.
+Classic submission remains blocked until an approved effective-dated salary-cap configuration and trusted player prices exist. No cap amount is assumed. Draft ownership is unique per league, not globally; the same player may be owned by different teams in different leagues. Waivers and draft-order rules remain unimplemented until their authoritative rules are verified.
+Migration files are source only. They have not been applied to hosted JARVIS. Production remains read-only; validate on a zero-cost local PostgreSQL-compatible environment before any separately approved deployment.
