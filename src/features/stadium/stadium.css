@@ -236,3 +236,46 @@
   .amenities-register-status { margin-left: 37px; max-width: none; text-align: left; }
   .amenities-register-row > i { margin-left: auto; }
 }
+
+
+/* Stadium Facilities Engineering */
+.facilities-configuration { display: grid; gap: 13px; min-width: 0; }
+.facilities-readiness { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px; border: 1px solid rgba(183,240,0,.16); border-radius: 9px; background: linear-gradient(110deg, rgba(183,240,0,.05), rgba(168,230,207,.025)); }
+.facilities-readiness > div { display: grid; gap: 6px; }
+.facilities-readiness > div > b { color: #e7eee6; font-size: 14px; }
+.facilities-readiness small { max-width: 540px; color: #91a092; font-size: 8px; line-height: 1.65; }
+.facilities-readiness-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid rgba(168,230,207,.2); border-radius: 10px; color: var(--mint); background: rgba(168,230,207,.06); font-size: 21px; }
+.facilities-summary-panel, .facilities-inspection-panel { display: grid; gap: 11px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.014); }
+.facilities-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.facilities-section-heading h4 { margin: 5px 0 0; color: #e5ede3; font-size: 11px; }
+.facilities-section-heading > span { color: #849185; font: 7px var(--mono); text-align: right; }
+.facilities-note { margin: 0; color: #849185; font-size: 8px; line-height: 1.65; }
+.facilities-category-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.facilities-category-strip span { padding: 5px 7px; border: 1px solid rgba(168,230,207,.13); border-radius: 5px; color: #a4b3a4; background: rgba(168,230,207,.025); font: 7px var(--mono); }
+.facilities-card-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.facilities-card { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: start; gap: 7px 9px; min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); text-align: left; }
+.facilities-card:hover { border-color: rgba(168,230,207,.3); background: rgba(168,230,207,.035); }
+.facilities-card-icon { display: grid; place-items: center; grid-row: span 2; width: 29px; height: 29px; border: 1px solid rgba(168,230,207,.14); border-radius: 7px; color: var(--mint); font-size: 13px; }
+.facilities-card-index { color: var(--mint); font: 7px var(--mono); text-align: right; }
+.facilities-card-category { grid-column: 2 / 4; color: #829184; font: 7px var(--mono); letter-spacing: .35px; text-transform: uppercase; }
+.facilities-card > b { grid-column: 2 / 4; color: #e2ebe1; font-size: 9px; }
+.facilities-card > small { grid-column: 2 / 4; color: #849185; font-size: 7px; line-height: 1.55; }
+.facilities-card-state { grid-column: 2 / 4; color: #a0ad9f; font: 7px var(--mono); }
+.facilities-card > i { grid-column: 2 / 4; margin-top: 3px; color: var(--mint); font: normal 8px var(--mono); }
+.facilities-inspection-list { display: grid; }
+.facilities-inspection-row { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; padding: 10px 2px; border: 0; border-top: 1px solid rgba(255,255,255,.055); background: transparent; text-align: left; }
+.facilities-inspection-row:hover .facilities-inspection-copy b { color: var(--mint); }
+.facilities-inspection-icon { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid rgba(168,230,207,.14); border-radius: 7px; color: var(--mint); font-size: 12px; }
+.facilities-inspection-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.facilities-inspection-copy b { color: #dce6dc; font-size: 8px; }
+.facilities-inspection-copy small { color: #849185; font-size: 7px; line-height: 1.45; }
+.facilities-inspection-status { max-width: 145px; color: #a0ad9f; font: 7px var(--mono); text-align: right; line-height: 1.4; }
+.facilities-inspection-row > i { color: #829084; font-size: 14px; font-style: normal; }
+@media (max-width: 520px) {
+  .facilities-summary-panel, .facilities-inspection-panel { padding: 10px; }
+  .facilities-card-grid { grid-template-columns: 1fr; }
+  .facilities-inspection-row { flex-wrap: wrap; gap: 7px; }
+  .facilities-inspection-copy { flex-basis: calc(100% - 42px); }
+  .facilities-inspection-status { margin-left: 37px; max-width: none; text-align: left; }
+  .facilities-inspection-row > i { margin-left: auto; }
+}
