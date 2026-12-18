@@ -56,7 +56,7 @@ The default prototype route is the Franchise Precinct.
 | Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
 | DFM HQ | Overview metrics and quick links |
 | Franchise management | Initial Chat, Facilities, Assets, Staff, Finances and Sports destinations |
-| Stadium Management | Dedicated responsive module with eight sections, stadium finance placeholders, and a consolidated asset register. Playing Field now has separate geometry, surface/ground systems, and markings/compliance record groups; all measurements and standards remain unconfigured pending authoritative NRL requirements |
+| Stadium Management | Dedicated responsive module with eight sections, stadium finance placeholders, and a consolidated asset register. Playing Field now uses a central DFM field geometry model, scaled top-down SVG, marking definitions and automated geometry validation; regulatory approval remains blocked pending current NRL source validation |
 | DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
 | Classic Cup | Independent navigation and overview destinations |
 | Draft Premiership | Independent navigation and overview destinations |
@@ -101,7 +101,7 @@ A success state must only appear after a successful server response. Do not expo
 
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
-3. Identify the exact NRL competition and venue standard that governs the selected stadium, then encode its authoritative field geometry, markings, run-off and goal-post requirements into the Playing Field validation model.
+3. Validate the DFM NRL Playing Field Construction Standard against the current applicable NRL competition marking diagram, including scrum markings, number orientation, arrows, run-off and venue-specific requirements.
 4. Add detailed stadium finance, staff, facilities, amenity and asset workflows after the underlying requirements and contracts are approved.
 5. Add dedicated Classic and Draft league environments.
 6. Implement form validation, confirmation and server-driven loading/error/permission states.
@@ -118,5 +118,10 @@ A success state must only appear after a successful server response. Do not expo
 - `src/main.tsx` — application shell, navigation and feature mounting.
 - `src/features/stadium/StadiumPage.tsx` — dedicated stadium management screen and local interactions.
 - `src/features/stadium/stadium.css` — isolated stadium feature styles, imported by the stadium module.
+- `src/features/stadium/field/fieldGeometry.ts` — single source of truth for field dimensions, coordinates, goal structures and corner posts.
+- `src/features/stadium/field/fieldMarkings.ts` — field marking definitions and field-zone labels.
+- `src/features/stadium/field/fieldValidation.ts` — deterministic geometry and placement checks.
+- `src/features/stadium/field/PlayingFieldModel.tsx` — scaled top-down SVG technical representation.
+- `docs/standards/DFM-NRL-PLAYING-FIELD-STANDARD.md` — permanent DFM field construction standard.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
