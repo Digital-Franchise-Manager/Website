@@ -45,7 +45,8 @@ from pg_policies
 where schemaname = 'storage'
 order by tablename, policyname;
 
--- 5. Foreign keys without a matching leading-column index.
+-- 5. Foreign-key definitions for index review. Compare each constraint's
+-- ordered referencing columns with the leading columns of valid indexes.
 select
   con.conrelid::regclass as referencing_table,
   con.conname as constraint_name,
@@ -53,14 +54,4 @@ select
 from pg_constraint con
 where con.contype = 'f'
   and con.connamespace = 'public'::regnamespace
-  and not exists (
-    select 1
-    from pg_index idx
-    where idx.indrelid = con.conrelid
-      and idx.indisvalid
-      and idx.indkey::smallint[] @> (
-        select array_agg(k.attnum::smallint order by k.ordinality)
-        from unnest(con.conkey) with ordinality as k(attnum, ordinality)
-      )
-  )
 order by con.conrelid::regclass::text, con.conname;
