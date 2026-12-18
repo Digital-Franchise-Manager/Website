@@ -72,9 +72,23 @@ export function validateFieldGeometry(): ValidationCheck[] {
     {
       id: 'transverse-count',
       label: 'Nine transverse distance markings are defined',
-      passed: TRANSVERSE_MARKINGS.length === 9,
-      expected: '9 markings',
-      actual: String(TRANSVERSE_MARKINGS.length) + ' markings',
+      passed: TRANSVERSE_MARKINGS.length === 9 && TRANSVERSE_MARKINGS.map(mark => mark.y).join(',') === '18,28,38,48,58,68,78,88,98',
+      expected: '9 markings at Y=[18,28,38,48,58,68,78,88,98]',
+      actual: TRANSVERSE_MARKINGS.length + ' markings at Y=[' + TRANSVERSE_MARKINGS.map(mark => mark.y).join(',') + ']',
+    },
+    {
+      id: 'red-distance-markings',
+      label: 'Both 20 m and 40 m markings are red',
+      passed: TRANSVERSE_MARKINGS.filter(mark => mark.distance === 20 || mark.distance === 40).every(mark => mark.colour === 'red'),
+      expected: '20 m and 40 m lines red in both halves',
+      actual: TRANSVERSE_MARKINGS.filter(mark => mark.distance === 20 || mark.distance === 40).map(mark => mark.distance + ' m at Y=' + mark.y + ': ' + mark.colour).join('; '),
+    },
+    {
+      id: 'principal-line-width',
+      label: 'Principal field markings are 0.15 m wide',
+      passed: closeTo(FIELD_BOUNDARIES.principalLineWidth, 0.15),
+      expected: '0.15 m',
+      actual: String(FIELD_BOUNDARIES.principalLineWidth) + ' m',
     },
     {
       id: 'goal-lines',
@@ -133,6 +147,13 @@ export function validateFieldGeometry(): ValidationCheck[] {
       actual: GOAL_STRUCTURES.map(goal => String(goal.goalLineY)).join(', '),
     },
     {
+      id: 'upright-padding',
+      label: 'Recommended upright padding is 2 m',
+      passed: GOAL_STRUCTURES.every(goal => closeTo(goal.recommendedPaddingHeight, 2)),
+      expected: '2 m',
+      actual: GOAL_STRUCTURES.map(goal => String(goal.recommendedPaddingHeight) + ' m').join(', '),
+    },
+    {
       id: 'corner-post-count',
       label: 'Exactly four corner posts are defined',
       passed: CORNER_POSTS.length === 4,
@@ -145,6 +166,20 @@ export function validateFieldGeometry(): ValidationCheck[] {
       passed: CORNER_POSTS.every(point => [0, 68].includes(point.x) && [8, 108].includes(point.y)),
       expected: 'X in [0,68], Y in [8,108]',
       actual: CORNER_POSTS.map(point => '(' + point.x + ',' + point.y + ')').join('; '),
+    },
+    {
+      id: 'corner-post-specification',
+      label: 'Corner posts are non-rigid and at least 1.25 m high',
+      passed: CORNER_POSTS.every(post => post.rigid === false && post.height >= 1.25),
+      expected: 'non-rigid; height >= 1.25 m',
+      actual: CORNER_POSTS.map(post => (post.rigid ? 'rigid' : 'non-rigid') + ', ' + post.height + ' m').join('; '),
+    },
+    {
+      id: 'media-line-width',
+      label: 'Media restraining lines are 0.10 m wide',
+      passed: MEDIA_RESTRAINING_LINES.every(line => closeTo(line.width, 0.1)),
+      expected: '0.10 m',
+      actual: MEDIA_RESTRAINING_LINES.map(line => String(line.width) + ' m').join(', '),
     },
     {
       id: 'media-offset',
