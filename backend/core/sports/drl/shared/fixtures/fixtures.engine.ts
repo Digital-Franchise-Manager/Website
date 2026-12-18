@@ -1,31 +1,29 @@
 import type { Fixture, FixtureConfig, FixtureResultInput } from "./fixtures.types.js";
 import { validateFixtureConfig } from "./fixtures.config.js";
 import { validateFixtureSet } from "./fixtures.validation.js";
-/** Circle-method round robin schedule. Evenly rotates opponents; odd team counts receive one bye per round. */
+/** Circle-method round robin schedule. Odd team counts receive one explicit bye marker per round. */
 export function generateFixtures(config: FixtureConfig, teamIds: readonly string[]): readonly Fixture[] {
-  validateFixtureConfig(config,teamIds);
-  const ring=[...teamIds]; if(ring.length%2===1)ring.push("__DFM_BYE__");
+  validateFixtureConfig(config, teamIds);
+  const ring=[...teamIds];
+  if(ring.length%2===1) ring.push("__DFM_BYE__");
   const slots=ring.length, roundsPerCycle=slots-1, fixtures:Fixture[]=[];
   let sequence=0;
-  for(let round=1;round<=Math.min(config.rounds,roundsPerCycle*(config.homeAway?2:1));round++){
-    const cycle=round>roundsPerCycle?2:1, cycleRound=(round-1)%roundsPerCycle;
+  const roundLimit=Math.min(config.rounds,roundsPerCycle*(config.homeAway?2:1));
+  for(let round=1;round<=roundLimit;round++){
+    const reverseCycle=round>roundsPerCycle;
     const current=[...ring];
     for(let i=0;i<slots/2;i++){
-      let a=current[i]!,b=current[slots-1-i]!;
-      if((round+i)%2===0)[a,b]=[b,a];
-      if(cycle===2)[a,b]=[b,a];
-      if(a==="__DFM_BYE__"||b==="__DFM_BYE__"){
-        const bye=a==="__DFM_BYE__"?b:a;
-        continue;
-      }
-      fixtures.push({fixtureId:`${config.competitionId}-r${round}-f${++sequence}`,competitionId:config.competitionId,round,
-        homeTeamId:a,awayTeamId:b,status:"scheduled"});
+      let home=current[i]!,away=current[slots-1-i]!;
+      if((round+i)%2===0)[home,away]=[away,home];
+      if(reverseCycle)[home,away]=[away,home];
+      if(home==="__DFM_BYE__"||away==="__DFM_BYE__") continue;
+      fixtures.push({fixtureId:`${config.competitionId}-r${round}-f${++sequence}`,competitionId:config.competitionId,round,homeTeamId:home,awayTeamId:away,status:"scheduled"});
     }
-    const last=ring.pop()!;ring.splice(1,0,last);
+    const last=ring.pop()!;
+    ring.splice(1,0,last);
   }
   if(teamIds.length%2===1){
-    // Record the bye team explicitly as a round marker, without fabricating a match.
-    for(let round=1;round<=Math.min(config.rounds,roundsPerCycle*(config.homeAway?2:1));round++){
+    for(let round=1;round<=roundLimit;round++){
       const played=new Set(fixtures.filter(f=>f.round===round).flatMap(f=>[f.homeTeamId,f.awayTeamId]));
       const bye=teamIds.find(id=>!played.has(id));
       if(bye)fixtures.push({fixtureId:`${config.competitionId}-r${round}-bye`,competitionId:config.competitionId,round,homeTeamId:bye,awayTeamId:bye,byeTeamId:bye,status:"scheduled"});
