@@ -5,6 +5,7 @@ import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
 import { amenityAssetRecords } from './amenities/amenitiesModel';
 import FacilitiesConfiguration from './facilities/FacilitiesConfiguration';
 import { facilityAssetRecords } from './facilities/facilitiesModel';
+import StaffConfiguration, { getStaffRole } from './staff/StaffConfiguration';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -51,14 +52,6 @@ const equipmentRecords = [
 ];
 
 const allAssetRecords = [...fieldRecords, ...grandstandRecords, ...amenityRecords, ...facilityRecords, ...equipmentRecords];
-
-const staffRecords = [
-  { name: 'Stadium manager', detail: 'Overall stadium operations and accountability', status: 'Position unassigned', icon: '♙' },
-  { name: 'Groundskeeping team', detail: 'Playing surface care and field preparation', status: 'Position unassigned', icon: '♧' },
-  { name: 'Facilities team', detail: 'Building services, maintenance and inspections', status: 'Position unassigned', icon: '⚒' },
-  { name: 'Match-day operations', detail: 'Event readiness and operational coordination', status: 'Position unassigned', icon: '◷' },
-  { name: 'Safety and security', detail: 'Safety procedures and security coordination', status: 'Position unassigned', icon: '◇' },
-];
 
 const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intro: string }> = {
   overview: {
@@ -107,6 +100,7 @@ export default function StadiumPage() {
   const [activeSection, setActiveSection] = useState<StadiumSection>('overview');
   const [selectedRecord, setSelectedRecord] = useState<string | null>(null);
   const current = sectionCopy[activeSection];
+  const selectedStaffRole = activeSection === 'staff' && selectedRecord ? getStaffRole(selectedRecord) : undefined;
 
   const visibleRecords = activeSection === 'field'
     ? fieldRecords
@@ -116,9 +110,7 @@ export default function StadiumPage() {
         ? amenityRecords
         : activeSection === 'facilities'
           ? facilityRecords
-          : activeSection === 'staff'
-            ? staffRecords
-            : allAssetRecords;
+          : allAssetRecords;
 
   return (
     <div className="stadium-page">
@@ -211,6 +203,8 @@ export default function StadiumPage() {
                 <AmenitiesConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'facilities' ? (
                 <FacilitiesConfiguration onSelect={setSelectedRecord} />
+              ) : activeSection === 'staff' ? (
+                <StaffConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
@@ -231,13 +225,37 @@ export default function StadiumPage() {
             <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedRecord(null)} aria-label="Close record details">×</button></div>
             <span className="stadium-detail-symbol">▥</span>
             <h3>{selectedRecord}</h3>
-            <p>Configuration and verified operating information will be maintained in this record.</p>
-            <div className="stadium-detail-rows">
-              <div><span>Configuration</span><b>Not configured</b></div>
-              <div><span>Condition assessment</span><b>Not recorded</b></div>
-              <div><span>Technical documentation</span><b>Not supplied</b></div>
-              <div><span>Approval status</span><b>Not assessed</b></div>
-            </div>
+            {selectedStaffRole ? (
+              <>
+                <p>{selectedStaffRole.purpose}</p>
+                <div className="stadium-detail-rows">
+                  <div><span>Assignment</span><b>{selectedStaffRole.assignmentStatus}</b></div>
+                  <div><span>Assigned person</span><b>{selectedStaffRole.assignedPerson}</b></div>
+                  <div><span>Qualifications</span><b>{selectedStaffRole.qualifications}</b></div>
+                  <div><span>Qualification evidence</span><b>{selectedStaffRole.qualificationEvidence}</b></div>
+                  <div><span>Availability</span><b>{selectedStaffRole.availability}</b></div>
+                  <div><span>Roster</span><b>{selectedStaffRole.rosterStatus}</b></div>
+                  <div><span>Induction</span><b>{selectedStaffRole.inductionStatus}</b></div>
+                  <div><span>Training</span><b>{selectedStaffRole.lastTraining} / {selectedStaffRole.nextTraining}</b></div>
+                  <div><span>Shift handover</span><b>{selectedStaffRole.handoverStatus}</b></div>
+                </div>
+                <div className="staff-detail-responsibilities">
+                  <b>Role responsibilities</b>
+                  <ul>{selectedStaffRole.responsibilities.map(item => <li key={item}>{item}</li>)}</ul>
+                  <small>{selectedStaffRole.evidence}</small>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>Configuration and verified operating information will be maintained in this record.</p>
+                <div className="stadium-detail-rows">
+                  <div><span>Configuration</span><b>Not configured</b></div>
+                  <div><span>Condition assessment</span><b>Not recorded</b></div>
+                  <div><span>Technical documentation</span><b>Not supplied</b></div>
+                  <div><span>Approval status</span><b>Not assessed</b></div>
+                </div>
+              </>
+            )}
             <div className="stadium-compliance-note"><span>i</span><p>No construction, purchase or upgrade action is available in this design preview.</p></div>
           </aside>
         </div>
