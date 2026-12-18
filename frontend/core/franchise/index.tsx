@@ -17,10 +17,7 @@ export default function FranchiseOverview() {
   return (
     <section className="page-content">
       {franchise ? (
-        <FranchiseProfile
-          franchise={franchise}
-          onEdit={() => setFranchise(null)}
-        />
+        <FranchiseProfile franchise={franchise} onEdit={() => setFranchise(null)} />
       ) : (
         <FranchiseOnboarding onCreate={handleCreate} />
       )}
