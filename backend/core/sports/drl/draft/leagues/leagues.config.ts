@@ -1,0 +1,1 @@
+export interface DraftLeagueConfig{readonly configId:string;readonly version:string;readonly maxMembers?:number;readonly allowInvites:boolean}export function validateDraftLeagueConfig(c:DraftLeagueConfig){if(!c.configId.trim()||!c.version.trim()||(c.maxMembers!==undefined&&(!Number.isSafeInteger(c.maxMembers)||c.maxMembers<2)))throw new TypeError("Invalid league config")}

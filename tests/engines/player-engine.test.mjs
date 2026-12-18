@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import{findCanonicalPlayer}from"../../backend/dist/sports/drl/shared/players/player.engine.js";test("canonical lookup uses stable player ID",()=>assert.equal(findCanonicalPlayer("p",[{playerId:"p",displayName:"Player",competitionCode:"NRL"}])?.displayName,"Player"));

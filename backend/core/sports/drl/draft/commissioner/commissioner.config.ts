@@ -1,0 +1,1 @@
+import type{CommissionerPolicy}from"./commissioner.types.js";export function validateDraftCommissionerPolicy(p:CommissionerPolicy){if(!p.configId.trim()||!p.version.trim()||Object.values(p.permissions).some(v=>!Array.isArray(v)))throw new TypeError("Invalid Draft policy")}

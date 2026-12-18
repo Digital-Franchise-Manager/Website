@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {isClassicPlayerLocked} from "../../backend/dist/sports/drl/classic/lockout/lockout.engine.js";test("checks player-specific rolling windows",()=>assert.equal(isClassicPlayerLocked([{windowId:"w",playerId:"p",startsAt:10,endsAt:20,status:"active"}],"p",15),true));

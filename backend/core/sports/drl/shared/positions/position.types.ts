@@ -1,0 +1,1 @@
+export interface PositionDefinition{readonly positionCode:string;readonly label:string;readonly active:boolean} export interface PositionEligibility{readonly playerId:string;readonly positionCode:string;readonly effectiveFrom:string;readonly effectiveTo?:string|null;readonly source:string;readonly revision:number}

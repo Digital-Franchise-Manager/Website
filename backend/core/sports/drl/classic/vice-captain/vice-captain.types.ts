@@ -1,0 +1,1 @@
+export interface ViceCaptainSelection{readonly teamId:string;readonly round:number;readonly playerId:string;readonly selectedAt:string;readonly rosterRevision:string}export interface ViceCaptainFallbackConfig{readonly configId:string;readonly version:string;readonly activationPolicy:"captain_dnp"|"captain_no_appearance"|"manual_authorised"}

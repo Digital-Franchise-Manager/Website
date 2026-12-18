@@ -1,0 +1,28 @@
+name: DFM frontend, contracts and DRL verification
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check frontend, contracts and backend
+        run: npm run typecheck
+      - name: Test shared contracts and DRL engines
+        run: npm run test:contracts
+      - name: Test DRL roster security boundaries
+        run: npm run test:security
+      - name: Build frontend
+        run: npm run build

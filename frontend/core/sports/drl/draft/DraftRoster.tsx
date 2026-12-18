@@ -1,0 +1,27 @@
+import { useMemo, useState } from "react";
+import { createRosterSlots, DRL_POSITIONS, type RosterEntry } from "../roster/roster.types";
+import { validateRosterDraft } from "../roster/roster.service";
+
+export default function DraftRoster() {
+  const [entries, setEntries] = useState<RosterEntry[]>(() => createRosterSlots(false));
+  const validation = useMemo(() => validateRosterDraft(entries, "draft"), [entries]);
+  function update(id: string, field: "playerId" | "position", value: string) {
+    setEntries((current) => current.map((entry) => entry.id === id ? { ...entry, [field]: value } as RosterEntry : entry));
+  }
+  function toggleEmergency(id: string, checked: boolean) {
+    setEntries((current) => current.map((entry) => entry.id === id && entry.slot === "INT" ? { ...entry, emergencySelected: checked } : entry));
+  }
+  function clearRoster() { setEntries(createRosterSlots(false)); }
+  const sections = [{ title: "Starting XIII", slot: "STARTER" }, { title: "Interchange & optional emergencies", slot: "INT" }] as const;
+  return <section className="page-content roster-page">
+    <div className="section-heading"><div><p className="eyebrow">DRL / DRAFT PREMIERSHIP</p><h2>Draft roster selection</h2></div><span className="state-label">Local draft</span></div>
+    <p className="intro-copy">Build the independent 17-player Draft roster. The four interchange players can optionally be marked as emergencies; Draft has no separate EMG slots.</p>
+    <div className="roster-summary"><div><strong>{validation.playerCount}/17</strong><span>Players assigned</span></div><div><strong>13</strong><span>Starters</span></div><div><strong>{entries.filter((entry) => entry.slot === "INT" && entry.emergencySelected).length}/4</strong><span>INT emergencies</span></div></div>
+    {sections.map((section) => <section className="roster-section" key={section.slot}><div className="roster-section-heading"><h3>{section.title}</h3><span>{entries.filter((entry) => entry.slot === section.slot).length} slots</span></div>
+      <div className="roster-table">{entries.filter((entry) => entry.slot === section.slot).map((entry) => <div className="roster-row" key={entry.id}><label htmlFor={`draft-${entry.id}`}>{entry.slot === "STARTER" ? entry.position : `INT ${entry.id.split("-").at(-1)}`}</label><input id={`draft-${entry.id}`} value={entry.playerId} onChange={(event) => update(entry.id, "playerId", event.target.value)} placeholder="Player ID / name" autoComplete="off" /><select aria-label={`Position for ${entry.id}`} value={entry.position} onChange={(event) => update(entry.id, "position", event.target.value)}><option value="">Select position</option>{DRL_POSITIONS.map((position) => <option key={position} value={position}>{position}</option>)}</select>{entry.slot === "INT" ? <label className="emergency-toggle"><input type="checkbox" checked={Boolean(entry.emergencySelected)} onChange={(event) => toggleEmergency(entry.id, event.target.checked)} /> Emergency</label> : null}</div>)}</div>
+    </section>)}
+    <div className={validation.valid ? "roster-validation roster-valid" : "roster-validation"} role="status"><strong>{validation.valid ? "Draft composition complete" : "Roster needs attention"}</strong>{validation.errors.length ? <ul>{validation.errors.map((error) => <li key={error}>{error}</li>)}</ul> : <p>All 17 slots are assigned and the starting position counts are satisfied.</p>}</div>
+    <div className="roster-actions"><button className="secondary-action" type="button" onClick={clearRoster}>Clear roster</button></div>
+    <div className="notice-panel"><span className="notice-symbol">i</span><div><strong>Not submitted or saved</strong><p>This is a local roster draft. Draft league ownership, player availability, eligibility, exclusivity and JARVIS persistence require trusted server-side integration. No data is sent or saved.</p></div></div>
+  </section>;
+}
