@@ -1,0 +1,64 @@
+{
+  "project_label": "DFM JARVIS production project",
+  "captured_at": "2026-12-19",
+  "source": "Supabase migration ledger, read-only inspection",
+  "production_modified": false,
+  "source_sql_recovered": false,
+  "migrations": [
+    {
+      "version": "20261215181715",
+      "name": "dfm_account_profiles",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261215181723",
+      "name": "restrict_automatic_rls_function_execution",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012346",
+      "name": "dfm_franchise_onboarding",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012350",
+      "name": "dfm_logo_storage",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012354",
+      "name": "dfm_franchise_security_optional",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012359",
+      "name": "dfm_home_ground_selection",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012736",
+      "name": "dfm_logo_design_engine",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216023015",
+      "name": "dfm_logo_design_questionnaire_v2",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216084843",
+      "name": "dfm_franchise_hq_gameplay_20261216",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    }
+  ],
+  "reconciliation_status": "ledger_recorded_original_sql_not_recovered"
+}

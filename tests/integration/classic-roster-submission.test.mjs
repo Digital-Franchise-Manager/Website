@@ -1,0 +1,2 @@
+import test from"node:test";import assert from"node:assert/strict";import{submitClassicRoster}from"../../backend/dist/sports/drl/classic/roster/roster.service.js";
+test("Classic submission blocks until an approved salary cap exists",async()=>{const a={getPlayers:async()=>[],getConfig:async()=>null,getPositionContext:async()=>({}),submit:async()=>({revisionId:"x"})};await assert.rejects(()=>submitClassicRoster({teamId:"team",roster:{players:[]},asOf:"2026-01-01T00:00:00Z",idempotencyKey:"request-0001"},a),/salary-cap configuration/)});

@@ -1,0 +1,1 @@
+import type{CommissionerCommand}from"./commissioner.types.js";export function validateClassicCommissionerCommand(c:CommissionerCommand){if(!c.commandId.trim()||!c.leagueId.trim()||!c.actorId.trim()||!c.targetId.trim()||!c.reason.trim()||!Number.isFinite(Date.parse(c.requestedAt)))throw new TypeError("Invalid commissioner command")}

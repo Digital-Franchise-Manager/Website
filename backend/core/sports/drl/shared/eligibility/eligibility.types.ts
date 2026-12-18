@@ -1,0 +1,2 @@
+export interface EffectiveDatedEligibility{readonly playerId:string;readonly positionCode:string;readonly clubCode?:string|null;readonly status:"ACTIVE"|"INACTIVE"|"SUSPENDED"|"UNAVAILABLE";readonly effectiveFrom:string;readonly effectiveTo?:string|null;readonly sourceCode:string;readonly sourceRevision:string}
+export interface EligibilityResolution{readonly playerId:string;readonly asOf:string;readonly status:"eligible"|"ineligible"|"unknown";readonly positions:readonly string[];readonly clubCode:string|null;readonly reason?:string}

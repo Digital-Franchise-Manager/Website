@@ -1,0 +1,1 @@
+import test from "node:test";import assert from "node:assert/strict";import {transitionNewsArticle} from "../../backend/dist/sports/drl/shared/newsroom/newsroom.engine.js";test("requires review before approval",()=>assert.throws(()=>transitionNewsArticle({articleId:"a",scope:"league",title:"t",body:"b",authorId:"u",source:"s",status:"draft",revision:1},"approve","v",1)));
