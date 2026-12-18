@@ -28,5 +28,7 @@ jobs:
         run: npm run typecheck
       - name: Test shared contracts
         run: npm run test:contracts
+      - name: Test security boundaries
+        run: npm run test:security
       - name: Build frontend
         run: npm run build
