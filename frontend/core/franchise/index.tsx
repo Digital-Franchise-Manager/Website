@@ -1,13 +1,17 @@
 import { useState } from "react";
 import FranchiseOnboarding from "./FranchiseOnboarding";
 import FranchiseProfile from "./FranchiseProfile";
-import type { FranchiseDraft } from "./franchise.types";
+import type { FranchiseDraft, FranchiseIdentityInput } from "./franchise.types";
 
 export default function FranchiseOverview() {
   const [franchise, setFranchise] = useState<FranchiseDraft | null>(null);
 
-  function handleCreate(displayName: string) {
-    setFranchise({ displayName, status: "preview" });
+  function handleCreate(identity: FranchiseIdentityInput) {
+    setFranchise({
+      ...identity,
+      displayName: [identity.primaryName, identity.secondaryName].join(" "),
+      status: "preview"
+    });
   }
 
   return (
