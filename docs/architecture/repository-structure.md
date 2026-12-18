@@ -3,6 +3,7 @@
 ## Shared DRL services
 - `shared/players/`: canonical player identity and provider mapping.
 - `shared/positions/`: position catalogue and effective-dated eligibility.
+- `shared/dual-positions/`: single/dual active position profile resolution using shared eligibility.
 - `shared/ratings/`: source-backed player rating history, distinct from fantasy points/prices.
 - `shared/statistics/` and `shared/points/`: shared statistics and deterministic scoring.
 - `shared/fixtures/` and `shared/bye-rounds/`: schedule source and derived bye records.
