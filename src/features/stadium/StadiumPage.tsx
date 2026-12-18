@@ -173,15 +173,7 @@ export default function StadiumPage() {
                 <StaffConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'assets' ? (
                 <AssetsConfiguration onSelect={setSelectedRecord} />
-              ) : (
-                <>
-                  <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
-                  <div className="stadium-compliance-note">
-                    <span>i</span>
-                    <p><b>Records and verification:</b> technical specifications, structural requirements, accessibility rules, staff details and operating statuses must be validated before being treated as authoritative records.</p>
-                  </div>
-                </>
-              )}
+              ) : null}
             </>
           )}
         </section>
@@ -337,19 +329,3 @@ function Metric({ label, value, note }: { label: string; value: string; note: st
   return <div className="stadium-metric"><span>{label}</span><b>{value}</b><small>{note}</small></div>;
 }
 
-function AssetGrid({ assets, onSelect }: { assets: { name: string; detail: string; status: string; icon: string }[]; onSelect: (name: string) => void }) {
-  return (
-    <div className="stadium-asset-grid">
-      {assets.map((asset, index) => (
-        <button type="button" className="stadium-asset-card" key={asset.name} onClick={() => onSelect(asset.name)}>
-          <span className="stadium-asset-icon">{asset.icon}</span>
-          <span className="stadium-asset-index">{String(index + 1).padStart(2, '0')}</span>
-          <b>{asset.name}</b>
-          <small>{asset.detail}</small>
-          <span className="stadium-asset-status">{asset.status}</span>
-          <i>Open record ↗</i>
-        </button>
-      ))}
-    </div>
-  );
-}
