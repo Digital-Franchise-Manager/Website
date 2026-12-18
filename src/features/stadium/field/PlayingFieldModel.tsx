@@ -1,6 +1,5 @@
 import {
   CORNER_POSTS,
-  FIELD_GEOMETRY,
   GOAL_STRUCTURES,
   MEDIA_RESTRAINING_LINES,
   TRANSVERSE_MARKINGS,
@@ -51,7 +50,9 @@ export default function PlayingFieldModel() {
               <text x="64.9" y={mark.y - .65} className="field-distance-number" transform={'rotate(90 64.9 ' + (mark.y - .65) + ')'}>{mark.distance}</text>
               {mark.distance !== 50 && (
                 <g className="field-distance-arrow">
-                  <path d={'M34 ' + (mark.y - 1.25) + ' l-.65 .8 h1.3 z'} />
+                  <path d={mark.y < FIELD_GEOMETRY.halfwayY
+                    ? 'M34 ' + (mark.y - 1.25) + ' l-.65 .8 h1.3 z'
+                    : 'M34 ' + (mark.y + 1.25) + ' l-.65 -.8 h1.3 z'} />
                 </g>
               )}
             </g>
