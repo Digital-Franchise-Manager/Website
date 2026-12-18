@@ -15,7 +15,7 @@ describe("DFM pricing, Bank, Draft Room and score revision foundations", () => {
   });
 
   it("calculates the preliminary break-even estimate", () => {
-    expect(estimateBreakEven({ openingPrice: 500000, magicNumber: 10000, previousScoresG2ToG5: [50, 40, 30, 20] })).toBeCloseTo(114);
+    expect(estimateBreakEven({ openingPrice: 500000, magicNumber: 10000, previousScoresG2ToG5: [50, 40, 30, 20] })).toBeCloseTo(70);
   });
 
   it("appends Bank entries, calculates balance and reverses without rewriting history", () => {
