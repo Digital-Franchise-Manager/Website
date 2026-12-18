@@ -333,3 +333,47 @@
   .staff-register-status { margin-left: 37px; max-width: none; text-align: left; }
   .staff-register-row > i { margin-left: auto; }
 }
+
+
+/* Stadium Asset Lifecycle Engineering */
+.assets-configuration { display: grid; gap: 13px; min-width: 0; }
+.assets-readiness { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px; border: 1px solid rgba(183,240,0,.16); border-radius: 9px; background: linear-gradient(110deg, rgba(183,240,0,.05), rgba(168,230,207,.025)); }
+.assets-readiness > div { display: grid; gap: 6px; }
+.assets-readiness > div > b { color: #e7eee6; font-size: 14px; }
+.assets-readiness small { max-width: 560px; color: #91a092; font-size: 8px; line-height: 1.65; }
+.assets-readiness-icon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 1px solid rgba(168,230,207,.2); border-radius: 10px; color: var(--mint); background: rgba(168,230,207,.06); font-size: 21px; }
+.assets-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.assets-register-panel, .assets-governance-panel { display: grid; gap: 11px; min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.014); }
+.assets-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.assets-section-heading h4 { margin: 5px 0 0; color: #e5ede3; font-size: 11px; }
+.assets-section-heading > span { color: #849185; font: 7px var(--mono); text-align: right; }
+.assets-filter-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.assets-filter-strip button { display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 6px; color: #a0ad9f; background: rgba(255,255,255,.018); font: 7px var(--mono); cursor: pointer; }
+.assets-filter-strip button b { color: #dce6dc; font-size: 7px; }
+.assets-filter-strip button.active { border-color: rgba(183,240,0,.35); color: var(--lime); background: rgba(183,240,0,.06); }
+.assets-card-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.assets-card { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: start; gap: 7px 9px; min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.018); text-align: left; cursor: pointer; }
+.assets-card:hover { border-color: rgba(168,230,207,.3); background: rgba(168,230,207,.035); }
+.assets-card-icon { display: grid; place-items: center; grid-row: span 2; width: 29px; height: 29px; border: 1px solid rgba(168,230,207,.14); border-radius: 7px; color: var(--mint); font-size: 13px; }
+.assets-card-index { color: var(--mint); font: 7px var(--mono); text-align: right; }
+.assets-card-category { grid-column: 2 / 4; color: #829184; font: 7px var(--mono); letter-spacing: .35px; text-transform: uppercase; }
+.assets-card > b { grid-column: 2 / 4; color: #e2ebe1; font-size: 9px; }
+.assets-card > small { grid-column: 2 / 4; color: #849185; font-size: 7px; line-height: 1.55; }
+.assets-card-status { grid-column: 2 / 4; color: #a0ad9f; font: 7px var(--mono); }
+.assets-card > i { grid-column: 2 / 4; margin-top: 3px; color: var(--mint); font: normal 8px var(--mono); }
+.assets-governance-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.assets-governance-item { display: grid; grid-template-columns: 16px minmax(0,1fr); gap: 7px; padding: 10px; border: 1px solid rgba(255,255,255,.055); border-radius: 7px; background: rgba(255,255,255,.012); }
+.assets-governance-item > span { color: var(--mint); font-size: 12px; }
+.assets-governance-item > div { display: grid; gap: 4px; }
+.assets-governance-item b { color: #dce6dc; font-size: 8px; }
+.assets-governance-item small { color: #849185; font-size: 7px; line-height: 1.5; }
+.assets-governance-item em { grid-column: 2; color: #a0ad9f; font: normal 7px var(--mono); }
+@media (max-width: 700px) {
+  .assets-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .assets-register-panel, .assets-governance-panel { padding: 10px; }
+  .assets-card-grid, .assets-governance-grid { grid-template-columns: 1fr; }
+  .assets-filter-strip { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .assets-filter-strip button { justify-content: space-between; }
+}
