@@ -64,11 +64,13 @@ export const GOAL_STRUCTURES: readonly GoalStructure[] = [
   },
 ] as const;
 
-export const CORNER_POSTS: readonly FieldPoint[] = [
-  { x: 0, y: 8 },
-  { x: 68, y: 8 },
-  { x: 0, y: 108 },
-  { x: 68, y: 108 },
+export type CornerPost = Readonly<FieldPoint & { height: 1.25; rigid: false }>;
+
+export const CORNER_POSTS: readonly CornerPost[] = [
+  { x: 0, y: 8, height: 1.25, rigid: false },
+  { x: 68, y: 8, height: 1.25, rigid: false },
+  { x: 0, y: 108, height: 1.25, rigid: false },
+  { x: 68, y: 108, height: 1.25, rigid: false },
 ] as const;
 
 export const MEDIA_RESTRAINING_LINES = [
