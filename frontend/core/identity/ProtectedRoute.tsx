@@ -23,24 +23,28 @@ function MfaChallenge() {
     }
 
     setBusy(true);
-    const factors = await supabase.auth.mfa.listFactors();
-    const factor = factors.data?.totp.find((item) => item.status === "verified");
-    if (factors.error || !factor) {
-      setBusy(false);
-      setError("No verified authenticator factor is available for this account.");
-      return;
-    }
+    try {
+      const factors = await supabase.auth.mfa.listFactors();
+      const factor = factors.data?.totp.find((item) => item.status === "verified");
+      if (factors.error || !factor) {
+        setError("No verified authenticator factor is available for this account.");
+        return;
+      }
 
-    const result = await supabase.auth.mfa.challengeAndVerify({
-      factorId: factor.id,
-      code: code.trim()
-    });
-    setBusy(false);
-    if (result.error) {
-      setError("The authenticator code could not be verified. Check the code and try again.");
-      return;
+      const result = await supabase.auth.mfa.challengeAndVerify({
+        factorId: factor.id,
+        code: code.trim()
+      });
+      if (result.error) {
+        setError("The authenticator code could not be verified. Check the code and try again.");
+        return;
+      }
+      await refreshAssurance();
+    } catch {
+      setError("MFA verification is temporarily unavailable. Try again.");
+    } finally {
+      setBusy(false);
     }
-    await refreshAssurance();
   }
 
   return (
@@ -64,7 +68,7 @@ function MfaChallenge() {
 }
 
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { session, assurance, isLoading } = useAuth();
+  const { session, assurance, isLoading, refreshAssurance, signOut } = useAuth();
   const [showSignUp, setShowSignUp] = useState(false);
 
   if (isLoading || (session && assurance === null)) {
@@ -74,6 +78,16 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     return showSignUp
       ? <SignUp onBackToSignIn={() => setShowSignUp(false)} />
       : <SignIn onCreateAccount={() => setShowSignUp(true)} />;
+  }
+  if (assurance?.status === "unavailable") {
+    return (
+      <section className="auth-panel">
+        <h2>Security check unavailable</h2>
+        <p className="auth-description">DFM cannot confirm this session's MFA assurance level. Protected workspace access remains blocked.</p>
+        <button className="primary-action" type="button" onClick={() => void refreshAssurance()}>Retry security check</button>
+        <button className="secondary-action" type="button" onClick={() => void signOut()}>Sign out</button>
+      </section>
+    );
   }
   if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
     return <MfaChallenge />;
