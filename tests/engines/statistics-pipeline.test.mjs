@@ -43,7 +43,8 @@ test("quarantines unknown players, unknown events, invalid data and duplicate ro
     { providerCode: "stats-provider", externalPlayerId: "ext-42", matchId: "match-1", eventName: "Tackles Made", quantity: 2, sourceRecordId: "same" },
     { providerCode: "stats-provider", externalPlayerId: "ext-42", matchId: "match-1", eventName: "Tackles Made", quantity: 2, sourceRecordId: "same" }
   ] });
-  assert.equal(result.acceptedCount, 0);
+  // The first valid record with a source ID is accepted; its repeated ID is quarantined.
+  assert.equal(result.acceptedCount, 1);
   assert.deepEqual(result.snapshot.quarantined.map(item => item.reason), [
     "unmapped_player", "unmapped_event", "invalid_quantity", "duplicate_record"
   ]);

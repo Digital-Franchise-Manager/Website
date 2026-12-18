@@ -41,7 +41,8 @@ test("does not invent a price movement with fewer than five scores", () => {
 test("a played zero-score player remains eligible for calculation", () => {
   const result = calculateClassicPlayerPrice({ ...priceInput, recentScores: [0, 0, 0, 0, 0] });
   assert.equal(result.status, "calculated");
-  assert.equal(result.newPrice, CLASSIC_PRICE_CONFIG.minimumPrice);
+  // The weighted average is zero, but the previous-price blend still contributes 75%.
+  assert.equal(result.newPrice, 375_000);
 });
 
 test("accepts negative historical fantasy totals and rounds half-up", () => {
