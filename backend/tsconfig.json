@@ -7,12 +7,15 @@
     "noEmit": false,
     "declaration": true,
     "sourceMap": true,
-    "rootDir": "core",
+    "rootDir": ".",
     "outDir": "dist",
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true
   },
-  "include": ["core/**/*.ts"]
+  "include": [
+    "core/**/*.ts",
+    "dml/**/*.ts"
+  ]
 }
