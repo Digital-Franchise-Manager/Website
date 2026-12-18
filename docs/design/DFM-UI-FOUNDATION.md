@@ -89,7 +89,7 @@ Backend integration must supply authoritative data for:
 - Franchise identity, progression, rank, reputation and membership.
 - Franchise treasury balances, transactions, asset values and project costs.
 - Stadium operating budgets, income, expenditure, maintenance and financial reporting.
-- Stadium asset specifications, condition assessments, facilities, amenities and verified capacity.
+- Stadium asset specifications, unique asset tags, acquisition and ownership records, condition assessments, maintenance histories, approved valuations, depreciation policies, replacement planning, disposal records, facilities, amenities and verified capacity.
 - Permissions, stadium staff assignments, qualification and licence evidence, availability, rosters, induction, training, shift handovers and contracts.
 - Classic scoring, player prices, break-even, trades and Classic Bank.
 - Draft player ownership, draft order, waivers, roster validation and outcomes.
@@ -103,12 +103,13 @@ A success state must only appear after a successful server response. Do not expo
 2. Replace conceptual object metadata with typed API contracts when supplied.
 3. Validate the DFM NRL Playing Field Construction Standard against the current applicable NRL competition marking diagram, including scrum markings, number orientation, arrows, run-off and venue-specific requirements.
 4. Connect Stadium Amenities and Facilities records to verified venue plans, operating arrangements, inspection evidence and maintenance histories; connect Stadium Staff & Operations to verified personnel, role requirements, qualification evidence, roster and shift-handover contracts only after privacy, permissions and data-retention requirements are approved.
+5. Connect the Stadium Asset Lifecycle register to verified physical inventories, asset tags, acquisition evidence, accounting-approved valuation/depreciation policy, maintenance systems and disposal approvals. Do not calculate depreciation or valuation until the finance policy and authoritative source data are approved.
 5. Connect the Grandstand Engineering register to verified venue drawings, seating inventories, structural inspection records, accessibility plans and approved emergency/evacuation documentation.
-5. Add dedicated Classic and Draft league environments.
-6. Implement form validation, confirmation and server-driven loading/error/permission states.
-7. Add unit, component, accessibility and production build tests.
-8. Resolve the final corporate palette with the Project Owner.
-9. Verify on Samsung Galaxy Note20 Ultra 5G / Android 13, iOS Safari, iPad and desktop browsers.
+6. Add dedicated Classic and Draft league environments.
+7. Implement form validation, confirmation and server-driven loading/error/permission states.
+8. Add unit, component, accessibility and production build tests.
+9. Resolve the final corporate palette with the Project Owner.
+10. Verify on Samsung Galaxy Note20 Ultra 5G / Android 13, iOS Safari, iPad and desktop browsers.
 
 ## 10. File map
 
@@ -131,6 +132,8 @@ A success state must only appear after a successful server response. Do not expo
 - `src/features/stadium/facilities/FacilitiesConfiguration.tsx` — Stadium Facilities Engineering workspace.
 - `src/features/stadium/staff/staffModel.ts` — typed stadium operating-role catalogue and unassigned workforce record defaults.
 - `src/features/stadium/staff/StaffConfiguration.tsx` — Stadium Staff & Operations workspace, role detail selection and workforce readiness registers.
+- `src/features/stadium/assets/assetModel.ts` — typed stadium asset catalogue and lifecycle record schema, composed from field, grandstand, amenity and facility inventory sources.
+- `src/features/stadium/assets/AssetsConfiguration.tsx` — filterable Stadium Asset Lifecycle workspace and governance register.
 - `docs/standards/DFM-NRL-PLAYING-FIELD-STANDARD.md` — permanent DFM field construction standard.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
