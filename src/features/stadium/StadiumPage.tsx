@@ -5,6 +5,8 @@ import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
 import FacilitiesConfiguration from './facilities/FacilitiesConfiguration';
 import StaffConfiguration, { getStaffRole } from './staff/StaffConfiguration';
 import AssetsConfiguration from './assets/AssetsConfiguration';
+import FinanceConfiguration from './finances/FinanceConfiguration';
+import { getFinanceDomain } from './finances/financeModel';
 import { getAssetRecord } from './assets/assetModel';
 import './stadium.css';
 
@@ -77,6 +79,7 @@ export default function StadiumPage() {
   const current = sectionCopy[activeSection];
   const selectedStaffRole = activeSection === 'staff' && selectedRecord ? getStaffRole(selectedRecord) : undefined;
   const selectedAssetRecord = activeSection === 'assets' && selectedRecord ? getAssetRecord(selectedRecord) : undefined;
+  const selectedFinanceDomain = activeSection === 'finances' && selectedRecord ? getFinanceDomain(selectedRecord) : undefined;
 
   return (
     <div className="stadium-page">
@@ -150,17 +153,7 @@ export default function StadiumPage() {
                 <span className="stadium-status-pill">{activeSection === 'finances' ? 'FINANCIAL RECORDS NOT CONNECTED' : 'CONFIGURATION PENDING'}</span>
               </div>
               {activeSection === 'finances' ? (
-                <>
-                  <div className="stadium-metrics">
-                    <Metric label="Operating budget" value="—" note="No approved budget recorded" />
-                    <Metric label="Operating income" value="—" note="No income records connected" />
-                    <Metric label="Operating expenditure" value="—" note="No expenditure records connected" />
-                  </div>
-                  <div className="stadium-compliance-note">
-                    <span>i</span>
-                    <p><b>Financial controls:</b> stadium finances will have their own ledger and reporting. No figures are displayed until verified records and server-authoritative financial controls are connected.</p>
-                  </div>
-                </>
+                <FinanceConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'field' ? (
                 <FieldConfiguration onSelect={setSelectedRecord} />
               ) : activeSection === 'stands' ? (
@@ -185,7 +178,21 @@ export default function StadiumPage() {
             <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedRecord(null)} aria-label="Close record details">×</button></div>
             <span className="stadium-detail-symbol">▥</span>
             <h3>{selectedRecord}</h3>
-            {selectedAssetRecord ? (
+            {selectedFinanceDomain ? (
+              <>
+                <p>{selectedFinanceDomain.description}</p>
+                <div className="stadium-detail-rows">
+                  <div><span>Domain</span><b>{selectedFinanceDomain.title}</b></div>
+                  <div><span>Ledger records</span><b>Not connected</b></div>
+                  <div><span>Financial authority</span><b>Not configured</b></div>
+                </div>
+                <div className="staff-detail-responsibilities">
+                  <b>Required control areas</b>
+                  <ul>{selectedFinanceDomain.controls.map(item => <li key={item}>{item}</li>)}</ul>
+                  <small>All financial values and approvals remain unavailable until secure server-side contracts and delegated authority are approved.</small>
+                </div>
+              </>
+            ) : selectedAssetRecord ? (
               <>
                 <p>{selectedAssetRecord.description}</p>
                 <div className="stadium-detail-rows">
