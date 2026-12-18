@@ -11,6 +11,8 @@ This document records the initial repository foundation and current implementati
 - `frontend/core/sports/drl/`: DRL gateway; Classic and Draft are presented as distinct modes.
 - `frontend/components/`: reusable presentation components.
 - `frontend/styles/`: responsive design tokens and global styles.
+- `backend/core/sports/drl/shared/players/`: canonical player identity types and effective-dated external identity mapping.
+- `backend/core/sports/drl/shared/statistics/`: validated provider-statistic normalisation, deduplication, quarantine and immutable snapshot envelope preparation.
 - `backend/core/sports/drl/shared/points/`: deterministic, versioned shared player-match scoring calculations.
 - `backend/core/sports/drl/classic/pricing/`: Classic-only player price, Magic Number and break-even calculations.
 - `packages/contracts/`: shared, runtime-validated API and data contracts.
@@ -19,9 +21,13 @@ This document records the initial repository foundation and current implementati
 - `docs/architecture/`: architecture decisions and ownership documentation.
 - `.github/workflows/`: automated verification.
 
+## DRL shared data flow
+
+Provider data (when an authorised adapter is later implemented) is validated, mapped to canonical DFM player IDs and event codes, deduplicated, and packaged into a versioned source snapshot. The shared Points Engine consumes the accepted canonical statistics. Classic and Draft receive identical shared scores; their competition operations remain separate. The Classic Price Engine consumes approved score and price snapshots and remains isolated from Draft.
+
 ## Engine ownership
 
-The DRL Points Engine is shared by Classic Cup and Draft Premiership. Identical player-match statistics and immutable scoring rulesets produce identical score results in both modes. The engine does not own ingestion, persistence or publication finalisation.
+The DRL Points Engine and player-statistics pipeline are shared by Classic Cup and Draft Premiership. Identical player-match statistics and immutable scoring rulesets produce identical score results in both modes. The pipeline does not own provider connectivity, durable persistence or publication finalisation.
 
 The Classic Price Engine is owned only by Classic Cup. Draft has no price engine and must not expose Classic prices, Magic Number, break-even or Classic fantasy Bank. Franchise treasury remains separate from Classic fantasy Bank.
 
@@ -42,4 +48,4 @@ M0 repository baseline; M1 contracts and data; M2 franchise vertical slice; M3 F
 
 ## Current limitations
 
-The Points and Classic Price engines are pure source-level calculation modules with deterministic unit tests. They are not connected to a provider, API runtime, database or production competition. The proposed scoring baseline and reconstructed pricing formula require authoritative mapping, historical validation and Project Owner approval before production activation. No NRL data ingestion is active.
+The Points and Classic Price engines are pure source-level calculation modules with deterministic unit tests. The statistics pipeline currently performs pure validation and normalisation only; it has no provider connector, durable history store, API runtime, scheduled ingestion or production competition integration. Proposed scoring rules and reconstructed pricing formula require authoritative mapping, historical validation and Project Owner approval before production activation. No real NRL historical data is included.
