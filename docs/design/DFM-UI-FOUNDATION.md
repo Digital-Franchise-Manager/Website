@@ -54,7 +54,8 @@ The default prototype route is the Franchise Precinct.
 | Franchise Precinct | Conceptual isometric SVG scene and selectable object pins |
 | Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
 | DFM HQ | Overview metrics and quick links |
-| Franchise management | Initial Chat, Stadium, Facilities, Assets, Staff, Finances and Sports destinations |
+| Franchise management | Initial Chat, Facilities, Assets, Staff, Finances and Sports destinations |
+| Stadium Management | Dedicated responsive module with Overview, Playing Field, Grandstands, Amenities and Development Projects sections; selectable asset records and explicit compliance placeholders |
 | DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
 | Classic Cup | Independent navigation and overview destinations |
 | Draft Premiership | Independent navigation and overview destinations |
@@ -97,7 +98,7 @@ A success state must only appear after a successful server response. Do not expo
 
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
-3. Build the full stadium section detail and construction catalogue.
+3. Validate the dedicated stadium module against authoritative NRL field geometry and relevant building/accessibility standards; then build the construction catalogue.
 4. Add dedicated Classic and Draft league environments.
 5. Implement form validation, confirmation and server-driven loading/error/permission states.
 6. Add unit, component, accessibility and production build tests.
@@ -110,6 +111,8 @@ A success state must only appear after a successful server response. Do not expo
 - `index.html` — browser entry document.
 - `tsconfig.json` — strict TypeScript configuration.
 - `vite.config.ts` — Vite configuration.
-- `src/main.tsx` — initial application shell, navigation and screen components.
+- `src/main.tsx` — application shell, navigation and feature mounting.
+- `src/features/stadium/StadiumPage.tsx` — dedicated stadium management screen and local interactions.
+- `src/features/stadium/stadium.css` — isolated stadium feature styles.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
