@@ -7,7 +7,7 @@ import { authConfigurationError, supabase } from "./supabase.client";
 type ProfileStatus = "checking" | "present" | "missing" | "unavailable";
 
 export default function IdentityOverview() {
-  const { user, session, assurance, isLoading, signOut } = useAuth();
+  const { user, assurance, isLoading, signOut } = useAuth();
   const [showSignUp, setShowSignUp] = useState(false);
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("checking");
 
