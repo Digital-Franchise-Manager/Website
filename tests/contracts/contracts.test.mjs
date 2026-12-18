@@ -4,7 +4,8 @@ import {
   isApiErrorCode,
   isIdempotencyKey,
   isRecord,
-  isWithinConfiguredBodyLimit
+  isWithinConfiguredBodyLimit,
+  validateFranchiseDisplayName
 } from "../../packages/contracts/dist/index.js";
 
 test("recognises safe stable API error codes", () => {
@@ -31,4 +32,20 @@ test("checks payload size against runtime configuration", () => {
   assert.equal(isWithinConfiguredBodyLimit(-1, 1024), false);
   assert.equal(isWithinConfiguredBodyLimit(10, -1), false);
   assert.equal(isWithinConfiguredBodyLimit(10.5, 1024), false);
+});
+
+test("validates and normalises franchise display names", () => {
+  assert.deepEqual(validateFranchiseDisplayName("  South   Coast FC  "), {
+    valid: true,
+    normalised: "South Coast FC"
+  });
+  assert.equal(validateFranchiseDisplayName("AB").issue, "too_short");
+  assert.equal(validateFranchiseDisplayName("A".repeat(49)).issue, "too_long");
+  assert.equal(validateFranchiseDisplayName(""), {
+    valid: false,
+    normalised: "",
+    issue: "required"
+  });
+  assert.equal(validateFranchiseDisplayName("Club<script>").issue, "invalid_characters");
+  assert.equal(validateFranchiseDisplayName("Café United").valid, true);
 });
