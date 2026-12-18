@@ -4,7 +4,7 @@ export interface AuthValidationResult {
   issue: "invalid_email" | "invalid_password" | null;
 }
 
-const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function normaliseEmail(email: unknown): string | null {
   if (typeof email !== "string" || !emailPattern.test(email.trim())) return null;
