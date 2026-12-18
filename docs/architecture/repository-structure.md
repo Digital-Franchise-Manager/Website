@@ -6,7 +6,7 @@ This document records the initial repository foundation and current implementati
 ## Current implementation
 
 - `frontend/core/app/`: application bootstrap, shell and contextual navigation.
-- `frontend/core/identity/`: account identity feature boundary; authentication/session provider is not yet implemented.
+- `frontend/core/identity/`: browser Supabase client, authentication context, sign-in, registration, session assurance and protected-route handling.
 - `frontend/core/franchise/`: Franchise HQ onboarding, identity validation, trusted API client and session-only profile preview.
 - `frontend/core/sports/drl/`: DRL gateway; Classic and Draft are presented as distinct modes.
 - `frontend/components/`: reusable presentation components.
@@ -25,7 +25,7 @@ The M2 frontend supports:
 - a session-memory profile preview;
 - editing the preview by returning to onboarding.
 
-The frontend service `frontend/core/franchise/franchise.service.ts` is prepared to submit the approved identity contract using an access token from a real Supabase Auth session. The current foundation has no sign-in/session provider, so the form intentionally remains preview-only and does not call the API without a real authenticated session.
+The frontend service `frontend/core/franchise/franchise.service.ts` is prepared to submit the approved identity contract using an access token from a real Supabase Auth session. The frontend now has a Supabase Auth session provider. The franchise form intentionally remains preview-only until the account-profile provisioning constraint is resolved and the Edge Function is separately deployed.
 
 The Edge Function source at `supabase/functions/franchise-onboarding/` verifies the caller through Supabase Auth and invokes the existing `dfm_save_franchise` RPC with the caller's JWT. It does not use a service-role key or accept a client-supplied owner ID. It returns a minimal identity projection rather than the raw database row.
 
@@ -63,4 +63,4 @@ M0 repository baseline; M1 contracts and data; M2 franchise vertical slice; M3 F
 
 ## Current limitations
 
-The frontend foundation does not yet authenticate users. Franchise creation remains a local preview until the identity/session provider is implemented and the Edge Function is separately reviewed and deployed. No competition operations or NRL data ingestion are active.
+The frontend supports email/password authentication, email confirmation handling, persisted sessions, token refresh and TOTP assurance challenges. Franchise creation remains a local preview until a safe account-profile provisioning path is approved and the Edge Function is separately deployed. No competition operations or NRL data ingestion are active.
