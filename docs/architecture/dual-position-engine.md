@@ -12,7 +12,7 @@ Resolves a canonical player's active eligible position profile at a requested in
 - The engine does not rank primary versus secondary position; the returned position codes are deterministic and sorted by the shared position engine.
 
 ## Roster integration
-Classic and Draft roster records can carry the resolved `eligiblePositions` list alongside the selected `position`. The roster validator checks that the selected slot is eligible, and existing unique-player checks prevent one player occupying two roster slots. Callers should resolve eligibility through this engine for the competition's applicable round date and supply the result to the roster validator.
+Both Classic and Draft roster validators accept a position context with the effective date, eligibility records and position catalogue. They resolve each player's active profile through this engine and validate the selected roster slot against it. Callers should provide the date applicable to the roster's competition round. A player cannot be rostered twice because both roster engines enforce unique canonical player IDs.
 
 ## Integration boundaries
-The roster engines continue to enforce their independent composition, squad and competition rules. This engine does not assign roster slots, alter scoring, infer provider eligibility, or persist data.
+Classic and Draft retain independent roster composition, squad, salary and emergency rules. This engine does not infer provider eligibility or persist records.
