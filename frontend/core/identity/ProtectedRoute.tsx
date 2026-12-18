@@ -72,12 +72,12 @@ function MfaChallenge() {
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, assurance, isLoading, refreshAssurance, signOut } = useAuth();
   const [showSignUp, setShowSignUp] = useState(false);
-  const [profileGate, setProfileGate] = useState<ProfileGate>("checking");
+  const [profileGate, setProfileGate] = useState<{ userId: string; status: ProfileGate } | null>(null);
   const [profileRetry, setProfileRetry] = useState(0);
 
   useEffect(() => {
     if (!session || !supabase || assurance?.status !== "ready" || !session.user.email_confirmed_at) {
-      setProfileGate("checking");
+      setProfileGate({ userId: session?.user.id ?? "", status: "checking" });
       return;
     }
 
@@ -88,10 +88,10 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (!active) return;
-        setProfileGate(error ? "unavailable" : data ? "ready" : "missing");
+        setProfileGate({ userId: session.user.id, status: error ? "unavailable" : data ? "ready" : "missing" });
       })
       .catch(() => {
-        if (active) setProfileGate("unavailable");
+        if (active) setProfileGate({ userId: session.user.id, status: "unavailable" });
       });
 
     return () => {
@@ -99,7 +99,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     };
   }, [session?.user.id, session?.access_token, assurance?.status, profileRetry]);
 
-  if (isLoading || (session && assurance === null)) {
+  const currentProfileGate = profileGate?.userId === session?.user.id ? profileGate.status : "checking";\n\n  if (isLoading || (session && assurance === null)) {
     return <div className="auth-loading" role="status">Checking secure session…</div>;
   }
   if (!session) {
@@ -129,10 +129,10 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
   if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
     return <MfaChallenge />;
   }
-  if (profileGate === "checking") {
+  if (currentProfileGate === "checking") {
     return <div className="auth-loading" role="status">Checking private account profile…</div>;
   }
-  if (profileGate === "missing") {
+  if (currentProfileGate === "missing") {
     return (
       <section className="auth-panel">
         <h2>Account profile setup is pending</h2>
@@ -141,7 +141,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       </section>
     );
   }
-  if (profileGate === "unavailable") {
+  if (currentProfileGate === "unavailable") {
     return (
       <section className="auth-panel">
         <h2>Account profile check unavailable</h2>
