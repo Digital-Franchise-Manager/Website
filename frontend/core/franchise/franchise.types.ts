@@ -8,7 +8,9 @@ export interface FranchiseIdentityInput {
   accentColour?: string;
 }
 
-export interface FranchiseIdentityRecord extends FranchiseIdentityInput {
+export interface FranchiseIdentityRecord extends Omit<FranchiseIdentityInput, "tertiaryColour" | "accentColour"> {
+  tertiaryColour?: string | null;
+  accentColour?: string | null;
   launched: boolean;
 }
 
