@@ -1,7 +1,7 @@
 import type { FranchiseProfileProps } from "./franchise.types";
 
 export default function FranchiseProfile({ franchise, onEdit }: FranchiseProfileProps) {
-  const initials = franchise.displayName
+  const initials = `${franchise.primaryName} ${franchise.secondaryName}`
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
@@ -20,26 +20,25 @@ export default function FranchiseProfile({ franchise, onEdit }: FranchiseProfile
       <div className="franchise-profile-panel">
         <div className="initial-badge" aria-hidden="true">{initials || "FC"}</div>
         <div className="franchise-profile-copy">
-          <p className="eyebrow">DISPLAY NAME</p>
+          <p className="eyebrow">PUBLIC IDENTITY</p>
           <h3>{franchise.displayName}</h3>
-          <p>
-            This is the public-facing name preview. No franchise identifier,
-            ownership assignment or official creation date has been issued.
-          </p>
+          <p>Abbreviation: {franchise.abbreviation}</p>
+          <p>Primary: {franchise.primaryColour} · Secondary: {franchise.secondaryColour}</p>
+          <p>No franchise identifier, ownership assignment or official creation date has been issued.</p>
         </div>
       </div>
 
       <div className="franchise-next-steps">
         <h3>Next stages</h3>
         <ul>
-          <li>Connect the approved authenticated application service.</li>
-          <li>Verify ownership and access through the trusted server boundary.</li>
-          <li>Persist the franchise record only after the integration is approved.</li>
+          <li>Connect the approved authenticated application session.</li>
+          <li>Submit the identity through the trusted server boundary.</li>
+          <li>Verify ownership and official persistence through JARVIS.</li>
         </ul>
       </div>
 
       <button className="secondary-action" type="button" onClick={onEdit}>
-        Edit franchise name
+        Edit franchise identity
       </button>
 
       <p className="footnote">
