@@ -30,7 +30,7 @@ function MfaChallenge() {
       const factors = await supabase.auth.mfa.listFactors();
       const factor = factors.data?.totp.find((item) => item.status === "verified");
       if (factors.error || !factor) {
-        setError("No verified authenticator factor is available for this account.");
+        setError("DFM currently supports verified authenticator-app (TOTP) factors for MFA. This account has no usable TOTP factor. Phone/SMS MFA is not supported because messaging providers may introduce charges under the $0 operating budget.");
         return;
       }
       const result = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() });
