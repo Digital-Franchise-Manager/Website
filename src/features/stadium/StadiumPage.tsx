@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import PlayingFieldModel from './field/PlayingFieldModel';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -81,7 +82,7 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
   field: {
     eyebrow: 'FIELD MANAGEMENT',
     title: 'Playing field.',
-    intro: 'Manage the playing surface, drainage, field markings and compliance documentation. Exact field dimensions and line placement must be sourced from the approved NRL standard before implementation.',
+    intro: 'Manage the regulation field geometry, playing surface, markings, goal structures and compliance evidence against the DFM NRL Playing Field Construction Standard.',
   },
   stands: {
     eyebrow: 'SPECTATOR INFRASTRUCTURE',
@@ -251,7 +252,7 @@ export default function StadiumPage() {
 const fieldSpecificationGroups = [
   {
     title: 'Playing area geometry',
-    note: 'Dimensions must be entered from the currently approved rugby league field standard.',
+    note: 'The DFM baseline dimensions are encoded in the master geometry model; venue surveys and current NRL source validation remain required.',
     records: [
       { name: 'Field length', detail: 'Distance between the goal lines', status: 'Awaiting verified measurement', icon: '↔' },
       { name: 'Field width', detail: 'Distance between the touch lines', status: 'Awaiting verified measurement', icon: '↕' },
@@ -271,7 +272,7 @@ const fieldSpecificationGroups = [
   },
   {
     title: 'Markings and compliance',
-    note: 'The approved competition and venue standard must be identified before field approval.',
+    note: 'The current competition marking diagram must be reviewed before regulatory approval.',
     records: [
       { name: 'Line-marking plan', detail: 'Verified markings, line locations and dimensions', status: 'Awaiting approved plan', icon: '⌗' },
       { name: 'Goal posts and padding', detail: 'Equipment specifications, placement and condition', status: 'Not assessed', icon: '⊥' },
@@ -292,6 +293,7 @@ function FieldConfiguration({ onSelect }: { onSelect: (name: string) => void }) 
         </div>
         <span className="field-readiness-icon">▧</span>
       </div>
+      <PlayingFieldModel />
       <div className="field-spec-groups">
         {fieldSpecificationGroups.map((group, index) => (
           <section className="field-spec-group" key={group.title}>
@@ -315,7 +317,7 @@ function FieldConfiguration({ onSelect }: { onSelect: (name: string) => void }) 
       </div>
       <div className="stadium-compliance-note">
         <span>i</span>
-        <p><b>Standards gate:</b> this screen deliberately contains no preset field dimensions. The Project Owner must identify the applicable NRL competition and venue standard, then engineering can model its exact requirements and validation rules.</p>
+        <p><b>Standards gate:</b> this screen deliberately contains no preset field dimensions. The DFM baseline geometry is modelled and automatically checked. Regulatory approval remains blocked until the current applicable NRL diagram confirms scrum marks, number orientation, arrows and venue-specific requirements.</p>
       </div>
     </div>
   );
