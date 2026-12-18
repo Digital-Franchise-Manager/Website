@@ -7,10 +7,10 @@ type PublicSupabaseEnvironment = {
 
 function readPublicEnvironment(): { url: string; anonKey: string } | null {
   const env = (import.meta as ImportMeta & { env?: PublicSupabaseEnvironment }).env;
-  const url = env?.VITE_SUPABASE_URL?.trim().replace(/\\/+$/, "");
+  const url = env?.VITE_SUPABASE_URL?.trim().replace(/\/+$/, "");
   const anonKey = env?.VITE_SUPABASE_ANON_KEY?.trim();
 
-  if (!url || !anonKey || !/^https:\\/\\//i.test(url)) return null;
+  if (!url || !anonKey || !/^https:\/\//i.test(url)) return null;
   return { url, anonKey };
 }
 
