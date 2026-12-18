@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": {
-    "node": ">=20.19.0"
-  },
+  "engines": { "node": ">=20.19.0" },
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
-    "build": "tsc -p frontend/tsconfig.json && vite build --config frontend/vite.config.ts",
-    "typecheck": "tsc --noEmit -p frontend/tsconfig.json",
+    "build": "npm run typecheck && vite build --config frontend/vite.config.ts",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:contracts",
+    "typecheck:frontend": "tsc --noEmit -p frontend/tsconfig.json",
+    "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
+    "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-name: DFM frontend verification
+name: DFM frontend and contract verification
 
 on:
   push:
@@ -24,7 +24,9 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Type-check
+      - name: Type-check frontend and contracts
         run: npm run typecheck
+      - name: Test shared contracts
+        run: npm run test:contracts
       - name: Build frontend
         run: npm run build
