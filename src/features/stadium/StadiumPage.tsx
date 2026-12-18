@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PlayingFieldModel from './field/PlayingFieldModel';
+import GrandstandConfiguration from './grandstand/GrandstandConfiguration';
 import './stadium.css';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
@@ -213,6 +214,8 @@ export default function StadiumPage() {
                 </>
               ) : activeSection === 'field' ? (
                 <FieldConfiguration onSelect={setSelectedRecord} />
+              ) : activeSection === 'stands' ? (
+                <GrandstandConfiguration onSelect={setSelectedRecord} />
               ) : (
                 <>
                   <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
