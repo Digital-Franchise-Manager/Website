@@ -176,6 +176,3 @@ button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 }
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 900px) { .precinct-scene { min-height: 300px; }.mobile-bottom-nav { padding-top: 4px; }.mobile-bottom-nav button span { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
-
-/* Stadium feature styles */
-@import './features/stadium/stadium.css';
