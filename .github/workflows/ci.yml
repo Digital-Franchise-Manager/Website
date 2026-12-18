@@ -24,6 +24,12 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Preserve generated dependency lockfile for source commit
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfm-package-lock
+          path: package-lock.json
+          retention-days: 1
       - name: Type-check frontend and contracts
         run: npm run typecheck
       - name: Test shared contracts
