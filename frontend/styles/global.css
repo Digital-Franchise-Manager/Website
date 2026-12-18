@@ -150,3 +150,30 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* M2.1 identity and authentication */
+.auth-panel { width: min(100%, 560px); margin: 28px auto; padding: 26px; border: 1px solid var(--line); border-radius: 11px; background: #121914; }
+.auth-panel .eyebrow { margin: 0 0 9px; color: var(--lime); }
+.auth-panel h2 { margin: 0; font-size: 24px; letter-spacing: -.6px; }
+.auth-panel h3 { margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+.auth-description { margin: 10px 0 22px; color: #b6c4b8; font-size: 12px; line-height: 1.7; }
+.auth-form { display: grid; gap: 10px; }
+.auth-form label { color: #e6eee6; font-size: 12px; font-weight: 750; }
+.auth-form input { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid #3b493d; border-radius: 7px; background: #0b100c; color: var(--white); font: inherit; font-size: 14px; }
+.auth-form input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.auth-form .primary-action { width: 100%; }
+.auth-form .primary-action:disabled { cursor: wait; opacity: .65; }
+.auth-switch { margin: 20px 0 0; color: #aab5ab; font-size: 12px; }
+.auth-switch button { padding: 0; border: 0; background: transparent; color: var(--lime); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.auth-loading { width: min(100%, 560px); margin: 28px auto; padding: 22px; border: 1px solid var(--line); border-radius: 9px; color: #c7d0c8; background: #121914; font-size: 13px; }
+.account-summary { margin-left: 0; margin-right: 0; }
+.account-facts { display: grid; gap: 0; margin: 20px 0; border-top: 1px solid var(--line); }
+.account-facts div { display: flex; justify-content: space-between; gap: 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.account-facts dt { color: #aab5ab; font-size: 12px; }
+.account-facts dd { margin: 0; color: var(--white); font-size: 12px; font-weight: 700; text-align: right; }
+@media (max-width: 640px) {
+  .auth-panel { margin: 16px auto; padding: 20px; }
+  .auth-panel h2 { font-size: 21px; }
+  .account-facts div { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .account-facts dd { text-align: left; overflow-wrap: anywhere; }
+}
