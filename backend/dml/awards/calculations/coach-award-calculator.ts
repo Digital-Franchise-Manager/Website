@@ -1,5 +1,6 @@
 import {
   COACH_AWARD_WEIGHTS,
+  type CompetitionMode,
   type CoachAwardResults,
   type CoachAwardWinner,
   type HeadToHeadGame,
@@ -13,14 +14,15 @@ function tiedHighest<T>(items: T[], value: (item: T) => number): T[] {
 }
 
 export function calculateCoachAwards(
+  mode: CompetitionMode,
   games: HeadToHeadGame[],
   roundScores: RoundFranchiseScore[],
   expectedRoundId: string,
 ): CoachAwardResults {
-  const completed = games.filter((g) => g.completed && g.roundId === expectedRoundId);
-  if (completed.length === 0) {
-    return { potw: [], cotm: [], cotr: [] };
-  }
+  const completed = games.filter((g) =>
+    g.completed && g.roundId === expectedRoundId && g.competitionMode === mode
+  );
+  if (completed.length === 0) return { potw: [], cotm: [], cotr: [] };
 
   const captaincy = completed.flatMap((g) => [
     { franchiseId: g.homeFranchiseId, value: g.homeCaptainBaseScore + g.homeViceCaptainBaseScore },
@@ -41,10 +43,12 @@ export function calculateCoachAwards(
     franchiseId: x.franchiseId, metricValue: x.value, awardCode: "COTM", awardPoints: COACH_AWARD_WEIGHTS.COTM,
   }));
 
-  const validScores = roundScores.filter((s) => Number.isFinite(s.teamBaseScore) && s.teamBaseScore >= 0);
+  const validScores = roundScores.filter((s) =>
+    s.competitionMode === mode && s.roundId === expectedRoundId &&
+    Number.isFinite(s.teamBaseScore) && s.teamBaseScore >= 0
+  );
   const cotr = tiedHighest(validScores, (x) => x.teamBaseScore).map((x): CoachAwardWinner => ({
     franchiseId: x.franchiseId, metricValue: x.teamBaseScore, awardCode: "COTR", awardPoints: COACH_AWARD_WEIGHTS.COTR,
   }));
-
   return { potw, cotm, cotr };
 }
