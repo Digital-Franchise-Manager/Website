@@ -81,7 +81,7 @@ export const STADIUM_FINANCE_PERIODS: StadiumBudgetPeriod[] = [
     startDate: null,
     endDate: null,
     status: 'Not configured',
-    approvedBudget: null,
+    approvedBudgetMinorUnits: null,
     approvalReference: 'Not recorded',
   },
 ];
