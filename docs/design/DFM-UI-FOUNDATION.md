@@ -39,10 +39,11 @@ Only one contextual navigation list is rendered at a time:
 
 - **Global contexts:** DFM HQ, Franchise, DRL, Account.
 - **Franchise:** Precinct Overview, Chat, Stadium, Facilities, Assets, Staff, Finances, Sports.
+- **Stadium Management:** Overview, Finances, Playing Field, Grandstand, Amenities, Facilities, Assets, Staff.
 - **Classic:** Overview, Squad, Trades, Bank, Leagues, Rankings, Awards.
 - **Draft:** Overview, Squad, Draft Room, Waivers, Leagues, Rankings, Awards.
 
-Classic and Draft use independent navigation definitions and page namespaces. The Franchise Treasury and Classic Bank are separate destinations.
+Classic and Draft use independent navigation definitions and page namespaces. Franchise Treasury, Stadium Finances and Classic Bank are separate financial domains and must not be merged.
 
 The default prototype route is the Franchise Precinct.
 
@@ -55,7 +56,7 @@ The default prototype route is the Franchise Precinct.
 | Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
 | DFM HQ | Overview metrics and quick links |
 | Franchise management | Initial Chat, Facilities, Assets, Staff, Finances and Sports destinations |
-| Stadium Management | Dedicated responsive module with Overview, Playing Field, Grandstands, Amenities and Development Projects sections; selectable asset records and explicit compliance placeholders |
+| Stadium Management | Dedicated responsive module with eight requested sections, dedicated records for field, grandstand, amenities, facilities and staff, stadium finance placeholders, and a consolidated asset register |
 | DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
 | Classic Cup | Independent navigation and overview destinations |
 | Draft Premiership | Independent navigation and overview destinations |
@@ -86,7 +87,9 @@ Further accessibility validation, screen-reader testing, landscape testing and b
 Backend integration must supply authoritative data for:
 
 - Franchise identity, progression, rank, reputation and membership.
-- Treasury balances, transactions, asset values and project costs.
+- Franchise treasury balances, transactions, asset values and project costs.
+- Stadium operating budgets, income, expenditure, maintenance and financial reporting.
+- Stadium asset specifications, condition assessments, facilities, amenities and verified capacity.
 - Permissions, staff assignments and contracts.
 - Classic scoring, player prices, break-even, trades and Classic Bank.
 - Draft player ownership, draft order, waivers, roster validation and outcomes.
@@ -98,12 +101,13 @@ A success state must only appear after a successful server response. Do not expo
 
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
-3. Validate the dedicated stadium module against authoritative NRL field geometry and relevant building/accessibility standards; then build the construction catalogue.
-4. Add dedicated Classic and Draft league environments.
-5. Implement form validation, confirmation and server-driven loading/error/permission states.
-6. Add unit, component, accessibility and production build tests.
-7. Resolve the final corporate palette with the Project Owner.
-8. Verify on Samsung Galaxy Note20 Ultra 5G / Android 13, iOS Safari, iPad and desktop browsers.
+3. Validate the dedicated stadium module against authoritative NRL field geometry and relevant building/accessibility standards.
+4. Add detailed stadium finance, staff, facilities, amenity and asset workflows after the underlying requirements and contracts are approved.
+5. Add dedicated Classic and Draft league environments.
+6. Implement form validation, confirmation and server-driven loading/error/permission states.
+7. Add unit, component, accessibility and production build tests.
+8. Resolve the final corporate palette with the Project Owner.
+9. Verify on Samsung Galaxy Note20 Ultra 5G / Android 13, iOS Safari, iPad and desktop browsers.
 
 ## 10. File map
 
@@ -113,6 +117,6 @@ A success state must only appear after a successful server response. Do not expo
 - `vite.config.ts` — Vite configuration.
 - `src/main.tsx` — application shell, navigation and feature mounting.
 - `src/features/stadium/StadiumPage.tsx` — dedicated stadium management screen and local interactions.
-- `src/features/stadium/stadium.css` — isolated stadium feature styles.
+- `src/features/stadium/stadium.css` — isolated stadium feature styles, imported by the stadium module.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
