@@ -1,17 +1,11 @@
-name: DFM frontend and contract verification
-
+name: DFM frontend, contracts and DRL verification
 on:
   push:
-    branches:
-      - main
-      - "feature/**"
+    branches: [main, "feature/**"]
   pull_request:
-    branches:
-      - main
-
+    branches: [main]
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,17 +18,11 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Preserve generated dependency lockfile for source commit
-        uses: actions/upload-artifact@v4
-        with:
-          name: dfm-package-lock
-          path: package-lock.json
-          retention-days: 1
-      - name: Type-check frontend and contracts
+      - name: Type-check frontend, contracts and backend
         run: npm run typecheck
-      - name: Test shared contracts
+      - name: Test shared contracts and DRL engines
         run: npm run test:contracts
-      - name: Test security boundaries
+      - name: Test DRL roster security boundaries
         run: npm run test:security
       - name: Build frontend
         run: npm run build

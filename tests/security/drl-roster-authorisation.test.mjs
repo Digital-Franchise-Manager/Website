@@ -1,0 +1,3 @@
+import test from"node:test";import assert from"node:assert/strict";import{validateSubmissionBody}from"../../supabase/functions/_shared/drl-roster-validation.ts";
+test("rejects malformed mode and missing idempotency key",()=>{assert.equal(validateSubmissionBody({mode:"CLASSIC",teamId:"t",roster:{players:[]}}).valid,false);assert.equal(validateSubmissionBody({mode:"OTHER",teamId:"t",idempotencyKey:"request-0001",roster:{players:[]}}).valid,false)});
+test("accepts a bounded roster submission envelope",()=>assert.equal(validateSubmissionBody({mode:"DRAFT",teamId:"t",idempotencyKey:"request-0001",roster:{leagueId:"l",players:[]}}).valid,true));
