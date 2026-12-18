@@ -56,7 +56,7 @@ The default prototype route is the Franchise Precinct.
 | Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
 | DFM HQ | Overview metrics and quick links |
 | Franchise management | Initial Chat, Facilities, Assets, Staff, Finances and Sports destinations |
-| Stadium Management | Dedicated responsive module with eight requested sections, dedicated records for field, grandstand, amenities, facilities and staff, stadium finance placeholders, and a consolidated asset register |
+| Stadium Management | Dedicated responsive module with eight sections, stadium finance placeholders, and a consolidated asset register. Playing Field now has separate geometry, surface/ground systems, and markings/compliance record groups; all measurements and standards remain unconfigured pending authoritative NRL requirements |
 | DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
 | Classic Cup | Independent navigation and overview destinations |
 | Draft Premiership | Independent navigation and overview destinations |
@@ -101,7 +101,7 @@ A success state must only appear after a successful server response. Do not expo
 
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
-3. Validate the dedicated stadium module against authoritative NRL field geometry and relevant building/accessibility standards.
+3. Identify the exact NRL competition and venue standard that governs the selected stadium, then encode its authoritative field geometry, markings, run-off and goal-post requirements into the Playing Field validation model.
 4. Add detailed stadium finance, staff, facilities, amenity and asset workflows after the underlying requirements and contracts are approved.
 5. Add dedicated Classic and Draft league environments.
 6. Implement form validation, confirmation and server-driven loading/error/permission states.
