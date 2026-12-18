@@ -1,13 +1,18 @@
 # DFM repository structure
 
-## Engine domains
-- `backend/core/franchise/rankings/`: franchise-level ranking; distinct from competition ladders.
-- `backend/core/sports/drl/shared/statistics/`, `results/`, `newsroom/`, `emergency/`: shared DRL services.
-- `backend/core/sports/drl/classic/`: Classic-only roster, Bank, marketplace, standings, finals and rolling lockout.
-- `backend/core/sports/drl/draft/`: independent Draft roster, standings, finals, free agents, restricted free agents and trades.
+## Shared DRL services
+- `shared/players/`: canonical player identity and provider mapping.
+- `shared/positions/`: position catalogue and effective-dated eligibility.
+- `shared/ratings/`: source-backed player rating history, distinct from fantasy points/prices.
+- `shared/statistics/` and `shared/points/`: shared statistics and deterministic scoring.
+- `shared/fixtures/` and `shared/bye-rounds/`: schedule source and derived bye records.
+
+## Independent competition services
+- `classic/`: Classic roster, leagues, Bank, pricing, captaincy, commissioner, standings, finals and lockout.
+- `draft/`: Draft roster, leagues, Draft Room, picks, free agents, trades, commissioner, standings and finals.
 
 ## Invariants
-Classic Bank is not franchise treasury. Draft has no Classic Bank or pricing. Classic and Draft roster, standings, finals and transactions remain independent. Shared player statistics and match results retain provenance and revisions. These modules are pure source-level engines; they do not create database persistence, provider connectivity, authorisation or production operations.
+Player identity and positions are shared. Classic and Draft league membership, governance, rosters and transactions remain independent. Captaincy is snapshotted and scored through shared scoring once only. Bye rounds derive from fixtures. These pure engines do not imply production persistence, provider access or live authorisation.
 
-## Unapproved competition decisions
-Squad limits, positional requirements, salary cap, standings points, tiebreak order, finals format/qualifiers, lockout timing, restricted free-agent matching terms and trade policy remain configuration decisions. No numeric competition values are approved by this implementation.
+## Unresolved configuration
+Position catalogue, rating scheme/provider, league sizes, captain multiplier, vice-captain fallback, commissioner permission matrix and fixture/bye schedule remain explicit configuration decisions. No numeric competition defaults are invented.

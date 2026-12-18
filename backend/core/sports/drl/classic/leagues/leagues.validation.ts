@@ -1,0 +1,1 @@
+import type{LeagueRecord,LeagueMember}from"./leagues.types.js";export function validateClassicLeague(l:LeagueRecord,m:readonly LeagueMember[]){if(l.mode!=="classic"||m.some(x=>x.leagueId!==l.leagueId)||m.filter(x=>x.role==="owner"&&x.status==="active").length!==1)throw new Error("Invalid Classic league membership")}

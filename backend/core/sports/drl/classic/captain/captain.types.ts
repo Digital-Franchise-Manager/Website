@@ -1,0 +1,1 @@
+export interface CaptainSelection{readonly teamId:string;readonly round:number;readonly playerId:string;readonly selectedAt:string;readonly rosterRevision:string}export interface CaptainScoringConfig{readonly configId:string;readonly version:string;readonly multiplier:number}
