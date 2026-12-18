@@ -47,11 +47,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
 
   let body: unknown;
   try {
-    const contentLength = Number(request.headers.get("content-length") ?? "0");
-    if (contentLength > 4096) {
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 4096) {
       return jsonResponse(413, { error: "request_too_large" });
     }
-    body = await request.json();
+    body = JSON.parse(rawBody);
   } catch {
     return jsonResponse(400, { error: "invalid_json" });
   }
