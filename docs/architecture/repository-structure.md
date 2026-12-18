@@ -6,13 +6,13 @@ This document records the initial repository foundation and current implementati
 ## Current implementation
 
 - `frontend/core/app/`: application bootstrap, shell and contextual navigation.
-- `frontend/core/identity/`: browser Supabase client, authentication context, sign-in, registration, session assurance and protected-route handling.
+- `frontend/core/identity/`: browser Supabase client, authentication context, sign-in, registration, session assurance, protected-route handling and private account-profile completion UI.
 - `frontend/core/franchise/`: Franchise HQ onboarding, identity validation, trusted API client and session-only profile preview.
 - `frontend/core/sports/drl/`: DRL gateway; Classic and Draft are presented as distinct modes.
 - `frontend/components/`: reusable presentation components.
 - `frontend/styles/`: responsive design tokens and global styles.
 - `packages/contracts/`: shared, runtime-validated API and data contracts.
-- `supabase/functions/`: source for trusted server-side Edge Functions; deployment is separate and requires explicit approval.
+- `supabase/functions/`: source for trusted server-side Edge Functions, including franchise onboarding and authenticated account-profile provisioning; deployment is separate and requires explicit approval.
 - `tests/`: contract and security verification.
 - `docs/architecture/`: architecture decisions and ownership documentation.
 - `.github/workflows/`: automated frontend verification.
@@ -63,4 +63,4 @@ M0 repository baseline; M1 contracts and data; M2 franchise vertical slice; M3 F
 
 ## Current limitations
 
-The frontend supports email/password authentication, email confirmation handling, persisted sessions, token refresh and TOTP assurance challenges. Franchise creation remains a local preview until a safe account-profile provisioning path is approved and the Edge Function is separately deployed. No competition operations or NRL data ingestion are active.
+The frontend supports email/password authentication, email confirmation handling, persisted sessions, token refresh, TOTP assurance challenges and private account-profile completion. Source for the account-profile provisioning Edge Function is present but undeployed. Its server-side service-role secret is never exposed to the browser. Franchise creation remains a local preview until profile provisioning and the franchise Edge Function are separately deployed. No competition operations or NRL data ingestion are active.
