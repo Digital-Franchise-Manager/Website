@@ -3,6 +3,7 @@ import type { Session, User } from "@supabase/supabase-js";
 export type AssuranceLevel = "aal1" | "aal2" | null;
 
 export interface AuthAssurance {
+  status: "ready" | "unavailable";
   currentLevel: AssuranceLevel;
   nextLevel: AssuranceLevel;
 }
