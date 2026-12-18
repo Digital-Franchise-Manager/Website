@@ -6,14 +6,25 @@ export interface AuthValidationResult {
 
 const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
 
-export function validateCredentials(email: unknown, password: unknown): AuthValidationResult {
-  if (typeof email !== "string" || !emailPattern.test(email.trim())) {
-    return { valid: false, email: "", issue: "invalid_email" };
-  }
+function normaliseEmail(email: unknown): string | null {
+  if (typeof email !== "string" || !emailPattern.test(email.trim())) return null;
+  return email.trim().toLowerCase();
+}
 
+export function validateSignInCredentials(email: unknown, password: unknown): AuthValidationResult {
+  const normalisedEmail = normaliseEmail(email);
+  if (!normalisedEmail) return { valid: false, email: "", issue: "invalid_email" };
+  if (typeof password !== "string" || password.length < 1 || password.length > 128) {
+    return { valid: false, email: normalisedEmail, issue: "invalid_password" };
+  }
+  return { valid: true, email: normalisedEmail, issue: null };
+}
+
+export function validateRegistrationCredentials(email: unknown, password: unknown): AuthValidationResult {
+  const normalisedEmail = normaliseEmail(email);
+  if (!normalisedEmail) return { valid: false, email: "", issue: "invalid_email" };
   if (typeof password !== "string" || password.length < 12 || password.length > 128) {
-    return { valid: false, email: email.trim().toLowerCase(), issue: "invalid_password" };
+    return { valid: false, email: normalisedEmail, issue: "invalid_password" };
   }
-
-  return { valid: true, email: email.trim().toLowerCase(), issue: null };
+  return { valid: true, email: normalisedEmail, issue: null };
 }
