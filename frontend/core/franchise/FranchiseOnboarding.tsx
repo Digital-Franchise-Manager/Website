@@ -113,11 +113,11 @@ export default function FranchiseOnboarding({ onCreate }: Props) {
       <div className="notice-panel">
         <span className="notice-symbol" aria-hidden="true">i</span>
         <div>
-          <strong>Authenticated creation is not active yet</strong>
+          <strong>Franchise persistence is not active yet</strong>
           <p>
-            The trusted API source is prepared, but this foundation has no sign-in/session
-            provider. This form therefore creates only a temporary browser preview and does
-            not transmit data or write to JARVIS.
+            Account sign-in and session support are implemented. This form remains a temporary
+            browser preview until safe account-profile provisioning is available and the trusted
+            franchise API is separately deployed. No franchise data is written to JARVIS.
           </p>
         </div>
       </div>
