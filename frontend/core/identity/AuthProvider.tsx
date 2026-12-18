@@ -8,12 +8,8 @@ import {
   type ReactNode
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { supabase } from "./supabase.client";
-import type {
-  AuthActionResult,
-  AuthAssurance,
-  AuthContextValue
-} from "./auth.types";
+import { authConfigurationError, supabase } from "./supabase.client";
+import type { AuthActionResult, AuthAssurance, AuthContextValue } from "./auth.types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -28,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshAssurance = useCallback(async () => {
-    if (!session) {
+    if (!supabase || !session) {
       setAssurance(null);
       return;
     }
@@ -38,7 +34,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAssurance(null);
       return;
     }
-
     setAssurance({
       currentLevel: data.currentLevel ?? null,
       nextLevel: data.nextLevel ?? null
@@ -46,23 +41,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
-    let active = true;
+    if (!supabase) {
+      setIsLoading(false);
+      return;
+    }
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!active) return;
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setAssurance(null);
       setIsLoading(false);
     });
 
-    return () => {
-      active = false;
-      listener.subscription.unsubscribe();
-    };
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!session) {
+    if (!supabase || !session) {
       setAssurance(null);
       return;
     }
@@ -88,11 +83,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session?.access_token]);
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
+    if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error ? safeAuthError() : null };
   }, []);
 
   const signUp = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
+    if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -104,6 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
+    if (!supabase) return { error: null };
     const { error } = await supabase.auth.signOut();
     return { error: error ? "Sign-out could not be completed. Please try again." : null };
   }, []);
