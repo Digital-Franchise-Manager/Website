@@ -90,7 +90,7 @@ Backend integration must supply authoritative data for:
 - Franchise treasury balances, transactions, asset values and project costs.
 - Stadium operating budgets, income, expenditure, maintenance and financial reporting.
 - Stadium asset specifications, condition assessments, facilities, amenities and verified capacity.
-- Permissions, staff assignments and contracts.
+- Permissions, stadium staff assignments, qualification and licence evidence, availability, rosters, induction, training, shift handovers and contracts.
 - Classic scoring, player prices, break-even, trades and Classic Bank.
 - Draft player ownership, draft order, waivers, roster validation and outcomes.
 - Notifications, messages and moderation outcomes.
@@ -102,7 +102,7 @@ A success state must only appear after a successful server response. Do not expo
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
 3. Validate the DFM NRL Playing Field Construction Standard against the current applicable NRL competition marking diagram, including scrum markings, number orientation, arrows, run-off and venue-specific requirements.
-4. Connect Stadium Amenities and Facilities records to verified venue plans, operating arrangements, inspection evidence and maintenance histories; add detailed stadium finance, staff and asset workflows after requirements and contracts are approved.
+4. Connect Stadium Amenities and Facilities records to verified venue plans, operating arrangements, inspection evidence and maintenance histories; connect Stadium Staff & Operations to verified personnel, role requirements, qualification evidence, roster and shift-handover contracts only after privacy, permissions and data-retention requirements are approved.
 5. Connect the Grandstand Engineering register to verified venue drawings, seating inventories, structural inspection records, accessibility plans and approved emergency/evacuation documentation.
 5. Add dedicated Classic and Draft league environments.
 6. Implement form validation, confirmation and server-driven loading/error/permission states.
@@ -129,6 +129,8 @@ A success state must only appear after a successful server response. Do not expo
 - `src/features/stadium/amenities/AmenitiesConfiguration.tsx` — Stadium Amenities Engineering workspace.
 - `src/features/stadium/facilities/facilitiesModel.ts` — typed stadium operational facility records and asset-register projections.
 - `src/features/stadium/facilities/FacilitiesConfiguration.tsx` — Stadium Facilities Engineering workspace.
+- `src/features/stadium/staff/staffModel.ts` — typed stadium operating-role catalogue and unassigned workforce record defaults.
+- `src/features/stadium/staff/StaffConfiguration.tsx` — Stadium Staff & Operations workspace, role detail selection and workforce readiness registers.
 - `docs/standards/DFM-NRL-PLAYING-FIELD-STANDARD.md` — permanent DFM field construction standard.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
