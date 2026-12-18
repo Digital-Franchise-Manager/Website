@@ -21,25 +21,43 @@ const sections: SectionDefinition[] = [
   { id: 'staff', title: 'Staff', description: 'Stadium personnel, roles and operational assignments.', icon: '♙' },
 ];
 
-const assetGroups = [
+const fieldRecords = [
   { name: 'Playing surface', detail: 'Turf condition and surface specification', status: 'Not configured', icon: '▧' },
   { name: 'Field markings', detail: 'Playing dimensions and line-marking plan', status: 'Awaiting standards', icon: '⌗' },
   { name: 'Drainage system', detail: 'Surface water management and drainage', status: 'Not configured', icon: '⌁' },
+];
+
+const grandstandRecords = [
   { name: 'Grandstand structure', detail: 'Seating, access and structural information', status: 'Not configured', icon: '▥' },
   { name: 'Seating inventory', detail: 'Seat types, allocations and verified capacity', status: 'Not configured', icon: '▥' },
-  { name: 'Lighting system', detail: 'Field illumination and control systems', status: 'Not configured', icon: '☼' },
-  { name: 'Scoreboard', detail: 'Match display and stadium information', status: 'Not configured', icon: '▣' },
-  { name: 'Sound system', detail: 'Public address and audio equipment', status: 'Not configured', icon: '♫' },
+];
+
+const amenityRecords = [
+  { name: 'Public toilets', detail: 'Public convenience areas and accessibility', status: 'Not configured', icon: '⌂' },
+  { name: 'Food and beverage', detail: 'Kiosks, catering and spectator service points', status: 'Not configured', icon: '♨' },
+  { name: 'First aid points', detail: 'Spectator first aid and emergency support points', status: 'Not configured', icon: '+' },
+  { name: 'Accessible viewing', detail: 'Accessible spectator viewing and amenities', status: 'Not configured', icon: '◇' },
+  { name: 'Family and community areas', detail: 'Designated family and community spaces', status: 'Not configured', icon: '⌂' },
 ];
 
 const facilityRecords = [
   { name: 'Home team change rooms', detail: 'Player preparation and team facilities', status: 'Not configured', icon: '♙' },
   { name: 'Away team change rooms', detail: 'Visiting team preparation facilities', status: 'Not configured', icon: '♙' },
   { name: 'Officials rooms', detail: 'Match officials and referee facilities', status: 'Not configured', icon: '▣' },
-  { name: 'Medical room', detail: 'First aid and player medical facilities', status: 'Not configured', icon: '+' },
+  { name: 'Medical room', detail: 'Player first aid and medical facilities', status: 'Not configured', icon: '+' },
   { name: 'Media facilities', detail: 'Press, broadcast and media work areas', status: 'Not configured', icon: '▤' },
   { name: 'Public concourse', detail: 'Spectator circulation and access areas', status: 'Not configured', icon: '⌂' },
 ];
+
+const equipmentRecords = [
+  { name: 'Lighting system', detail: 'Field illumination and control systems', status: 'Not configured', icon: '☼' },
+  { name: 'Scoreboard', detail: 'Match display and stadium information', status: 'Not configured', icon: '▣' },
+  { name: 'Sound system', detail: 'Public address and audio equipment', status: 'Not configured', icon: '♫' },
+  { name: 'Security equipment', detail: 'Installed safety and security equipment', status: 'Not configured', icon: '◇' },
+  { name: 'Maintenance equipment', detail: 'Groundskeeping and facility maintenance equipment', status: 'Not configured', icon: '⚒' },
+];
+
+const allAssetRecords = [...fieldRecords, ...grandstandRecords, ...amenityRecords, ...facilityRecords, ...equipmentRecords];
 
 const staffRecords = [
   { name: 'Stadium manager', detail: 'Overall stadium operations and accountability', status: 'Position unassigned', icon: '♙' },
@@ -53,7 +71,7 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
   overview: {
     eyebrow: 'STADIUM COMMAND',
     title: 'Your home ground.',
-    intro: 'A central management view of stadium operations, finances, infrastructure, personnel and development.',
+    intro: 'A central management view of stadium operations, finances, infrastructure and personnel.',
   },
   finances: {
     eyebrow: 'STADIUM FINANCIAL MANAGEMENT',
@@ -73,7 +91,7 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
   amenities: {
     eyebrow: 'SPECTATOR AMENITIES',
     title: 'Amenities.',
-    intro: 'Manage spectator amenities and match-day services, including accessibility, public conveniences and visitor support.',
+    intro: 'Manage spectator services and public amenities, including conveniences, food and beverage, accessible viewing and first aid points.',
   },
   facilities: {
     eyebrow: 'STADIUM FACILITIES',
@@ -83,7 +101,7 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
   assets: {
     eyebrow: 'STADIUM ASSET REGISTER',
     title: 'Assets.',
-    intro: 'Maintain the central register of stadium infrastructure, equipment, specifications, condition assessments and supporting documentation.',
+    intro: 'Maintain the complete register of stadium infrastructure, equipment, facilities and amenities, including specifications, condition assessments and supporting documentation.',
   },
   staff: {
     eyebrow: 'STADIUM PERSONNEL',
@@ -94,20 +112,20 @@ const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intr
 
 export default function StadiumPage() {
   const [activeSection, setActiveSection] = useState<StadiumSection>('overview');
-  const [selectedAsset, setSelectedAsset] = useState<string | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<string | null>(null);
   const current = sectionCopy[activeSection];
 
   const visibleRecords = activeSection === 'field'
-    ? assetGroups.slice(0, 3)
+    ? fieldRecords
     : activeSection === 'stands'
-      ? assetGroups.slice(3, 5)
+      ? grandstandRecords
       : activeSection === 'amenities'
-        ? assetGroups.slice(5)
+        ? amenityRecords
         : activeSection === 'facilities'
           ? facilityRecords
           : activeSection === 'staff'
             ? staffRecords
-            : assetGroups;
+            : allAssetRecords;
 
   return (
     <div className="stadium-page">
@@ -132,7 +150,7 @@ export default function StadiumPage() {
               type="button"
               key={section.id}
               className={activeSection === section.id ? 'stadium-nav-item active' : 'stadium-nav-item'}
-              onClick={() => { setActiveSection(section.id); setSelectedAsset(null); }}
+              onClick={() => { setActiveSection(section.id); setSelectedRecord(null); }}
               aria-current={activeSection === section.id ? 'page' : undefined}
             >
               <span className="stadium-nav-icon">{section.icon}</span>
@@ -194,7 +212,7 @@ export default function StadiumPage() {
                 </>
               ) : (
                 <>
-                  <AssetGrid assets={visibleRecords} onSelect={setSelectedAsset} />
+                  <AssetGrid assets={visibleRecords} onSelect={setSelectedRecord} />
                   <div className="stadium-compliance-note">
                     <span>i</span>
                     <p><b>Records and verification:</b> technical specifications, structural requirements, accessibility rules, staff details and operating statuses must be validated before being treated as authoritative records.</p>
@@ -206,12 +224,12 @@ export default function StadiumPage() {
         </section>
       </div>
 
-      {selectedAsset && (
-        <div className="stadium-detail-backdrop" onClick={() => setSelectedAsset(null)}>
+      {selectedRecord && (
+        <div className="stadium-detail-backdrop" onClick={() => setSelectedRecord(null)}>
           <aside className="stadium-detail-panel" onClick={event => event.stopPropagation()}>
-            <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedAsset(null)} aria-label="Close record details">×</button></div>
+            <div className="stadium-detail-top"><span className="eyebrow">STADIUM RECORD</span><button type="button" onClick={() => setSelectedRecord(null)} aria-label="Close record details">×</button></div>
             <span className="stadium-detail-symbol">▥</span>
-            <h3>{selectedAsset}</h3>
+            <h3>{selectedRecord}</h3>
             <p>Configuration and verified operating information will be maintained in this record.</p>
             <div className="stadium-detail-rows">
               <div><span>Configuration</span><b>Not configured</b></div>
@@ -237,7 +255,7 @@ function AssetGrid({ assets, onSelect }: { assets: { name: string; detail: strin
       {assets.map((asset, index) => (
         <button type="button" className="stadium-asset-card" key={asset.name} onClick={() => onSelect(asset.name)}>
           <span className="stadium-asset-icon">{asset.icon}</span>
-          <span className="stadium-asset-index">0{index + 1}</span>
+          <span className="stadium-asset-index">{String(index + 1).padStart(2, '0')}</span>
           <b>{asset.name}</b>
           <small>{asset.detail}</small>
           <span className="stadium-asset-status">{asset.status}</span>
