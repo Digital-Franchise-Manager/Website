@@ -17,6 +17,10 @@ function MfaChallenge() {
       setError("Enter the current code from your authenticator app.");
       return;
     }
+    if (!supabase) {
+      setError("Authentication is not configured.");
+      return;
+    }
 
     setBusy(true);
     const factors = await supabase.auth.mfa.listFactors();
@@ -43,7 +47,7 @@ function MfaChallenge() {
     <section className="auth-panel" aria-labelledby="mfa-title">
       <p className="eyebrow">ADDITIONAL VERIFICATION</p>
       <h2 id="mfa-title">Verify your identity</h2>
-      <p className="auth-description">Enter the current six-to-eight digit code from your verified authenticator app to continue.</p>
+      <p className="auth-description">Enter the current code from your verified authenticator app to continue.</p>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <label htmlFor="mfa-code">Authenticator code</label>
         <input id="mfa-code" inputMode="numeric" autoComplete="one-time-code" value={code}
