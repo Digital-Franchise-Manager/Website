@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useAuth } from "./AuthProvider";
-import { validateCredentials } from "./auth.validation";
+import { validateSignInCredentials } from "./auth.validation";
 
 type Props = { onCreateAccount: () => void };
 
@@ -14,11 +14,11 @@ export default function SignIn({ onCreateAccount }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const validation = validateCredentials(email, password);
+    const validation = validateSignInCredentials(email, password);
     if (!validation.valid) {
       setError(validation.issue === "invalid_email"
         ? "Enter a valid email address."
-        : "Password must contain between 12 and 128 characters.");
+        : "Enter your account password.");
       return;
     }
 
@@ -39,7 +39,7 @@ export default function SignIn({ onCreateAccount }: Props) {
           onChange={(event) => setEmail(event.target.value)} required maxLength={254} />
         <label htmlFor="auth-password">Password</label>
         <input id="auth-password" type="password" autoComplete="current-password" value={password}
-          onChange={(event) => setPassword(event.target.value)} required minLength={12} maxLength={128} />
+          onChange={(event) => setPassword(event.target.value)} required minLength={1} maxLength={128} />
         {error ? <p className="field-error" role="alert">{error}</p> : null}
         <button className="primary-action" type="submit" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}
