@@ -56,7 +56,7 @@ The default prototype route is the Franchise Precinct.
 | Precinct object panel | Identity, level, condition, capacity, upgrade and requirement placeholders |
 | DFM HQ | Overview metrics and quick links |
 | Franchise management | Initial Chat, Facilities, Assets, Staff, Finances and Sports destinations |
-| Stadium Management | Dedicated responsive module with eight sections, stadium finance placeholders, consolidated asset register, validated DFM Playing Field geometry model, and a Grandstand Engineering workspace for four stand records, seating inventory, structural evidence, accessibility and emergency access |
+| Stadium Management | Dedicated responsive module with eight sections, stadium finance placeholders, consolidated asset register, validated DFM Playing Field geometry model, Grandstand Engineering registers, and a dedicated Stadium Amenities Engineering workspace for spectator services, locations, service status, inspections and maintenance evidence |
 | DRL Gateway | Separate Classic Cup and Draft Premiership launch cards |
 | Classic Cup | Independent navigation and overview destinations |
 | Draft Premiership | Independent navigation and overview destinations |
@@ -102,7 +102,7 @@ A success state must only appear after a successful server response. Do not expo
 1. Implement all specified screen destinations and route-level components.
 2. Replace conceptual object metadata with typed API contracts when supplied.
 3. Validate the DFM NRL Playing Field Construction Standard against the current applicable NRL competition marking diagram, including scrum markings, number orientation, arrows, run-off and venue-specific requirements.
-4. Add detailed stadium finance, staff, facilities, amenity and asset workflows after the underlying requirements and contracts are approved.
+4. Connect Stadium Amenities records to verified venue plans, operating arrangements, inspection evidence and maintenance histories; add detailed stadium finance, staff, facilities and asset workflows after requirements and contracts are approved.
 5. Connect the Grandstand Engineering register to verified venue drawings, seating inventories, structural inspection records, accessibility plans and approved emergency/evacuation documentation.
 5. Add dedicated Classic and Draft league environments.
 6. Implement form validation, confirmation and server-driven loading/error/permission states.
@@ -125,6 +125,8 @@ A success state must only appear after a successful server response. Do not expo
 - `src/features/stadium/field/PlayingFieldModel.tsx` — scaled top-down SVG technical representation.
 - `src/features/stadium/grandstand/grandstandModel.ts` — four-side stand records, seating inventory schema and engineering register definitions.
 - `src/features/stadium/grandstand/GrandstandConfiguration.tsx` — Grandstand Engineering workspace.
+- `src/features/stadium/amenities/amenitiesModel.ts` — typed spectator amenity service records and asset-register projections.
+- `src/features/stadium/amenities/AmenitiesConfiguration.tsx` — Stadium Amenities Engineering workspace.
 - `docs/standards/DFM-NRL-PLAYING-FIELD-STANDARD.md` — permanent DFM field construction standard.
 - `src/styles.css` — design tokens, component styling and responsive rules.
 - `docs/design/DFM-UI-FOUNDATION.md` — this handover.
