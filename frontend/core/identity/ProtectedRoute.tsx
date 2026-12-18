@@ -89,8 +89,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       .then(({ data, error }) => {
         if (!active) return;
         setProfileGate({ userId: session.user.id, status: error ? "unavailable" : data ? "ready" : "missing" });
-      })
-      .catch(() => {
+      }, () => {
         if (active) setProfileGate({ userId: session.user.id, status: "unavailable" });
       });
 
@@ -99,7 +98,7 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     };
   }, [session?.user.id, session?.access_token, assurance?.status, profileRetry]);
 
-  const currentProfileGate = profileGate?.userId === session?.user.id ? profileGate.status : "checking";
+  const currentProfileGate = profileGate && profileGate.userId === session?.user.id ? profileGate.status : "checking";
 
   if (isLoading || (session && assurance === null)) {
     return <div className="auth-loading" role="status">Checking secure session…</div>;
