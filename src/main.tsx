@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import StadiumPage from './features/stadium/StadiumPage';
+import './features/stadium/stadium.css';
 
 type Context = 'franchise' | 'hq' | 'drl' | 'classic' | 'draft' | 'account';
 type Page = 'precinct' | 'hq' | 'chat' | 'stadium' | 'facilities' | 'assets' | 'staff' | 'finances' | 'sports' | 'gateway' | 'classic-overview' | 'classic-squad' | 'classic-trades' | 'classic-bank' | 'classic-leagues' | 'classic-rankings' | 'classic-awards' | 'draft-overview' | 'draft-squad' | 'draft-room' | 'draft-waivers' | 'draft-leagues' | 'draft-rankings' | 'draft-awards' | 'account' | 'notifications';
