@@ -9,12 +9,16 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { authConfigurationError, supabase } from "./supabase.client";
-import type { AuthActionResult, AuthAssurance, AuthContextValue } from "./auth.types";
+import type { AuthActionResult, AuthAssurance, AuthContextValue, AssuranceLevel } from "./auth.types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 function safeAuthError(): string {
   return "The authentication request could not be completed. Check your details and try again.";
+}
+
+function toAssuranceLevel(level: string | null): AssuranceLevel {
+  return level === "aal1" || level === "aal2" ? level : null;
 }
 
 function unavailableAssurance(): AuthAssurance {
@@ -41,8 +45,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setAssurance({
         status: "ready",
-        currentLevel: data.currentLevel ?? null,
-        nextLevel: data.nextLevel ?? null
+        currentLevel: toAssuranceLevel(data.currentLevel),
+        nextLevel: toAssuranceLevel(data.nextLevel)
       });
     } catch {
       setAssurance(unavailableAssurance());
@@ -80,10 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setAssurance({
         status: "ready",
-        currentLevel: data.currentLevel ?? null,
-        nextLevel: data.nextLevel ?? null
+        currentLevel: toAssuranceLevel(data.currentLevel),
+        nextLevel: toAssuranceLevel(data.nextLevel)
       });
-    }).catch(() => {
+    }, () => {
       if (active) setAssurance(unavailableAssurance());
     });
 
