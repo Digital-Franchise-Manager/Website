@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
+import AccountProfileForm from "./AccountProfileForm";
 import { supabase } from "./supabase.client";
 
 type ProfileGate = "checking" | "ready" | "missing" | "unavailable";
@@ -32,11 +33,7 @@ function MfaChallenge() {
         setError("No verified authenticator factor is available for this account.");
         return;
       }
-
-      const result = await supabase.auth.mfa.challengeAndVerify({
-        factorId: factor.id,
-        code: code.trim()
-      });
+      const result = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code: code.trim() });
       if (result.error) {
         setError("The authenticator code could not be verified. Check the code and try again.");
         return;
@@ -87,15 +84,12 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       .eq("user_id", session.user.id)
       .maybeSingle()
       .then(({ data, error }) => {
-        if (!active) return;
-        setProfileGate({ userId: session.user.id, status: error ? "unavailable" : data ? "ready" : "missing" });
+        if (active) setProfileGate({ userId: session.user.id, status: error ? "unavailable" : data ? "ready" : "missing" });
       }, () => {
         if (active) setProfileGate({ userId: session.user.id, status: "unavailable" });
       });
 
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [session?.user.id, session?.access_token, assurance?.status, profileRetry]);
 
   const currentProfileGate = profileGate && profileGate.userId === session?.user.id ? profileGate.status : "checking";
@@ -127,18 +121,12 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
       </section>
     );
   }
-  if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
-    return <MfaChallenge />;
-  }
-  if (currentProfileGate === "checking") {
-    return <div className="auth-loading" role="status">Checking private account profile…</div>;
-  }
+  if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") return <MfaChallenge />;
+  if (currentProfileGate === "checking") return <div className="auth-loading" role="status">Checking private account profile…</div>;
   if (currentProfileGate === "missing") {
     return (
-      <section className="auth-panel">
-        <h2>Account profile setup is pending</h2>
-        <p className="auth-description">Your sign-in is valid, but the required DFM account profile has not been provisioned. The current production database permissions do not allow this browser to create it. No profile write has been attempted.</p>
-        <button className="secondary-action" type="button" onClick={() => void signOut()}>Sign out</button>
+      <section className="page-content">
+        <AccountProfileForm onProvisioned={() => setProfileRetry((value) => value + 1)} />
       </section>
     );
   }
