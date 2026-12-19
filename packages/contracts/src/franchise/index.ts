@@ -1,3 +1,5 @@
+export * from "./progression.js";
+
 export interface FranchiseBranding {
   displayName: string;
   logoUrl?: string | null;
