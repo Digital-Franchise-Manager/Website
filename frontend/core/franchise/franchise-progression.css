@@ -1,0 +1,32 @@
+.progression-workspace { margin-top: 30px; }
+.progression-hero { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:22px; border:1px solid rgba(183,240,0,.22); border-radius:11px; background:linear-gradient(115deg,#173d2a,#101b13); }
+.progression-hero .eyebrow { color:var(--lime); margin:0 0 7px; }
+.progression-hero strong { font-size:23px; letter-spacing:.5px; }
+.progression-hero p:last-child { margin:7px 0 0; color:#b6c4b8; font-size:12px; }
+.rank-preview-controls,.progression-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.rank-preview-controls button,.progression-actions button,.progression-property-card button { min-height:37px; padding:0 12px; border:1px solid #526452; border-radius:7px; background:#17221a; color:#edf3ed; font-size:11px; font-weight:750; }
+.rank-preview-controls .rank-preview-active,.progression-actions button:not(:disabled):hover,.progression-property-card button:not(:disabled):hover { border-color:var(--lime); color:var(--lime); }
+.progression-section-title { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:27px 0 12px; }
+.progression-section-title h3,.progression-panel h3 { margin:0; font-size:15px; }
+.progression-section-title span,.progression-note { color:var(--muted); font-size:11px; }
+.progression-property-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.progression-property-card,.progression-panel { min-width:0; padding:17px; border:1px solid var(--line); border-radius:9px; background:#121914; }
+.property-card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.property-pin,.property-level { color:var(--lime); font-size:9px; font-weight:850; letter-spacing:.6px; }
+.progression-property-card h4 { margin:15px 0 7px; font-size:14px; }
+.progression-property-card p,.progression-panel p { min-height:42px; color:#aab5ab; font-size:11px; line-height:1.6; }
+.progression-property-card button { margin-top:8px; }
+.progression-property-card button:disabled,.progression-actions button:disabled { cursor:not-allowed; opacity:.4; }
+.progression-locked { opacity:.72; }
+.progression-status { display:inline-block; margin-top:9px; color:var(--lime); font-size:11px; }
+.progression-panel { margin-top:14px; }
+.progression-panel p { min-height:0; }
+.stadium-level-summary { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.stadium-level-summary span { padding:8px 10px; border:1px solid var(--line); border-radius:6px; color:#b8c2b9; font-size:10px; }
+.stadium-level-summary b { color:var(--lime); margin-left:5px; }
+.progression-check-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:14px; }
+.progression-check-list span { color:#c8d1c8; font-size:11px; }
+.progression-check-list span:before { content:"✓"; color:var(--lime); margin-right:8px; }
+.progression-feedback { padding:12px 14px; border:1px solid rgba(183,240,0,.2); border-radius:7px; color:var(--lime); background:rgba(183,240,0,.05); font-size:11px; }
+@media(max-width:900px) { .progression-property-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:640px) { .progression-hero { align-items:flex-start; flex-direction:column; } .progression-property-grid,.progression-check-list { grid-template-columns:1fr; } .progression-section-title { align-items:flex-start; flex-direction:column; gap:5px; } }
