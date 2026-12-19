@@ -2,7 +2,7 @@
 
 ## Status and scope
 
-M2.2 source implementation only. The code is committed to the approved GitHub feature branch. JARVIS production remains read-only: no SQL was executed, no migration was applied, no database object or grant was changed, and no Edge Function was deployed. Cloudflare was not changed.
+M2.2 source implementation only, committed to the repository's `main` branch. JARVIS production remains read-only: no SQL was executed, no migration was applied, no database object or grant was changed, and no Edge Function was deployed. Cloudflare was not changed.
 
 ## Existing production schema constraints
 
