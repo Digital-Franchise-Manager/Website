@@ -9,6 +9,7 @@ import {
   hireBuildingDeveloper,
   redevelopPub,
   canPurchaseStadiumUpgrade,
+  requestStadium, approveStadiumRequest, rejectStadiumRequest, completeStadiumAcquisition,
   redevelopMotelToHotel,
   purchaseMatchdayAsset,
 } from "../../backend/dist/core/franchise/progression/franchise-progression.engine.js";
@@ -53,12 +54,27 @@ test("Pub requires Rank 2 and owned Office HQ; Leagues Club redevelopment requir
   assert.equal(state.pubRedevelopment, "join-on");
   assert.equal(state.restaurantAttachedToLeaguesClub, true);
 });
-test("stadium upgrade requires Rank 3, Office HQ, an owned Stadium and all three facility levels at five", () => {
-  let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
-  assert.equal(canPurchaseStadiumUpgrade(state), false);
-  state = purchaseProperty(state, "stadium");
+test("Stadium request, approval, rejection and completion are separate; only completion grants ownership and pin", () => {
+  let state = { ...createInitialFranchiseProgression(), userRank: 3 };
+  assert.throws(() => requestStadium(state), /Office HQ/);
+  state = purchaseOfficeHqUpgrade(state);
+  state = requestStadium(state);
+  assert.equal(state.stadiumRequestStatus, "pending");
+  assert.equal(state.properties.find((p) => p.id === "stadium").status, "locked");
+  assert.equal(state.properties.find((p) => p.id === "stadium").locationPin, false);
+  assert.throws(() => completeStadiumAcquisition(state), /approval/);
+  state = rejectStadiumRequest(state);
+  assert.equal(state.stadiumRequestStatus, "rejected");
+  state = requestStadium(state);
+  state = approveStadiumRequest(state);
+  assert.equal(state.properties.find((p) => p.id === "stadium").status, "locked");
+  state = completeStadiumAcquisition(state);
+  assert.equal(state.stadiumRequestStatus, "completed");
+  assert.equal(state.properties.find((p) => p.id === "stadium").status, "owned");
+  assert.equal(state.properties.find((p) => p.id === "stadium").locationPin, true);
   state = { ...state, stadiumFacilities: { grandstands: 5, corners: 5, pitch: 5 } };
   assert.equal(canPurchaseStadiumUpgrade(state), true);
+  assert.throws(() => purchaseProperty(state, "stadium"), /request, approval and completion/);
 });
 test("motel-to-hotel requires Office HQ and Building Developer and preserves the property pin", () => {
   let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
