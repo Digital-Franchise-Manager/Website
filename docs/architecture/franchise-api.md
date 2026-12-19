@@ -35,9 +35,11 @@ The Supabase function gateway must be deployed with JWT verification enabled. Th
 
 ## Frontend integration boundary
 
-`frontend/core/franchise/franchise.service.ts` requires an explicit access token and reads the public Supabase project URL and anon key from build-time environment variables. No auth/session provider exists in the current frontend foundation, so this commit does not invent a session or pretend the UI can create a persisted franchise before sign-in is implemented. The current screen remains an explicitly labelled local preview until an authenticated session provider is added.
+The frontend now has a shared Supabase authentication provider in `frontend/core/identity/AuthProvider.tsx`. The franchise service in `frontend/core/franchise/franchise.service.ts` invokes the `franchise-onboarding` Edge Function through that shared Supabase client, allowing the SDK to use the active authenticated session. It does not accept a caller-supplied user ID or privileged key.
 
-The project URL and anon key are public client configuration, not secrets. They cannot be hidden from a browser user. The service-role key and privileged database credentials must never be placed in frontend code or build variables.
+The current `FranchiseOnboarding` screen remains an explicitly labelled local identity preview. It does not call the franchise service or persist franchise data. Therefore, the presence of the authentication provider and service implementation does not mean franchise onboarding is operational. The trusted Edge Function remains undeployed, and the UI-to-service workflow is not complete.
+
+The project URL and publishable key are public client configuration, not secrets. They cannot be hidden from a browser user. The service-role key and privileged database credentials must never be placed in frontend code or build variables.
 
 ## Security controls and limitations
 
