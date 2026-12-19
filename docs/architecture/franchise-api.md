@@ -2,7 +2,7 @@
 
 ## Status and deployment boundary
 
-This source implementation is intended for the approved GitHub feature branch only. It has not been deployed. No JARVIS schema, migration, table, policy or database function is changed by these files.
+This source implementation is committed to the repository's `main` branch only. It has not been deployed. No JARVIS schema, migration, table, policy or database function is changed by these files.
 
 ## Request flow
 
