@@ -4,67 +4,35 @@ export type PropertyId =
   | "stadium" | "medical-centre" | "merchandise-store" | "restaurant"
   | "apartments" | "physiotherapy-centre";
 export type PubRedevelopment = "replace" | "add" | "join-on";
-
 export interface FranchiseProperty {
-  id: PropertyId;
-  name: string;
-  level: number;
-  status: PropertyStatus;
-  locationPin: boolean;
-  maxLevel?: number;
-  development?: string;
+  id: PropertyId; name: string; level: number; status: PropertyStatus;
+  locationPin: boolean; maxLevel?: number; development?: string;
 }
-export interface StadiumFacilityLevels {
-  grandstands: number;
-  corners: number;
-  pitch: number;
-}
+export interface StadiumFacilityLevels { grandstands: number; corners: number; pitch: number; }
 export interface FranchiseProgressionState {
-  userRank: number;
-  properties: FranchiseProperty[];
-  officeHqPurchased: boolean;
-  buildingDeveloperHired: boolean;
-  clubPresidentPromoted: boolean;
-  stadiumFacilities: StadiumFacilityLevels;
-  pubRedevelopment?: PubRedevelopment;
-  restaurantAttachedToLeaguesClub: boolean;
-  squadBusCount: number;
-  fanBusOwned: boolean;
-  ledScoreboardsOwned: boolean;
-  teamMascotOwned: boolean;
-  cheerleadingSquadOwned: boolean;
+  userRank: number; properties: FranchiseProperty[]; officeHqPurchased: boolean;
+  buildingDeveloperHired: boolean; clubPresidentPromoted: boolean;
+  stadiumFacilities: StadiumFacilityLevels; pubRedevelopment?: PubRedevelopment;
+  motelRedeveloped: boolean; restaurantAttachedToLeaguesClub: boolean;
+  squadBusCount: number; fanBusOwned: boolean; ledScoreboardsOwned: boolean;
+  teamMascotOwned: boolean; cheerleadingSquadOwned: boolean;
 }
 export type ProgressionAction =
-  | "gym" | "pub" | "motel" | "stadium" | "medical-centre"
-  | "merchandise-store" | "restaurant" | "apartments" | "physiotherapy-centre"
-  | "office-hq" | "building-developer" | "club-president"
-  | "squad-bus" | "fan-bus" | "led-scoreboards" | "team-mascot" | "cheerleading-squad";
-
+  | "gym" | "pub" | "motel" | "stadium" | "medical-centre" | "merchandise-store"
+  | "restaurant" | "apartments" | "physiotherapy-centre" | "office-hq"
+  | "building-developer" | "club-president" | "squad-bus" | "fan-bus"
+  | "led-scoreboards" | "team-mascot" | "cheerleading-squad";
 export const HEADQUARTERS_LEVELS = Object.freeze([
-  "Small Clubhouse",
-  "Renovated Old Clubhouse",
-  "Modern Clubhouse",
-  "Small Office HQ",
-  "Large Office HQ",
-  "Small Franchise HQ Tower",
-  "Large Franchise HQ Tower",
+  "Small Clubhouse", "Renovated Old Clubhouse", "Modern Clubhouse", "Small Office HQ",
+  "Large Office HQ", "Small Franchise HQ Tower", "Large Franchise HQ Tower",
 ] as const);
-
 export const RANK_THREE_UNLOCKS = Object.freeze([
-  "Office HQ upgrade",
-  "Large and Extra Large Grandstands and corner sections",
-  "Motel-to-Hotel redevelopment",
-  "Additional Squad Bus and Fan Bus",
-  "Medical Centre",
-  "Pub-to-Leagues Club redevelopment (optional attached Restaurant)",
-  "Merchandise Store",
-  "LED Scoreboards",
-  "Team Mascot",
-  "Cheerleading Squad",
-  "Building Developer staff role",
+  "Office HQ upgrade", "Large and Extra Large Grandstands and corner sections",
+  "Motel-to-Hotel redevelopment", "Additional Squad Bus and Fan Bus", "Medical Centre",
+  "Pub-to-Leagues Club redevelopment (optional attached Restaurant)", "Merchandise Store",
+  "LED Scoreboards", "Team Mascot", "Cheerleading Squad", "Building Developer",
   "Club Administrator-to-Club President promotion",
 ] as const);
-
 export function createInitialFranchiseProgression(): FranchiseProgressionState {
   return {
     userRank: 1,
@@ -82,19 +50,13 @@ export function createInitialFranchiseProgression(): FranchiseProgressionState {
       { id: "apartments", name: "Large Modern Apartments", level: 1, status: "locked", locationPin: false },
       { id: "physiotherapy-centre", name: "Physiotherapy Centre", level: 1, status: "locked", locationPin: false },
     ],
-    officeHqPurchased: false,
-    buildingDeveloperHired: false,
-    clubPresidentPromoted: false,
+    officeHqPurchased: false, buildingDeveloperHired: false, clubPresidentPromoted: false,
     stadiumFacilities: { grandstands: 1, corners: 1, pitch: 1 },
-    restaurantAttachedToLeaguesClub: false,
-    squadBusCount: 0,
-    fanBusOwned: false,
-    ledScoreboardsOwned: false,
-    teamMascotOwned: false,
-    cheerleadingSquadOwned: false,
+    motelRedeveloped: false, restaurantAttachedToLeaguesClub: false,
+    squadBusCount: 0, fanBusOwned: false, ledScoreboardsOwned: false,
+    teamMascotOwned: false, cheerleadingSquadOwned: false,
   };
 }
-
 function property(state: FranchiseProgressionState, id: PropertyId): FranchiseProperty {
   const found = state.properties.find((item) => item.id === id);
   if (!found) throw new TypeError(`Unknown franchise property: ${id}`);
@@ -110,17 +72,20 @@ export function isProgressionActionAvailable(state: FranchiseProgressionState, a
     case "office-hq": return state.userRank >= 3 && !state.officeHqPurchased;
     case "building-developer": return state.userRank >= 3 && !state.buildingDeveloperHired;
     case "club-president": return state.userRank >= 3 && !state.clubPresidentPromoted;
-    case "motel": return state.userRank >= 3 && state.officeHqPurchased && property(state, "motel").status !== "owned";
-    case "stadium": return state.userRank >= 3 && state.officeHqPurchased && property(state, "stadium").status !== "owned";
+    case "motel": case "stadium": return state.userRank >= 3 && state.officeHqPurchased && property(state, action).status !== "owned";
     case "medical-centre": case "merchandise-store": case "restaurant": case "apartments":
     case "physiotherapy-centre": return state.userRank >= 3 && state.officeHqPurchased && property(state, action).status !== "owned";
-    case "squad-bus": case "fan-bus": case "led-scoreboards": case "team-mascot":
-    case "cheerleading-squad": return state.userRank >= 3 && state.officeHqPurchased;
+    case "squad-bus": return state.userRank >= 3 && state.officeHqPurchased;
+    case "fan-bus": return state.userRank >= 3 && state.officeHqPurchased && !state.fanBusOwned;
+    case "led-scoreboards": return state.userRank >= 3 && state.officeHqPurchased && !state.ledScoreboardsOwned;
+    case "team-mascot": return state.userRank >= 3 && state.officeHqPurchased && !state.teamMascotOwned;
+    case "cheerleading-squad": return state.userRank >= 3 && state.officeHqPurchased && !state.cheerleadingSquadOwned;
   }
 }
 export function purchaseOfficeHqUpgrade(state: FranchiseProgressionState): FranchiseProgressionState {
   if (!isProgressionActionAvailable(state, "office-hq")) throw new Error("Office HQ upgrade requires User Rank 3 and must not already be purchased.");
   const hq = property(state, "headquarters");
+  if (hq.level > 3) throw new Error("The Clubhouse must be at or below LVL 3 before the Office HQ replacement.");
   return replaceProperty({ ...state, officeHqPurchased: true }, {
     ...hq, name: HEADQUARTERS_LEVELS[3], level: 4, status: "owned", development: "office-hq",
   });
@@ -128,7 +93,6 @@ export function purchaseOfficeHqUpgrade(state: FranchiseProgressionState): Franc
 export function purchaseProperty(state: FranchiseProgressionState, id: PropertyId): FranchiseProgressionState {
   if (id === "headquarters" || id === "field" || id === "car-park") throw new Error("Starting properties cannot be purchased again.");
   if (!isProgressionActionAvailable(state, id as ProgressionAction)) throw new Error(`${id} is not currently available for purchase.`);
-  if (id === "gym" && state.userRank < 2) throw new Error("Gym unlocks at User Rank 2.");
   return replaceProperty(state, { ...property(state, id), status: "owned", locationPin: true });
 }
 export function upgradeProperty(state: FranchiseProgressionState, id: PropertyId): FranchiseProgressionState {
@@ -136,6 +100,7 @@ export function upgradeProperty(state: FranchiseProgressionState, id: PropertyId
   if (current.status !== "owned") throw new Error("Only owned properties can be upgraded.");
   if (id === "headquarters") {
     if (current.level >= 7) throw new Error("Franchise HQ is already at maximum level 7.");
+    if (current.level === 3 && !state.officeHqPurchased) throw new Error("The Office HQ upgrade must be purchased at User Rank 3 before progressing beyond the Modern Clubhouse.");
     const nextLevel = current.level + 1;
     return replaceProperty(state, { ...current, level: nextLevel, name: HEADQUARTERS_LEVELS[nextLevel - 1] });
   }
@@ -150,11 +115,15 @@ export function redevelopPub(state: FranchiseProgressionState, option: PubRedeve
     throw new Error("Pub redevelopment requires an owned Pub, an Office HQ and a hired Building Developer.");
   }
   const pub = property(state, "pub");
-  return {
-    ...replaceProperty(state, { ...pub, name: "Leagues Club", development: option }).state,
-    pubRedevelopment: option,
-    restaurantAttachedToLeaguesClub: attachRestaurant,
-  };
+  const next = replaceProperty(state, { ...pub, name: "Leagues Club", development: option });
+  return { ...next, pubRedevelopment: option, restaurantAttachedToLeaguesClub: attachRestaurant };
+}
+export function redevelopMotelToHotel(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (!state.officeHqPurchased || !state.buildingDeveloperHired || property(state, "motel").status !== "owned") {
+    throw new Error("Motel-to-Hotel redevelopment requires an owned Motel, an Office HQ and a hired Building Developer.");
+  }
+  const motel = property(state, "motel");
+  return { ...replaceProperty(state, { ...motel, name: "Luxury Hotel", development: "hotel" }), motelRedeveloped: true };
 }
 export function canPurchaseStadiumUpgrade(state: FranchiseProgressionState): boolean {
   const f = state.stadiumFacilities;
@@ -164,6 +133,16 @@ export function canPurchaseStadiumUpgrade(state: FranchiseProgressionState): boo
 export function promoteClubPresident(state: FranchiseProgressionState): FranchiseProgressionState {
   if (!isProgressionActionAvailable(state, "club-president")) throw new Error("Club President promotion unlocks at the Rank 3 Office HQ milestone.");
   return { ...state, clubPresidentPromoted: true };
+}
+export function purchaseMatchdayAsset(state: FranchiseProgressionState, action: "squad-bus" | "fan-bus" | "led-scoreboards" | "team-mascot" | "cheerleading-squad"): FranchiseProgressionState {
+  if (!isProgressionActionAvailable(state, action)) throw new Error(`${action} is not currently available.`);
+  switch (action) {
+    case "squad-bus": return { ...state, squadBusCount: state.squadBusCount + 1 };
+    case "fan-bus": return { ...state, fanBusOwned: true };
+    case "led-scoreboards": return { ...state, ledScoreboardsOwned: true };
+    case "team-mascot": return { ...state, teamMascotOwned: true };
+    case "cheerleading-squad": return { ...state, cheerleadingSquadOwned: true };
+  }
 }
 export function updateStadiumFacilityLevel(state: FranchiseProgressionState, facility: keyof StadiumFacilityLevels, level: number): FranchiseProgressionState {
   if (!Number.isInteger(level) || level < 1) throw new TypeError("Facility level must be a positive integer.");
