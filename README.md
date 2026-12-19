@@ -11,7 +11,7 @@ The repository is in the M0 foundation stage. The current application is a respo
 - React 19
 - TypeScript
 - Vite
-- Node.js 20.19+ (Node.js 22 recommended)
+- Node.js 22.0.0+
 
 ## Development
 
