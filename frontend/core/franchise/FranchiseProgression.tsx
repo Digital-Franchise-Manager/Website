@@ -96,6 +96,17 @@ export default function FranchiseProgression() {
         <button type="button" disabled={motel.status !== "owned" || !state.officeHqPurchased || !state.buildingDeveloperHired || state.motelRedeveloped} onClick={() => run(() => redevelopMotelToHotel(view))}>{state.motelRedeveloped ? "Luxury Hotel developed" : "Upgrade Motel to Luxury Hotel"}</button>
       </div>
       <div className="progression-panel">
+        <h3>Stadium acquisition request</h3>
+        <p>Stadium ownership is separate from the request. The request must be approved and acquisition completed before the property becomes owned and receives its map pin.</p>
+        <p className="progression-status">Request status: {state.stadiumRequestStatus}</p>
+        <div className="progression-actions">
+          <button type="button" disabled={previewRank < 3 || !state.officeHqPurchased || (state.stadiumRequestStatus !== "not-requested" && state.stadiumRequestStatus !== "rejected")} onClick={() => run(() => requestStadium(view))}>Submit Stadium request</button>
+          <button type="button" disabled={state.stadiumRequestStatus !== "pending"} onClick={() => run(() => approveStadiumRequest(view))}>Approve request (simulation)</button>
+          <button type="button" disabled={state.stadiumRequestStatus !== "pending"} onClick={() => run(() => rejectStadiumRequest(view))}>Reject request (simulation)</button>
+          <button type="button" disabled={state.stadiumRequestStatus !== "approved"} onClick={() => run(() => completeStadiumAcquisition(view))}>Complete acquisition</button>
+        </div>
+      </div>
+      <div className="progression-panel">
         <h3>Stadium facility levels</h3><p>Large and Extra Large Grandstands and corner sections unlock at Rank 3. Each facility track is upgraded independently.</p>
         <div className="stadium-level-summary">
           {(["grandstands", "corners", "pitch"] as const).map((facility) => <span key={facility}>{facility[0].toUpperCase() + facility.slice(1)} <b>LVL {state.stadiumFacilities[facility]}</b><button type="button" disabled={stadium.status !== "owned"} onClick={() => run(() => updateStadiumFacilityLevel(view, facility, state.stadiumFacilities[facility] + 1))}>+</button></span>)}
