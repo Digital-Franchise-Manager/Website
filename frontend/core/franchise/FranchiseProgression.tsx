@@ -44,7 +44,6 @@ export default function FranchiseProgression() {
     try { setState(action); setMessage("Progression preview updated."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Action could not be completed."); }
   }
-  const hq = view.properties.find((item) => item.id === "headquarters")!;
   const pub = view.properties.find((item) => item.id === "pub")!;
   const motel = view.properties.find((item) => item.id === "motel")!;
   const owned = view.properties.filter((p) => p.status === "owned");
