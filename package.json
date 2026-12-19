@@ -16,7 +16,7 @@
     "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
     "test:engines": "tsc -p backend/tsconfig.json && node -e \"require('node:fs').writeFileSync('backend/dist/package.json', JSON.stringify({type:'commonjs'}))\" && node --test tests/engines/dml.test.mjs tests/engines/franchise-progression-engine.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts",
-    "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs"
+    "test:security": "node --test tests/security/*.test.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
