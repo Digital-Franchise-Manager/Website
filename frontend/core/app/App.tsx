@@ -86,7 +86,7 @@ export default function App() {
 
             <div className="notice-panel">
               <span className="notice-symbol">i</span>
-              <div><strong>Development foundation</strong><p>Authentication source is implemented, but public environment configuration, profile provisioning and the franchise API deployment remain outstanding.</p></div>
+              <div><strong>Development foundation</strong><p>Authentication and private account-profile provisioning are implemented. Production environment configuration and the franchise API integration must still be verified before the platform is considered operational.</p></div>
             </div>
           </section>
         ) : null}
