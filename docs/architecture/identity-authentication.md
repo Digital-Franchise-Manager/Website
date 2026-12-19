@@ -2,7 +2,7 @@
 
 ## Status
 
-M2.1 source implementation on the approved GitHub feature branch. This code has not been deployed. No production JARVIS changes, Edge Function deployment or Cloudflare changes are included.
+M2.1 source implementation committed to the repository's `main` branch. This code has not been deployed. No production JARVIS changes, Edge Function deployment or Cloudflare changes are included.
 
 ## Browser client
 
