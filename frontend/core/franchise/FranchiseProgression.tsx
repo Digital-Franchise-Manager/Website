@@ -4,6 +4,7 @@ import {
   purchaseProperty, upgradeProperty, hireBuildingDeveloper, redevelopPub,
   redevelopMotelToHotel, promoteClubPresident, purchaseMatchdayAsset,
   updateStadiumFacilityLevel, canPurchaseStadiumUpgrade,
+  requestStadium, approveStadiumRequest, rejectStadiumRequest, completeStadiumAcquisition,
   type FranchiseProgressionState, type PropertyId, type PubRedevelopment,
 } from "../../../backend/core/franchise/progression/franchise-progression.engine";
 import "./franchise-progression.css";
@@ -46,6 +47,7 @@ export default function FranchiseProgression() {
   }
   const pub = view.properties.find((item) => item.id === "pub")!;
   const motel = view.properties.find((item) => item.id === "motel")!;
+  const stadium = view.properties.find((item) => item.id === "stadium")!;
   const owned = view.properties.filter((p) => p.status === "owned");
   return (
     <section className="progression-workspace" aria-labelledby="progression-title">
@@ -72,7 +74,7 @@ export default function FranchiseProgression() {
             <h4>{p.name}</h4><p>{propertyDescriptions[p.id]}</p>
             {actionLabels[p.id] ? (p.status === "owned"
               ? <button type="button" onClick={() => run(() => upgradeProperty(state, p.id))}>Upgrade to LVL {p.level + 1}</button>
-              : <button type="button" disabled={!isProgressionActionAvailable(view, p.id as never)} onClick={() => run(() => purchaseProperty(view, p.id))}>{actionLabels[p.id]}</button>
+              : <button type="button" disabled={p.id === "stadium" || !isProgressionActionAvailable(view, p.id as never)} onClick={() => run(() => purchaseProperty(view, p.id))}>{actionLabels[p.id]}</button>
             ) : <span className="progression-status">{p.status === "locked" ? "Locked" : p.status}</span>}
           </article>
         ))}
@@ -96,7 +98,7 @@ export default function FranchiseProgression() {
       <div className="progression-panel">
         <h3>Stadium facility levels</h3><p>Large and Extra Large Grandstands and corner sections unlock at Rank 3. Each facility track is upgraded independently.</p>
         <div className="stadium-level-summary">
-          {(["grandstands", "corners", "pitch"] as const).map((facility) => <span key={facility}>{facility[0].toUpperCase() + facility.slice(1)} <b>LVL {state.stadiumFacilities[facility]}</b><button type="button" disabled={view.properties.find((p) => p.id === "stadium")?.status !== "owned"} onClick={() => run(() => updateStadiumFacilityLevel(view, facility, state.stadiumFacilities[facility] + 1))}>+</button></span>)}
+          {(["grandstands", "corners", "pitch"] as const).map((facility) => <span key={facility}>{facility[0].toUpperCase() + facility.slice(1)} <b>LVL {state.stadiumFacilities[facility]}</b><button type="button" disabled={stadium.status !== "owned"} onClick={() => run(() => updateStadiumFacilityLevel(view, facility, state.stadiumFacilities[facility] + 1))}>+</button></span>)}
         </div>
         <strong className="progression-status">{canPurchaseStadiumUpgrade(view) ? "Stadium upgrade available" : "Stadium upgrade requirements not met"}</strong>
         <p className="progression-note">Eligibility requires Rank 3, Office HQ ownership, an owned Stadium, and grandstands, corners and pitch at LVL 5 or above.</p>
