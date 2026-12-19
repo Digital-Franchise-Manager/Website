@@ -10,6 +10,18 @@ function isAllowedOrigin(request: Request): boolean {
   return Boolean(allowedOrigin && origin === allowedOrigin);
 }
 
+function getDefaultKey(environmentName: string): string | null {
+  const raw = Deno.env.get(environmentName);
+  if (!raw) return null;
+  try {
+    const keys = JSON.parse(raw) as Record<string, unknown>;
+    const value = keys.default;
+    return typeof value === "string" && value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (request: Request): Promise<Response> => {
   if (request.method === "OPTIONS") return preflightResponse();
   if (request.method !== "POST") return jsonResponse(405, { error: "method_not_allowed" });
@@ -21,9 +33,9 @@ Deno.serve(async (request: Request): Promise<Response> => {
   if (!accessToken || accessToken.length > 8192) return jsonResponse(401, { error: "authentication_required" });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !anonKey || !serviceRoleKey) return jsonResponse(503, { error: "service_unavailable" });
+  const publishableKey = getDefaultKey("SUPABASE_PUBLISHABLE_KEYS");
+  const secretKey = getDefaultKey("SUPABASE_SECRET_KEYS");
+  if (!supabaseUrl || !publishableKey || !secretKey) return jsonResponse(503, { error: "service_unavailable" });
 
   let body: unknown;
   try {
@@ -37,7 +49,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
   const validation = validateAccountProfile(body);
   if (!validation.valid) return jsonResponse(400, { error: validation.issue });
 
-  const userClient = createClient(supabaseUrl, anonKey, {
+  const userClient = createClient(supabaseUrl, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: "Bearer " + accessToken } }
   });
@@ -62,29 +74,50 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(503, { error: "security_check_unavailable" });
   }
 
-  // The service-role key is server-only and is never accepted from or returned to the browser.
-  const adminClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-  });
-
+  // The secret key is sent only as an apikey header from this server-side function.
   const profile = {
     user_id: user.id,
     first_name: validation.value.first_name,
     last_name: validation.value.last_name,
     postcode: validation.value.postcode
   };
+  const restUrl = new URL("/rest/v1/dfm_account_profiles", supabaseUrl);
 
-  const { error: insertError } = await adminClient.from("dfm_account_profiles").insert(profile);
-  if (insertError) {
-    // Idempotent retry: never overwrite an existing profile through this route.
-    const { data: existing, error: lookupError } = await adminClient
-      .from("dfm_account_profiles")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-    if (lookupError || !existing) return jsonResponse(409, { error: "profile_provisioning_rejected" });
-    return jsonResponse(200, { profile: { status: "already_exists" } });
+  let insertResponse: Response;
+  try {
+    insertResponse = await fetch(restUrl, {
+      method: "POST",
+      headers: {
+        apikey: secretKey,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(profile)
+    });
+  } catch {
+    return jsonResponse(503, { error: "profile_service_unavailable" });
   }
 
-  return jsonResponse(201, { profile: { status: "created" } });
+  if (insertResponse.ok) return jsonResponse(201, { profile: { status: "created" } });
+
+  // Idempotent retry: never overwrite an existing profile through this route.
+  const lookupUrl = new URL("/rest/v1/dfm_account_profiles", supabaseUrl);
+  lookupUrl.searchParams.set("select", "user_id");
+  lookupUrl.searchParams.set("user_id", "eq." + user.id);
+  lookupUrl.searchParams.set("limit", "1");
+
+  try {
+    const lookupResponse = await fetch(lookupUrl, {
+      method: "GET",
+      headers: { apikey: secretKey, Accept: "application/json" }
+    });
+    if (!lookupResponse.ok) return jsonResponse(409, { error: "profile_provisioning_rejected" });
+    const existing = await lookupResponse.json();
+    if (!Array.isArray(existing) || existing.length === 0) {
+      return jsonResponse(409, { error: "profile_provisioning_rejected" });
+    }
+    return jsonResponse(200, { profile: { status: "already_exists" } });
+  } catch {
+    return jsonResponse(503, { error: "profile_service_unavailable" });
+  }
 });
