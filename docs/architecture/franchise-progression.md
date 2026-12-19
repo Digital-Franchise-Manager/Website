@@ -46,9 +46,11 @@ Pub-to-Leagues-Club redevelopment requires an owned Pub, an Office HQ and a hire
 
 Motel-to-Luxury-Hotel redevelopment also requires an Office HQ and a hired Building Developer.
 
-## Stadium upgrade
+## Stadium request and acquisition
 
-The Stadium is a separately acquired property. Stadium Upgrade purchase eligibility requires User Rank 3, an owned Office HQ, an owned Stadium, and all grandstands, corner sections and the pitch at level 5 or higher. Grandstands, corners and pitch are separate facility level tracks.
+The Stadium is not immediately owned when the Office HQ milestone is reached. At Rank 3 with an owned Office HQ, the franchise can submit a Stadium request. The request has separate pending, approved, rejected and completed states. Only an approved request can proceed to acquisition completion; only completion changes the Stadium to owned and creates its precinct ownership pin. Rejected requests may be resubmitted. The frontend's approval/rejection controls are simulation controls only; production approval must be performed by an authorised server-side role.
+
+Stadium Upgrade purchase eligibility requires User Rank 3, an owned Office HQ, a completed Stadium acquisition (owned Stadium), and all grandstands, corner sections and the pitch at level 5 or higher. Grandstands, corners and pitch are separate facility level tracks.
 
 ## Hospitality scale and operating risk
 
