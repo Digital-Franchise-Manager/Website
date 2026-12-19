@@ -9,8 +9,10 @@ export interface FranchiseProperty {
   locationPin: boolean; maxLevel?: number; development?: string;
 }
 export interface StadiumFacilityLevels { grandstands: number; corners: number; pitch: number; }
+export type StadiumRequestStatus = "not-requested" | "pending" | "approved" | "rejected" | "completed";
 export interface FranchiseProgressionState {
   userRank: number; properties: FranchiseProperty[]; officeHqPurchased: boolean;
+  stadiumRequestStatus: StadiumRequestStatus;
   buildingDeveloperHired: boolean; clubPresidentPromoted: boolean;
   stadiumFacilities: StadiumFacilityLevels; pubRedevelopment?: PubRedevelopment;
   motelRedeveloped: boolean; restaurantAttachedToLeaguesClub: boolean;
@@ -50,7 +52,7 @@ export function createInitialFranchiseProgression(): FranchiseProgressionState {
       { id: "apartments", name: "Large Modern Apartments", level: 1, status: "locked", locationPin: false },
       { id: "physiotherapy-centre", name: "Physiotherapy Centre", level: 1, status: "locked", locationPin: false },
     ],
-    officeHqPurchased: false, buildingDeveloperHired: false, clubPresidentPromoted: false,
+    officeHqPurchased: false, stadiumRequestStatus: "not-requested", buildingDeveloperHired: false, clubPresidentPromoted: false,
     stadiumFacilities: { grandstands: 1, corners: 1, pitch: 1 },
     motelRedeveloped: false, restaurantAttachedToLeaguesClub: false,
     squadBusCount: 0, fanBusOwned: false, ledScoreboardsOwned: false,
@@ -72,7 +74,8 @@ export function isProgressionActionAvailable(state: FranchiseProgressionState, a
     case "office-hq": return state.userRank >= 3 && !state.officeHqPurchased;
     case "building-developer": return state.userRank >= 3 && !state.buildingDeveloperHired;
     case "club-president": return state.userRank >= 3 && !state.clubPresidentPromoted;
-    case "motel": case "stadium": return state.userRank >= 3 && state.officeHqPurchased && property(state, action).status !== "owned";
+    case "motel": return state.userRank >= 3 && state.officeHqPurchased && property(state, action).status !== "owned";
+    case "stadium": return false;
     case "medical-centre": case "merchandise-store": case "restaurant": case "apartments":
     case "physiotherapy-centre": return state.userRank >= 3 && state.officeHqPurchased && property(state, action).status !== "owned";
     case "squad-bus": return state.userRank >= 3 && state.officeHqPurchased;
@@ -91,6 +94,7 @@ export function purchaseOfficeHqUpgrade(state: FranchiseProgressionState): Franc
   });
 }
 export function purchaseProperty(state: FranchiseProgressionState, id: PropertyId): FranchiseProgressionState {
+  if (id === "stadium") throw new Error("Stadium acquisition must follow the request, approval and completion process.");
   if (id === "headquarters" || id === "field" || id === "car-park") throw new Error("Starting properties cannot be purchased again.");
   if (!isProgressionActionAvailable(state, id as ProgressionAction)) throw new Error(`${id} is not currently available for purchase.`);
   return replaceProperty(state, { ...property(state, id), status: "owned", locationPin: true });
@@ -124,6 +128,24 @@ export function redevelopMotelToHotel(state: FranchiseProgressionState): Franchi
   }
   const motel = property(state, "motel");
   return { ...replaceProperty(state, { ...motel, name: "Luxury Hotel", development: "hotel" }), motelRedeveloped: true };
+}
+export function requestStadium(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (state.userRank < 3 || !state.officeHqPurchased) throw new Error("A Stadium request requires Rank 3 and an owned Office HQ.");
+  if (state.stadiumRequestStatus !== "not-requested" && state.stadiumRequestStatus !== "rejected") throw new Error("A Stadium request is already active or completed.");
+  return { ...state, stadiumRequestStatus: "pending" };
+}
+export function approveStadiumRequest(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (state.stadiumRequestStatus !== "pending") throw new Error("Only a pending Stadium request can be approved.");
+  return { ...state, stadiumRequestStatus: "approved" };
+}
+export function rejectStadiumRequest(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (state.stadiumRequestStatus !== "pending") throw new Error("Only a pending Stadium request can be rejected.");
+  return { ...state, stadiumRequestStatus: "rejected" };
+}
+export function completeStadiumAcquisition(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (state.stadiumRequestStatus !== "approved") throw new Error("Stadium acquisition can only complete after approval.");
+  const stadium = property(state, "stadium");
+  return { ...replaceProperty(state, { ...stadium, status: "owned", locationPin: true }), stadiumRequestStatus: "completed" };
 }
 export function canPurchaseStadiumUpgrade(state: FranchiseProgressionState): boolean {
   const f = state.stadiumFacilities;
