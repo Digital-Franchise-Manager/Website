@@ -9,6 +9,8 @@ import {
   hireBuildingDeveloper,
   redevelopPub,
   canPurchaseStadiumUpgrade,
+  redevelopMotelToHotel,
+  purchaseMatchdayAsset,
 } from "../../backend/dist/core/franchise/progression/franchise-progression.engine.js";
 
 test("starts with only clubhouse, field and small car park owned at level one", () => {
@@ -57,6 +59,30 @@ test("stadium upgrade requires Rank 3, Office HQ, an owned Stadium and all three
   state = purchaseProperty(state, "stadium");
   state = { ...state, stadiumFacilities: { grandstands: 5, corners: 5, pitch: 5 } };
   assert.equal(canPurchaseStadiumUpgrade(state), true);
+});
+test("motel-to-hotel requires Office HQ and Building Developer and preserves the property pin", () => {
+  let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
+  state = purchaseProperty(state, "motel");
+  assert.throws(() => redevelopMotelToHotel(state), /Building Developer/);
+  state = hireBuildingDeveloper(state);
+  state = redevelopMotelToHotel(state);
+  const motel = state.properties.find((p) => p.id === "motel");
+  assert.equal(motel.name, "Luxury Hotel");
+  assert.equal(motel.locationPin, true);
+  assert.equal(state.motelRedeveloped, true);
+});
+test("Rank 3 match-day assets are individually acquired", () => {
+  let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
+  state = purchaseMatchdayAsset(state, "squad-bus");
+  state = purchaseMatchdayAsset(state, "fan-bus");
+  state = purchaseMatchdayAsset(state, "led-scoreboards");
+  state = purchaseMatchdayAsset(state, "team-mascot");
+  state = purchaseMatchdayAsset(state, "cheerleading-squad");
+  assert.equal(state.squadBusCount, 1);
+  assert.equal(state.fanBusOwned, true);
+  assert.equal(state.ledScoreboardsOwned, true);
+  assert.equal(state.teamMascotOwned, true);
+  assert.equal(state.cheerleadingSquadOwned, true);
 });
 test("non-HQ property upgrades do not change other assets", () => {
   let state = createInitialFranchiseProgression();
