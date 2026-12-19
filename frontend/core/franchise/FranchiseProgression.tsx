@@ -71,7 +71,10 @@ export default function FranchiseProgression() {
           <article className={p.status === "locked" && !isProgressionActionAvailable(view, p.id as never) ? "progression-property-card progression-locked" : "progression-property-card"} key={p.id}>
             <div className="property-card-top"><span className="property-pin">{p.locationPin ? "OWNED · PINNED" : "NOT OWNED"}</span><span className="property-level">LVL {p.level}</span></div>
             <h4>{p.name}</h4><p>{propertyDescriptions[p.id]}</p>
-            {actionLabels[p.id] ? <button type="button" disabled={!isProgressionActionAvailable(view, p.id as never)} onClick={() => run(() => purchaseProperty(view, p.id))}>{p.status === "owned" ? "Owned" : actionLabels[p.id]}</button> : <span className="progression-status">{p.status === "locked" ? "Locked" : p.status}</span>}
+            {actionLabels[p.id] ? (p.status === "owned"
+              ? <button type="button" onClick={() => run(() => upgradeProperty(state, p.id))}>Upgrade to LVL {p.level + 1}</button>
+              : <button type="button" disabled={!isProgressionActionAvailable(view, p.id as never)} onClick={() => run(() => purchaseProperty(view, p.id))}>{actionLabels[p.id]}</button>
+            ) : <span className="progression-status">{p.status === "locked" ? "Locked" : p.status}</span>}
           </article>
         ))}
       </div>
@@ -108,6 +111,7 @@ export default function FranchiseProgression() {
           <button type="button" disabled={!isProgressionActionAvailable(view, "cheerleading-squad")} onClick={() => run(() => purchaseMatchdayAsset(view, "cheerleading-squad"))}>{state.cheerleadingSquadOwned ? "Cheerleading Squad hired" : "Recruit Cheerleading Squad"}</button>
         </div>
       </div>
+      <div className="progression-panel"><h3>Hospitality expansion</h3><p>Restaurant chain and Pub venue development targets are 3, 5 and 7. Additional Pub venues increase security expenditure and crowd-management risk. Exact cost and risk formulas remain to be specified.</p></div>
       <div className="progression-panel"><h3>Rank 3 unlock register</h3><div className="progression-check-list">{rankThreeItems.map((item) => <span key={item}>{item}</span>)}</div></div>
       <p className="progression-feedback" role="status">{message}</p>
       <p className="progression-note">This is a local, non-persistent preview. Rank, purchases, staff appointments and upgrades are not saved to JARVIS. Club President delegation is recorded as a product rule; automated business execution requires an authenticated server-side operations layer.</p>
