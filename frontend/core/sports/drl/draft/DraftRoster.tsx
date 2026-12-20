@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { createRosterSlots, DRL_POSITIONS, type RosterEntry } from "../roster/roster.types";
 import { validateRosterDraft } from "../roster/roster.service";
+import { getAssistantCoachAdvice } from "../roster/assistant-coach.service";
 
 export default function DraftRoster() {
   const [entries, setEntries] = useState<RosterEntry[]>(() => createRosterSlots(false));
   const validation = useMemo(() => validateRosterDraft(entries, "draft"), [entries]);
+  const coachAdvice = useMemo(() => getAssistantCoachAdvice(entries, "draft"), [entries]);
   function update(id: string, field: "playerId" | "position", value: string) {
     setEntries((current) => current.map((entry) => entry.id === id ? { ...entry, [field]: value } as RosterEntry : entry));
   }
@@ -21,6 +23,11 @@ export default function DraftRoster() {
       <div className="roster-table">{entries.filter((entry) => entry.slot === section.slot).map((entry) => <div className="roster-row" key={entry.id}><label htmlFor={`draft-${entry.id}`}>{entry.slot === "STARTER" ? entry.position : `INT ${entry.id.split("-").at(-1)}`}</label><input id={`draft-${entry.id}`} value={entry.playerId} onChange={(event) => update(entry.id, "playerId", event.target.value)} placeholder="Player ID / name" autoComplete="off" /><select aria-label={`Position for ${entry.id}`} value={entry.position} onChange={(event) => update(entry.id, "position", event.target.value)}><option value="">Select position</option>{DRL_POSITIONS.map((position) => <option key={position} value={position}>{position}</option>)}</select>{entry.slot === "INT" ? <label className="emergency-toggle"><input type="checkbox" checked={Boolean(entry.emergencySelected)} onChange={(event) => toggleEmergency(entry.id, event.target.checked)} /> Emergency</label> : null}</div>)}</div>
     </section>)}
     <div className={validation.valid ? "roster-validation roster-valid" : "roster-validation"} role="status"><strong>{validation.valid ? "Draft composition complete" : "Roster needs attention"}</strong>{validation.errors.length ? <ul>{validation.errors.map((error) => <li key={error}>{error}</li>)}</ul> : <p>All 17 slots are assigned and the starting position counts are satisfied.</p>}</div>
+    <section className="assistant-coach-panel" aria-labelledby="draft-assistant-coach-title">
+      <div className="assistant-coach-heading"><div><p className="eyebrow">ROSTER ADVISORY</p><h3 id="draft-assistant-coach-title">Assistant Coach</h3></div><span className="state-label">Draft / Current roster</span></div>
+      <p className="assistant-coach-intro">Team optimisation advice based only on the players and positions entered in this Draft roster.</p>
+      <ul className="assistant-coach-insights">{coachAdvice.map((item, index) => <li className={`assistant-coach-insight assistant-coach-${item.priority}`} key={index}><span aria-hidden="true">{item.priority === "action" ? "!" : item.priority === "review" ? "↗" : "i"}</span><p>{item.message}</p></li>)}</ul>
+    </section>
     <div className="roster-actions"><button className="secondary-action" type="button" onClick={clearRoster}>Clear roster</button></div>
     <div className="notice-panel"><span className="notice-symbol">i</span><div><strong>Not submitted or saved</strong><p>This is a local roster draft. Draft league ownership, player availability, eligibility, exclusivity and JARVIS persistence require trusted server-side integration. No data is sent or saved.</p></div></div>
   </section>;
