@@ -215,3 +215,20 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .emergency-toggle { grid-column: 2 / -1; padding: 2px 0 3px; }
   .roster-actions .secondary-action { width: 100%; }
 }
+
+/* Assistant Coach roster advisory */
+.assistant-coach-panel { margin-top: 18px; padding: 18px; border: 1px solid rgba(183,240,0,.22); border-radius: 10px; background: linear-gradient(135deg,rgba(23,61,42,.38),#101611 70%); }
+.assistant-coach-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.assistant-coach-heading .eyebrow { margin: 0 0 6px; color: var(--lime); }
+.assistant-coach-heading h3 { margin: 0; font-size: 17px; }
+.assistant-coach-intro { margin: 12px 0; color: #aab5ab; font-size: 11px; line-height: 1.6; }
+.assistant-coach-insights { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.assistant-coach-insight { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0,0,0,.16); }
+.assistant-coach-insight > span { display: grid; flex: 0 0 19px; width: 19px; height: 19px; place-items: center; border-radius: 50%; background: rgba(183,240,0,.12); color: var(--lime); font-size: 10px; font-weight: 900; }
+.assistant-coach-insight p { margin: 1px 0 0; color: #d1dbd2; font-size: 11px; line-height: 1.55; }
+.assistant-coach-action > span { background: rgba(225,138,121,.14); color: #ffb3a5; }
+.assistant-coach-review > span { background: rgba(183,240,0,.1); color: var(--lime); }
+@media (max-width: 640px) {
+  .assistant-coach-panel { padding: 14px; }
+  .assistant-coach-heading { align-items: flex-start; flex-direction: column; }
+}
