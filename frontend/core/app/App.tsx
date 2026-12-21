@@ -5,6 +5,7 @@ import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
 import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
+import CoachesLounge from "../coaches-lounge/CoachesLounge";
 
 const sectionTitles: Record<SectionId, string> = {
   overview: "DFM overview",
@@ -12,6 +13,7 @@ const sectionTitles: Record<SectionId, string> = {
   drl: "Digital Rugby League",
   account: "Account",
   stadium: "Franchise HQ / Stadium",
+  coaches: "Coaches Lounge",
 };
 
 export default function App() {
@@ -19,20 +21,21 @@ export default function App() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand-lockup" href="#overview" onClick={() => setActiveSection("overview")} aria-label="Digital Franchise Manager home">
+        <button className="brand-lockup brand-home-button" type="button" onClick={() => setActiveSection("overview")} aria-label="Return to DFM front landing page">
           <span className="brand-mark">DFM</span>
           <span className="brand-name">DIGITAL FRANCHISE MANAGER</span>
-        </a>
+        </button>
         <div className="sidebar-label">PLATFORM</div>
         <Navigation active={activeSection} onNavigate={setActiveSection} />
         <div className="sidebar-footer"><span className="status-dot" /><span>Development preview</span></div>
       </aside>
       <main className="main-panel">
         <header className="topbar">
-          <div><p className="eyebrow">DIGITAL FRANCHISE MANAGER</p><h1>{sectionTitles[activeSection]}</h1></div>
+          <div className="topbar-heading"><button className="topbar-home-mark" type="button" onClick={() => setActiveSection("overview")} aria-label="DFM home">DFM</button><div><p className="eyebrow">DIGITAL FRANCHISE MANAGER</p><h1>{sectionTitles[activeSection]}</h1></div></div>
           <div className="topbar-meta">
             <span className="environment-label">PREVIEW</span>
-            <button className="avatar-button" type="button" aria-label="Open account" onClick={() => setActiveSection("account")}>DF</button>
+            <button className={activeSection === "coaches" ? "topbar-inbox active" : "topbar-inbox"} type="button" onClick={() => setActiveSection("coaches")} aria-label="Open Coaches Lounge">Inbox</button>
+            <button className="avatar-button" type="button" aria-label="Open account" onClick={() => setActiveSection("account")}>◉</button>
           </div>
         </header>
         {activeSection === "overview" ? (
@@ -78,6 +81,12 @@ export default function App() {
                 <span className="landing-feature-description">Access the independent Classic Cup and Draft Premiership experiences.</span>
                 <span className="landing-feature-link">Enter DRL <b aria-hidden="true">↗</b></span>
               </button>
+              <button className="landing-feature-card" type="button" onClick={() => setActiveSection("coaches")}>
+                <span className="landing-feature-top"><span>04 / COMMUNICATIONS</span><span className="landing-feature-icon" aria-hidden="true">✉</span></span>
+                <span className="landing-feature-title">Coaches Lounge</span>
+                <span className="landing-feature-description">Review personal, franchise and competition messages, trade requests and match alerts.</span>
+                <span className="landing-feature-link">Open Coaches Lounge <b aria-hidden="true">↗</b></span>
+              </button>
             </div>
             <div className="landing-competition-strip">
               <div><p className="eyebrow">TWO DISTINCT GAME MODES</p><h2>Classic stays Classic. Draft stays Draft.</h2><p>Each competition mode has its own rules, roster management and competition systems.</p></div>
@@ -90,6 +99,7 @@ export default function App() {
         {activeSection === "drl" ? <DrlGateway /> : null}
         {activeSection === "account" ? <IdentityOverview /> : null}
         {activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
+        {activeSection === "coaches" ? <CoachesLounge /> : null}
       </main>
     </div>
   );
