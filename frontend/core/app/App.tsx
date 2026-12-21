@@ -11,7 +11,7 @@ const sectionTitles: Record<SectionId, string> = {
   franchise: "Franchise HQ",
   drl: "Digital Rugby League",
   account: "Account",
-  stadium: "Stadium Management",
+  stadium: "Franchise HQ / Stadium",
 };
 
 export default function App() {
@@ -67,10 +67,10 @@ export default function App() {
                 <span className="landing-feature-link">Explore Franchise HQ <b aria-hidden="true">↗</b></span>
               </button>
               <button className="landing-feature-card" type="button" onClick={() => setActiveSection("stadium")}>
-                <span className="landing-feature-top"><span>02 / INFRASTRUCTURE</span><span className="landing-feature-icon" aria-hidden="true">▥</span></span>
+                <span className="landing-feature-top"><span>02 / FRANCHISE FACILITIES</span><span className="landing-feature-icon" aria-hidden="true">▥</span></span>
                 <span className="landing-feature-title">Stadium Management</span>
-                <span className="landing-feature-description">Plan and manage stadium facilities, grandstands, amenities and assets.</span>
-                <span className="landing-feature-link">Explore stadium tools <b aria-hidden="true">↗</b></span>
+                <span className="landing-feature-description">Manage your franchise stadium, grandstands, amenities and facilities within Franchise HQ.</span>
+                <span className="landing-feature-link">Open Franchise HQ stadium <b aria-hidden="true">↗</b></span>
               </button>
               <button className="landing-feature-card" type="button" onClick={() => setActiveSection("drl")}>
                 <span className="landing-feature-top"><span>03 / COMPETITION</span><span className="landing-feature-icon" aria-hidden="true">◎</span></span>
