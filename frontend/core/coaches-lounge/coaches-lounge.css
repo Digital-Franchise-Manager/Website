@@ -4,3 +4,5 @@
 @media(max-width:560px){.cl-toolbar{align-items:stretch;flex-direction:column;padding:16px}.cl-search input{width:100%}.cl-sidebar{grid-template-columns:1fr 1fr}.cl-competition-name{flex-basis:100%}.cl-message{padding:14px 13px}.cl-message-meta{gap:8px}.cl-message-actions button{flex:1 1 auto}.topbar-heading{gap:8px}.topbar-home-mark{width:36px;height:32px}.topbar-meta{gap:7px}.topbar-inbox{padding:0 8px}}
 
 .drl-workspace-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(16px,4vw,58px)}.drl-workspace-actions .back-link{margin-left:0}.drl-workspace-actions .secondary-action{margin-top:18px}@media(max-width:560px){.drl-workspace-actions{padding:0 16px}.drl-workspace-actions .secondary-action{width:auto}}
+
+.cl-priority{text-transform:uppercase;font-weight:850;letter-spacing:.45px}.cl-priority-critical{color:#fff;border-bottom:1px solid var(--lime)}.cl-priority-high{color:var(--lime)}.cl-priority-normal{color:#89958b}
