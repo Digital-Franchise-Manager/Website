@@ -6,20 +6,6 @@ alter table public.dfm_drl_draft_seasons
   add column max_roster_size integer
     check (max_roster_size is null or max_roster_size > 0);
 
-create or replace function public.dfm_text_array_has_duplicates(p_values text[])
-returns boolean
-language sql
-immutable
-strict
-set search_path = ''
-as $
-  select pg_catalog.cardinality(p_values) <>
-    (select count(distinct value)::integer from pg_catalog.unnest(p_values) as value);
-$;
-
-revoke all on function public.dfm_text_array_has_duplicates(text[]) from public, anon;
-grant execute on function public.dfm_text_array_has_duplicates(text[]) to authenticated;
-
 create table public.dfm_drl_draft_player_ownership (
   id uuid primary key default gen_random_uuid(),
   league_id uuid not null,
@@ -67,8 +53,6 @@ create table public.dfm_drl_draft_trade_proposals (
   check (sender_membership_id <> recipient_membership_id),
   check (cardinality(offered_player_ids) > 0 and cardinality(requested_player_ids) > 0),
   check (array_position(offered_player_ids, null) is null and array_position(requested_player_ids, null) is null),
-  check (not public.dfm_text_array_has_duplicates(offered_player_ids)),
-  check (not public.dfm_text_array_has_duplicates(requested_player_ids)),
   check (expires_at > created_at)
 );
 
@@ -175,6 +159,12 @@ begin
   if not found then raise exception 'trade_not_found' using errcode = 'P0002'; end if;
   if trade.status <> 'pending' then
     raise exception 'trade_not_pending' using errcode = '55000';
+  end if;
+  if cardinality(trade.offered_player_ids) <>
+       (select count(distinct value)::integer from unnest(trade.offered_player_ids) as value)
+     or cardinality(trade.requested_player_ids) <>
+       (select count(distinct value)::integer from unnest(trade.requested_player_ids) as value) then
+    raise exception 'duplicate_trade_player' using errcode = '23514';
   end if;
 
   select user_id into sender_user
