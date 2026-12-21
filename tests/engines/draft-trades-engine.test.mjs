@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { acceptDraftTradeOffer } from "../../backend/dist/sports/drl/draft/trades/trades.engine.js";
+import { acceptDraftTradeOffer } from "../../backend/dist/core/sports/drl/draft/trades/trades.engine.js";
 import { validateDraftTrade } from "../../backend/dist/dml/draft/trades/draft-trade-validation.js";
 
 test("exchanges players only when both ownership snapshots agree", () => {
