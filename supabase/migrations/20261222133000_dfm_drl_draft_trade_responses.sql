@@ -86,7 +86,7 @@ begin
   if actor is null then raise exception 'authentication_required' using errcode = '28000'; end if;
   if coalesce(cardinality(p_offered_player_ids), 0) = 0
      or coalesce(cardinality(p_requested_player_ids), 0) = 0
-     or p_expires_at <= pg_catalog.now() then
+     or p_expires_at is null or p_expires_at <= pg_catalog.now() then
     raise exception 'invalid_counter_offer' using errcode = '23514';
   end if;
   if cardinality(p_offered_player_ids) <>
@@ -166,4 +166,3 @@ revoke all on function public.dfm_drl_draft_counter_trade(uuid, text[], text[], 
 grant execute on function public.dfm_drl_draft_decline_trade(uuid) to authenticated;
 grant execute on function public.dfm_drl_draft_cancel_trade(uuid) to authenticated;
 grant execute on function public.dfm_drl_draft_counter_trade(uuid, text[], text[], timestamptz) to authenticated;
-$fn$;
