@@ -3,7 +3,7 @@ import {
   canPerformRecruitmentAction, canUpgradeRecruitmentRole, createRecruitmentProspect,
   RECRUITMENT_ROLE_REQUIREMENTS, roleForRank, transitionRecruitmentProspect,
   upgradeRecruitmentRole, type DrlRecruitmentRole, type RecruitmentProspect,
-} from "../../../../backend/core/sports/drl/shared/recruitment/recruitment.engine";
+} from "../../../../../backend/core/sports/drl/shared/recruitment/recruitment.engine";
 
 const roleLabels: Record<DrlRecruitmentRole, string> = {
   SCOUT: "Recruitment Scout", MANAGER: "Recruitment Manager", OFFICER: "Recruitment Officer",
