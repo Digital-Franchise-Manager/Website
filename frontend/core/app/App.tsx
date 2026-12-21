@@ -97,7 +97,7 @@ export default function App() {
           </section>
         ) : null}
         {activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
-        {activeSection === "drl" ? <DrlGateway /> : null}
+        {activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => setActiveSection("coaches")} /> : null}
         {activeSection === "account" ? <IdentityOverview /> : null}
         {activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
         {activeSection === "coaches" ? <CoachesLounge /> : null}
