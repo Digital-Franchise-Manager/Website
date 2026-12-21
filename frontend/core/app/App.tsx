@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Navigation, { type SectionId } from "./navigation/Navigation";
+type AppSection = SectionId | "coaches";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
@@ -7,7 +8,7 @@ import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
 
-const sectionTitles: Record<SectionId, string> = {
+const sectionTitles: Record<AppSection, string> = {
   overview: "DFM overview",
   franchise: "Franchise HQ",
   drl: "Digital Rugby League",
@@ -17,7 +18,7 @@ const sectionTitles: Record<SectionId, string> = {
 };
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState<SectionId>("overview");
+  const [activeSection, setActiveSection] = useState<AppSection>("overview");
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -26,7 +27,7 @@ export default function App() {
           <span className="brand-name">DIGITAL FRANCHISE MANAGER</span>
         </button>
         <div className="sidebar-label">PLATFORM</div>
-        <Navigation active={activeSection} onNavigate={setActiveSection} />
+        <Navigation active={activeSection === "coaches" ? "overview" : activeSection} onNavigate={setActiveSection} />
         <div className="sidebar-footer"><span className="status-dot" /><span>Development preview</span></div>
       </aside>
       <main className="main-panel">
