@@ -30,7 +30,7 @@ test("Coaches Lounge provides the agreed inbox views and message actions", () =>
 
 test("competition unread badges and mode indicators follow DFM rules", () => {
   assert.match(component, /competition\.unread > 9 \? "9\+"/);
-  assert.match(component, /competition\.unread - b\.unread/);
+  assert.match(component, /b\.unread - a\.unread/);
   assert.match(component, /cl-mode-mark/);
   assert.match(component, /cl-live-indicator/);
 });
