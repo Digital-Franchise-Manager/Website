@@ -115,8 +115,8 @@ with check (
        and sender.user_id = (select auth.uid())
        and sender.status = 'active'
        and recipient.status = 'active'
-       and sp.season_id = season_id
-       and rp.season_id = season_id
+       and sp.season_id = dfm_drl_draft_trade_proposals.season_id
+       and rp.season_id = dfm_drl_draft_trade_proposals.season_id
        and sp.status = 'registered'
        and rp.status = 'registered'
        and season.status = 'active'
