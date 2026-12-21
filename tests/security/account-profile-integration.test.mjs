@@ -47,7 +47,7 @@ test("profile provisioning is insert-only and retries do not overwrite existing 
   assert.match(functionSource, /status:\s*"already_exists"/);
 });
 
-test("overview notice no longer incorrectly reports profile provisioning as outstanding", () => {
-  assert.match(appSource, /account-profile provisioning are implemented/i);
+test("landing page remains the DFM overview and does not display an obsolete profile setup warning", () => {
+  assert.match(appSource, /Build your world\./);
   assert.doesNotMatch(appSource, /profile provisioning.*remain outstanding/i);
 });
