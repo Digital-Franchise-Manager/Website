@@ -13,27 +13,28 @@ const responseMigration = await readFile(
 
 test("Draft ownership and trade records enable RLS and deny anonymous access", () => {
   for (const table of ["dfm_drl_draft_player_ownership", "dfm_drl_draft_trade_proposals"]) {
-    assert.match(tradeMigration, new RegExp(\`alter table public\\\\.\${table} enable row level security\`, "i"));
+    assert.ok(tradeMigration.includes(`alter table public.${table} enable row level security`));
   }
-  assert.match(tradeMigration, /from anon/i);
-  assert.match(tradeMigration, /grant select on public\\.dfm_drl_draft_player_ownership/i);
+  assert.ok(tradeMigration.includes("from anon"));
+  assert.ok(tradeMigration.includes("grant select on public.dfm_drl_draft_player_ownership"));
 });
 
 test("trade acceptance is authenticated, recipient-only and season-lock aware", () => {
-  assert.match(tradeMigration, /function public\\.dfm_drl_draft_accept_trade/i);
-  assert.match(tradeMigration, /security definer\\s+set search_path = ''/i);
-  assert.match(tradeMigration, /actor <> recipient_user/i);
-  assert.match(tradeMigration, /season\\.trade_locked/i);
-  assert.match(tradeMigration, /pg_advisory_xact_lock/i);
-  assert.match(tradeMigration, /offered_player_not_owned/i);
-  assert.match(tradeMigration, /requested_player_not_owned/i);
-  assert.match(tradeMigration, /grant execute on function public\\.dfm_drl_draft_accept_trade\\(uuid\\) to authenticated/i);
+  assert.ok(tradeMigration.includes("function public.dfm_drl_draft_accept_trade"));
+  assert.ok(tradeMigration.includes("security definer"));
+  assert.ok(tradeMigration.includes("set search_path = ''"));
+  assert.ok(tradeMigration.includes("actor <> recipient_user"));
+  assert.ok(tradeMigration.includes("season.trade_locked"));
+  assert.ok(tradeMigration.includes("pg_advisory_xact_lock"));
+  assert.ok(tradeMigration.includes("offered_player_not_owned"));
+  assert.ok(tradeMigration.includes("requested_player_not_owned"));
+  assert.ok(tradeMigration.includes("grant execute on function public.dfm_drl_draft_accept_trade(uuid) to authenticated"));
 });
 
 test("trade response functions are restricted and do not reference Classic systems", () => {
-  assert.match(responseMigration, /function public\\.dfm_drl_draft_decline_trade/i);
-  assert.match(responseMigration, /function public\\.dfm_drl_draft_cancel_trade/i);
-  assert.match(responseMigration, /function public\\.dfm_drl_draft_counter_trade/i);
-  assert.match(responseMigration, /set search_path = ''/i);
+  assert.ok(responseMigration.includes("function public.dfm_drl_draft_decline_trade"));
+  assert.ok(responseMigration.includes("function public.dfm_drl_draft_cancel_trade"));
+  assert.ok(responseMigration.includes("function public.dfm_drl_draft_counter_trade"));
+  assert.ok(responseMigration.includes("set search_path = ''"));
   assert.doesNotMatch(tradeMigration + responseMigration, /drl_classic|classic_bank|classic_roster/i);
 });
