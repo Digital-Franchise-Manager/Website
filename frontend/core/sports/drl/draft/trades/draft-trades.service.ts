@@ -1,4 +1,4 @@
-import { supabase } from "../../../identity/supabase.client";
+import { supabase } from "../../../../identity/supabase.client";
 
 export type DraftTradeStatus =
   | "pending"
