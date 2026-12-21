@@ -1,6 +1,6 @@
 create table if not exists public.dfm_coaches_lounge_messages (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references public.dfm_franchises(user_id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
   scope text not null check (scope in ('personal', 'franchise')),
   sport_key text null check (sport_key is null or sport_key = 'drl'),
   competition_mode text null check (competition_mode is null or competition_mode in ('classic', 'draft')),
