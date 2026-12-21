@@ -58,3 +58,83 @@ grant select on public.drl_recruitment_departments to authenticated;
 grant select on public.drl_recruitment_memberships to authenticated;
 grant select on public.drl_recruitment_prospects to authenticated;
 grant select on public.drl_recruitment_audit to authenticated;
+
+create or replace function public.drl_recruitment_upgrade_role(p_franchise_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := auth.uid(); d public.drl_recruitment_departments%rowtype; next_role text; required_rank integer;
+begin
+  if u is null then raise exception 'authentication_required'; end if;
+  if not exists (select 1 from public.drl_recruitment_memberships m where m.franchise_id = p_franchise_id and m.user_id = u and m.active and m.membership_role = 'OWNER') then
+    raise exception 'not_authorised';
+  end if;
+  select * into d from public.drl_recruitment_departments where franchise_id = p_franchise_id for update;
+  if not found then raise exception 'recruitment_department_unavailable'; end if;
+  if d.current_role = 'SCOUT' then next_role := 'MANAGER'; required_rank := 3;
+  elsif d.current_role = 'MANAGER' then next_role := 'OFFICER'; required_rank := 5;
+  else raise exception 'maximum_recruitment_role_reached'; end if;
+  if d.franchise_rank < required_rank then raise exception 'franchise_rank_requirement_not_met'; end if;
+  update public.drl_recruitment_departments set current_role = next_role, role_updated_at = now(), updated_at = now() where franchise_id = p_franchise_id;
+  insert into public.drl_recruitment_audit(franchise_id, actor_user_id, event_type, event_data)
+    values (p_franchise_id, u, 'ROLE_UPGRADED', jsonb_build_object('from', d.current_role, 'to', next_role, 'required_rank', required_rank));
+  return jsonb_build_object('role', next_role, 'franchise_rank', d.franchise_rank);
+end $$;
+
+create or replace function public.drl_recruitment_create_prospect(
+  p_franchise_id uuid, p_player_id text, p_player_name text, p_target_mode text, p_notes text default ''
+) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := auth.uid(); created public.drl_recruitment_prospects%rowtype; role text;
+begin
+  if u is null then raise exception 'authentication_required'; end if;
+  if not exists (select 1 from public.drl_recruitment_memberships m where m.franchise_id = p_franchise_id and m.user_id = u and m.active and m.membership_role in ('OWNER','RECRUITMENT_STAFF')) then
+    raise exception 'not_authorised';
+  end if;
+  select current_role into role from public.drl_recruitment_departments where franchise_id = p_franchise_id;
+  if role is null then raise exception 'recruitment_department_unavailable'; end if;
+  if p_player_id is null or length(btrim(p_player_id)) not between 1 and 80
+     or p_player_name is null or length(btrim(p_player_name)) not between 1 and 120
+     or p_target_mode not in ('CLASSIC','DRAFT') or length(coalesce(p_notes,'')) > 1000 then
+    raise exception 'invalid_prospect';
+  end if;
+  insert into public.drl_recruitment_prospects(franchise_id, player_id, player_name, target_mode, notes, created_by)
+    values (p_franchise_id, btrim(p_player_id), btrim(p_player_name), p_target_mode, btrim(coalesce(p_notes,'')), u)
+    returning * into created;
+  insert into public.drl_recruitment_audit(franchise_id, prospect_id, actor_user_id, event_type, event_data)
+    values (p_franchise_id, created.prospect_id, u, 'PROSPECT_IDENTIFIED', jsonb_build_object('target_mode', p_target_mode));
+  return jsonb_build_object('prospect_id', created.prospect_id, 'status', created.status, 'target_mode', created.target_mode);
+end $$;
+
+create or replace function public.drl_recruitment_transition_prospect(
+  p_franchise_id uuid, p_prospect_id uuid, p_next_status text
+) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := auth.uid(); d public.drl_recruitment_departments%rowtype; p public.drl_recruitment_prospects%rowtype; event_name text;
+begin
+  if u is null then raise exception 'authentication_required'; end if;
+  if not exists (select 1 from public.drl_recruitment_memberships m where m.franchise_id = p_franchise_id and m.user_id = u and m.active and m.membership_role in ('OWNER','RECRUITMENT_STAFF')) then
+    raise exception 'not_authorised';
+  end if;
+  select * into d from public.drl_recruitment_departments where franchise_id = p_franchise_id;
+  if not found then raise exception 'recruitment_department_unavailable'; end if;
+  select * into p from public.drl_recruitment_prospects where prospect_id = p_prospect_id and franchise_id = p_franchise_id for update;
+  if not found then raise exception 'prospect_not_found'; end if;
+  if p_next_status = 'SHORTLISTED' then
+    if d.current_role not in ('MANAGER','OFFICER') or p.status <> 'IDENTIFIED' then raise exception 'shortlist_not_permitted'; end if;
+    event_name := 'PROSPECT_SHORTLISTED';
+  elsif p_next_status = 'REFERRED' then
+    if d.current_role <> 'OFFICER' or p.status <> 'SHORTLISTED' then raise exception 'referral_not_permitted'; end if;
+    event_name := 'PROSPECT_REFERRED';
+  elsif p_next_status = 'CLOSED' then
+    if p.status not in ('IDENTIFIED','SHORTLISTED','REFERRED') then raise exception 'invalid_prospect_transition'; end if;
+    event_name := 'PROSPECT_CLOSED';
+  else raise exception 'invalid_prospect_transition'; end if;
+  update public.drl_recruitment_prospects set status = p_next_status, updated_at = now() where prospect_id = p_prospect_id;
+  insert into public.drl_recruitment_audit(franchise_id, prospect_id, actor_user_id, event_type, event_data)
+    values (p_franchise_id, p_prospect_id, u, event_name, jsonb_build_object('from', p.status, 'to', p_next_status, 'target_mode', p.target_mode));
+  return jsonb_build_object('prospect_id', p_prospect_id, 'status', p_next_status, 'target_mode', p.target_mode);
+end $$;
+
+revoke all on function public.drl_recruitment_upgrade_role(uuid) from public, anon;
+revoke all on function public.drl_recruitment_create_prospect(uuid,text,text,text,text) from public, anon;
+revoke all on function public.drl_recruitment_transition_prospect(uuid,uuid,text) from public, anon;
+grant execute on function public.drl_recruitment_upgrade_role(uuid) to authenticated;
+grant execute on function public.drl_recruitment_create_prospect(uuid,text,text,text,text) to authenticated;
+grant execute on function public.drl_recruitment_transition_prospect(uuid,uuid,text) to authenticated;
