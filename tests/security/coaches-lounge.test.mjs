@@ -7,6 +7,7 @@ const component = readFileSync("frontend/core/coaches-lounge/CoachesLounge.tsx",
 const service = readFileSync("frontend/core/coaches-lounge/coaches-lounge.service.ts", "utf8");
 
 test("Coaches Lounge messages are protected by owner-scoped RLS", () => {
+  assert.match(migration, /references auth\.users\(id\) on delete cascade/i);
   assert.match(migration, /enable row level security/i);
   assert.match(migration, /user_id = \(select auth\.uid\(\)\)/i);
   assert.match(migration, /grant select on table public\.dfm_coaches_lounge_messages to authenticated/i);
