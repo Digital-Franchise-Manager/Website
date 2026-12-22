@@ -20,6 +20,7 @@ test("validates all six registration fields", () => {
   assert.equal(validateRegistrationCredentials("user@example.com","password8","Alex","2560","1994-04-12").issue,"invalid_full_name");
   assert.equal(validateRegistrationCredentials("user@example.com","password8","Alex Smith","256","1994-04-12").issue,"invalid_postcode");
   assert.equal(validateRegistrationCredentials("user@example.com","password8","Alex Smith","2560","2099-01-01").issue,"invalid_date_of_birth");
+  assert.equal(validateRegistrationCredentials("user@example.com","password8","Alex Smith","2560","1994-02-30").issue,"invalid_date_of_birth");
 });
 test("does not accept non-string credentials", () => {
   assert.equal(validateRegistrationCredentials(null,"password8","Alex Smith","2560","1994-04-12").issue,"invalid_email");
