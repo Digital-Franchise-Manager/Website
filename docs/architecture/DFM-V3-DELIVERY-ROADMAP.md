@@ -1,107 +1,129 @@
 # DFM v3.0 Delivery Roadmap
 
-**Status:** Sequenced implementation plan; not a claim of completed work  
-**Delivery approach:** Small reviewable pull requests, read-only discovery before mutation, no production change without approval.
+**Source baseline:** DFM-WAS-001 v3.0  
+**Delivery authority:** Project Owner  
+**Status:** Implementation sequence; completion must be evidenced per phase.
 
-## Phase 0 — Repository and operational truth
-- Confirm default branch, latest commit, open PRs and current CI.
-- Inspect full repository tree, dependency lockfile, scripts, environment templates and deployment config.
-- Verify actual Cloudflare Worker deployment and authorised domain bindings without changing them.
-- Verify connected Supabase project identity, PostgreSQL version, migration ledger and current catalog read-only.
-- Record exact evidence and timestamp; do not infer production status from README or old workflow notes.
+## Phase 1 — Foundation
 
-**Exit:** reproducible baseline report with no unverified production claims.
+**Deliverables**
+- Session, email-confirmation and TOTP MFA gates (no SMS).
+- Private profile gate and account/session lifecycle.
+- Central server-side RBAC and resource/franchise scope enforcement.
+- Five-slot mobile shell, desktop rail, contextual navigation and route foundations.
+- Shared UI components for KPI, tables, status pills and mobile cards.
+- Append-only audit schema and correlation identifiers.
 
-## Phase 1 — Architecture and engineering controls
-- Publish v3 architecture baseline and ADR register.
-- Establish module ownership, naming conventions and folder rules.
-- Establish route contract, shared API response/error conventions and DTO versioning.
-- Establish security, privacy, audit and migration review templates.
-- Resolve conflicting design tokens against the approved corporate palette.
+**Exit gate**
+- Four-step protected access gate works.
+- TOTP-only MFA policy is enforced.
+- Role and scope negative tests pass.
+- $0 AUD cost and vendor free-tier conditions are verified.
+- Android 13 primary-device QA is recorded.
 
-**Exit:** owner-approved architecture and unresolved-decision list.
+## Phase 2 — Franchise HQ
 
-## Phase 2 — Application shell and navigation
-- Replace state-only top-level workspace switching with URL-addressable routing.
-- Add nested route layouts for HQ, account, franchise, stadium, DRL, integrations and administration.
-- Add permission-aware navigation and route-level loading, empty, denied, error and not-found states.
-- Preserve existing components and URLs through redirects where needed.
-- Verify responsive navigation on the designated Android device.
+Deliver all 19 modules under `/hq/*`, including Unified Workforce and HQ-integrated System Administration.
 
-**Exit:** all routes resolve, deep links refresh correctly, unauthorised routes are blocked server-side.
+- Executive Dashboard.
+- Identity & Onboarding.
+- Governance & Compliance.
+- Rank Progression.
+- Memberships.
+- Commercial Operations.
+- Treasury & Ledger.
+- Treasury Approvals.
+- Financial Reporting.
+- Unified Workforce: Directory, Recruitment, Contracts, Payroll, Rosters and Department Roles.
+- Asset Management.
+- Properties Portfolio.
+- Procurement.
+- Document Management.
+- Departments.
+- Construction & Projects.
+- Competition Gateway (read-only DRL summaries).
+- System Administration.
 
-## Phase 3 — Identity, tenancy and RBAC
-- Audit account profile schema, ownership constraints, MFA and session lifecycle.
-- Define roles, permissions, resource scopes and membership lifecycle.
-- Implement server-side policy helpers and RLS policies.
-- Add cross-franchise and cross-competition negative tests.
-- Add privileged action audit trail and incident-safe error handling.
+**Exit gate:** ledger invariants, append-only corrections, approvals, role separation and relevant QA tests pass. Workforce has one authoritative personnel model. HQ admin and franchise admin scopes cannot be confused.
 
-**Exit:** permission matrix implemented and tested under real database roles.
+## Phase 3 — DRL Modes
 
-## Phase 4 — Core franchise operations
-- Define franchise identity and membership contracts.
-- Separate franchise treasury from stadium finance and Classic Bank.
-- Implement authoritative progression and transaction services.
-- Implement approvals, audit and reconciliation before enabling monetary writes.
-- Replace local preview state with server-backed workflows incrementally.
+Implement two separate competition products.
 
-**Exit:** server-authoritative franchise operations with audit and regression tests.
+**Classic Cup**
+- 21-player roster (13+4+4).
+- Salary cap, marketplace/pricing, Classic Bank, trades, leagues, H2H, finals, lockout/captaincy and commissioner.
 
-## Phase 5 — Workforce
-- Create Workforce domain model and access policy.
-- Separate person identity from employment/engagement and franchise/stadium assignments.
-- Model positions, qualifications, availability, rosters, training, leave and contracts only after business rules are approved.
-- Define payroll export/integration boundaries; no payment execution by default.
-- Apply privacy minimisation, retention and access logging.
+**Draft Premiership**
+- 17-player roster (13+4).
+- Draft Room, draft order/picks, waivers, free agents, trades, leagues, H2H, finals and commissioner.
+- No pricing and no Bank.
 
-**Exit:** secure workforce records and role-based operational workflows.
+**Shared DRL infrastructure**
+- Canonical player identity, fixtures, match records and versioned scoring/stat primitives.
+- Read-only projections into each competition; source ingestion is performed by authorised server-side workers only.
 
-## Phase 6 — Stadium Management
-- Connect field, grandstand, amenities, facilities, assets and staff registers to authoritative contracts.
-- Require verified drawings, inspections, capacity and accessibility/emergency evidence.
-- Connect stadium-specific finance with ledger, approvals and reconciliation.
-- Ensure stadium finance cannot read/write Franchise Treasury or Classic Bank.
+**Exit gate:** zero cross-mode writes, no shared Bank, separate schemas/services/permissions and independent CI suites pass. Competition results are deterministic and correction history is retained.
 
-**Exit:** stadium records are evidence-backed and financially isolated.
+## Phase 4 — Stadium
 
-## Phase 7 — DRL Shared and competition engines
-- Verify shared player identity, provider mapping, fixtures and stat snapshots.
-- Verify deterministic scoring and versioned rulesets.
-- Implement Classic Cup independently: roster, pricing, Bank, trades, captaincy, leagues, ladders, awards and history.
-- Implement Draft Premiership independently: roster, draft order, picks, waivers, free agents, trades, leagues, ladders, awards and history.
-- Add explicit architecture tests preventing cross-mode imports and data leakage.
-- Keep provider ingestion disabled until lawful $0 source is confirmed.
+Implement the eight Stadium Management modules:
+1. Overview.
+2. Stadium Finances.
+3. Playing Field.
+4. Grandstand.
+5. Amenities.
+6. Facilities.
+7. Assets.
+8. Staff.
 
-**Exit:** reproducible competition outcomes, isolated persistence and full regression coverage.
+Stadium Staff links to Workforce; it does not create a duplicate staff master. Stadium Finances is separate from HQ Treasury and Classic Bank. Safe-capacity logic must use verified venue evidence, not a UI estimate.
 
-## Phase 8 — Communications and integrations
-- Verify Coaches Lounge scope, message authorisation and action-state transitions.
-- Build notification delivery preferences and failure handling.
-- Establish Integration Registry, server-side credentials, mappings, sync history, retry and dead-letter controls.
-- Add health/monitoring within verified free-tier constraints.
+**Exit gate:** capacity controls and event-facing safe-capacity projections are evidence-backed; stadium ledger isolation and venue QA pass.
 
-**Exit:** integrations can be disabled, diagnosed and recovered without leaking credentials or corrupting domain state.
+## Phase 5 — Integration
 
-## Phase 9 — HQ administration and operational readiness
-- Build restricted user/role, configuration, audit, incident and integration administration.
-- Require dual control for high-impact changes where appropriate.
-- Verify backup/export/restore procedures and retention.
-- Run security, privacy, accessibility, performance and mobile acceptance checks.
-- Verify deployment and rollback on the approved domains only.
+Implement the eight global utilities:
+- Notifications.
+- Inbox.
+- Help.
+- Activity.
+- Search.
+- Settings.
+- Audit.
+- Reports.
 
-**Exit:** evidence-backed operational readiness review; production release remains owner-controlled.
+Complete read-only Gateway wiring and authorised cross-module links. Apply the same RBAC and scope rules to search, notifications, audit and reports as to source resources.
 
-## Mandatory PR checklist
-- [ ] Scope and domain owner identified.
-- [ ] No cross-domain coupling introduced.
-- [ ] No Classic/Draft state or rules merged.
-- [ ] No financial ledger boundary crossed.
-- [ ] No secrets, private endpoints or personal data exposed.
-- [ ] Cost and free-tier implications checked.
-- [ ] Type checks and relevant tests pass.
-- [ ] Negative authorisation/RLS tests included.
-- [ ] Mobile and accessibility implications checked.
-- [ ] Database migration reviewed and rollback/forward-fix documented, if applicable.
-- [ ] Deployment status reported only for the exact commit and environment.
-- [ ] Project Owner approval obtained for business-rule or production changes.
+**Exit gate:** RBAC-filtered search and audit pass. Gateway freshness and stale-data behaviour are verified. Integration permissions, secrets, quotas, retries and failure paths are tested.
+
+## Cross-phase engineering controls
+
+Before work in any phase:
+1. Inspect current code, tests, migrations and deployed state; do not rely on historic descriptions.
+2. Identify domain owner, data classification, source of truth, read/write paths and trust boundaries.
+3. Define versioned contracts before wiring UI to backend.
+4. Add positive and negative authorisation tests.
+5. Preserve audit and historical data; never overwrite posted financial or audit records.
+6. Check cost, free-tier quotas, card requirements, auto-upgrades and overages.
+7. Verify Android 13 / Samsung Galaxy Note20 Ultra usability, plus iOS and desktop responsive layouts.
+8. Keep Classic and Draft independent and all four financial contexts isolated.
+9. Keep previews visibly labelled; no success state without server-confirmed success.
+10. Obtain Project Owner approval for business-rule changes and all production database, DNS, infrastructure or deployment mutations.
+
+## Pull request acceptance checklist
+
+- [ ] Implements the applicable DFM-WAS-001 section and ADR.
+- [ ] Domain owner and data ownership are documented.
+- [ ] No duplicate Workforce/personnel model.
+- [ ] No cross-domain financial references or transfers.
+- [ ] No Classic/Draft state, rules or write-path coupling.
+- [ ] Server-side RBAC and resource scope are tested.
+- [ ] Audit, idempotency and correction history are covered where applicable.
+- [ ] No secrets, private endpoints or unnecessary personal data are exposed.
+- [ ] Free-tier and $0 budget implications are checked.
+- [ ] Type checks, relevant tests and build pass for the exact commit.
+- [ ] Loading, empty, error and 403 states are present.
+- [ ] Mobile accessibility and safe-area impacts are checked.
+- [ ] Database changes include reconciliation, verification and rollback/forward-fix plan.
+- [ ] Deployment status is reported only with environment-specific evidence.
