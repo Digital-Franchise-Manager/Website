@@ -13,6 +13,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
   const [firstName, setFirstName] = useState(nameParts.length > 1 ? nameParts[0] : "");
   const [lastName, setLastName] = useState(nameParts.length > 1 ? nameParts.slice(1).join(" ") : "");
   const [postcode, setPostcode] = useState(typeof metadata.postcode === "string" ? metadata.postcode : "");
+  const dateOfBirth = typeof metadata.date_of_birth === "string" ? metadata.date_of_birth : "";
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -37,7 +38,8 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         body: {
           first_name: validation.value.firstName,
           last_name: validation.value.lastName,
-          postcode: validation.value.postcode
+          postcode: validation.value.postcode,
+          date_of_birth: dateOfBirth
         }
       });
       if (invokeError || !data || typeof data !== "object" || !("profile" in data)) {
@@ -60,7 +62,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         Review your registration details to establish your private DFM profile. Your profile is linked to your authenticated account; you cannot choose or submit another user's account ID.
       </p>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
-        <p className="field-help">Date of birth is collected during registration but is not stored in the DFM profile because the current database schema has no date-of-birth field.</p>
+        <p className="field-help">Your date of birth from registration will be saved to your private DFM account profile.</p>
         <label htmlFor="profile-first-name">First name</label>
         <input id="profile-first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)}
           autoComplete="given-name" maxLength={60} required />
