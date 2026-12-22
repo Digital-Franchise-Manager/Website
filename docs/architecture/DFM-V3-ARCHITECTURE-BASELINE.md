@@ -1,199 +1,272 @@
-# DFM v3.0 Architecture Baseline
+# DFM Website Architecture Specification v3.0
 
-**Status:** Proposed engineering baseline — owner review required  
+**Document:** DFM-WAS-001  
+**Status:** Proposed architecture baseline — implementation verification required  
+**Approval authority:** Project Owner  
 **Repository:** Digital-Franchise-Manager/Website  
-**Baseline commit inspected:** f7f802488c305d92640624e472202bd79f71d280  
-**Budget constraint:** $0 AUD operating and development spend, excluding authorised domain registration/renewal  
-**Authoritative domains:** digitalfranchisemanager.com and drl.digitalfranchisemanager.com only
+**Architecture decisions:** ADR-001 through ADR-008 in the source specification  
+**Operating budget:** $0 AUD, excluding authorised registration/renewal of the two approved domains only
 
-## 1. Purpose
+> This is the canonical engineering interpretation of the Project Owner's DFM-WAS-001 PDF (22 December 2026). It describes the target architecture. A route, component, schema, migration, integration or workflow is not considered implemented until verified in the live repository and target environment.
 
-This document establishes the architecture boundary and delivery controls for the next DFM engineering phase. It is not a claim that the platform is production-ready, that all listed modules exist, or that proposed contracts have been deployed.
+## 1. Architectural objective
 
-The live repository is the source for implementation facts. Historical prompts and planning documents are inputs, not proof of current code or deployment state.
+Provide one mobile-first DFM ecosystem shell for franchise business simulation, stadium management, Digital Rugby League, global utilities and account security. Enforce strict domain ownership, independent competition engines, isolated financial contexts, central server-side RBAC and historical preservation.
 
-## 2. Non-negotiable constraints
+## 2. Master ecosystem — eight areas
 
-1. Preserve the $0 AUD budget. Do not introduce paid hosting, APIs, software, infrastructure, subscriptions, or services with mandatory payment.
-2. Check free-tier limits, payment-card requirements, automatic upgrades, overage behaviour and usage ceilings before adopting any service.
-3. Support development, administration and operational use from Samsung Galaxy Note20 Ultra 5G running Android 13, including browser-based GitHub and deployment workflows.
-4. Use only the two authorised domains listed above unless the Project Owner approves a change.
-5. Never expose service-role keys, secrets, private endpoints, database internals, tokens, or private account information in public client code or UI.
-6. Classic and Draft remain independent competition domains. Shared player/match/scoring primitives do not permit shared competition ownership, transactions, roster state, league governance or histories.
-7. Franchise Treasury, Stadium Finance and DRL Classic fantasy Bank are separate financial domains.
-8. Production database, DNS, infrastructure and deployment changes require an explicit change plan, impact assessment, rollback plan and owner approval.
-9. Do not claim a feature is operational merely because a UI, local state model, engine or migration file exists.
+| # | Area | Canonical route | Responsibility |
+|---:|---|---|---|
+| 1 | DFM Overview | `/` | Landing hub, ecosystem entry and preview status |
+| 2 | Franchise HQ | `/hq/*` | Protected business, commercial, treasury, workforce and HQ administration |
+| 3 | Stadium Management | `/stadium/*` | Eight venue, field, grandstand, amenity and matchday modules |
+| 4 | DRL Classic Cup | `/drl/classic/*` | Independent 21-player salary-cap competition (13+4+4), with Classic Bank |
+| 5 | DRL Draft Premiership | `/drl/draft/*` | Independent 17-player allocation competition (13+4), without pricing or Bank |
+| 6 | Global Platform Utilities | `/notifications`, `/inbox`, `/help`, `/activity`, `/search`, `/settings`, `/audit`, `/reports` | Cross-workspace utilities, always RBAC-filtered |
+| 7 | Account & Security | `/account/*` | Authentication, email confirmation, TOTP MFA, private profile and sessions |
+| 8 | Future Multi-Sport Slot | `/sports/*` | Reserved namespace; must preserve five-slot mobile navigation |
 
-## 3. Verified repository baseline
+## 3. Platform shell and navigation
 
-The inspected repository is `Digital-Franchise-Manager/Website`, default branch `main`.
+- Mobile: five-slot bottom navigation — Overview, HQ, Stadium, DRL and Account — with Android/iOS safe-area support.
+- Desktop: persistent left rail, collapsible workspace sub-navigation and sticky contextual header.
+- Context preservation: retain query filters, scroll position, panel state and breadcrumbs during drill-down.
+- Financial-domain changes reset financial-context breadcrumbs.
+- System/legal routes: `/403`, `/404`, `/maintenance`, `/terms`, `/privacy`, `/help`.
+- Route guards are UX controls only; APIs and database policies must independently enforce authorisation.
+- Deep links must resolve after browser refresh. Navigation must support browser Back/Forward.
 
-Verified package configuration:
-- React 19, TypeScript, Vite 7 and `@supabase/supabase-js` 2.120.1.
-- Node.js engine requirement `>=22.6.0`.
-- Root scripts include frontend/contracts/backend type checks, contract tests, engine tests, security tests and a Vite production build.
-- The backend TypeScript configuration compiles `backend/core/**/*.ts` and `backend/dml/**/*.ts`.
-- The app shell uses local React state for workspace selection; a complete URL-addressable route hierarchy is not yet established by the inspected shell.
-- The frontend Supabase client uses a public publishable key. Never place a service-role key in a `VITE_` variable.
-- Protected-route foundations include email-confirmation gating, MFA assurance checks and a private account-profile gate.
-- DRL gateway has distinct Classic and Draft entry components and a shared recruitment entry.
-- Stadium Management has dedicated screens for finance, field, grandstand, amenities, facilities, assets and staff, but several are explicitly design/configuration previews.
-- Coaches Lounge has a migration and client module; production migration application must be verified independently.
+## 4. Franchise HQ — 19 sub-modules
 
-The README describes M0 as a foundation stage and explicitly identifies major incomplete production capabilities. That remains the conservative status until current code and runtime evidence prove otherwise.
+All modules belong under `/hq/*`. The route list is a target contract; a placeholder or preview does not count as a completed module.
 
-## 4. Target logical architecture
+| # | Module | Canonical route | Scope |
+|---:|---|---|---|
+| 1 | Executive Dashboard | `/hq` | Confirmed, forecast and pending KPIs; attention queue |
+| 2 | Identity & Onboarding | `/hq/identity` | Registration, profile linkage and onboarding |
+| 3 | Governance & Compliance | `/hq/governance` | Policies, compliance logs and franchise regulations |
+| 4 | Rank Progression | `/hq/progression` | Seven-rank gates; National 15k+ and Elite 25k+ confirmed thresholds |
+| 5 | Memberships | `/hq/memberships` | Annual Bronze/Silver/Gold membership; published pricing and weekly memo rules require finance approval |
+| 6 | Commercial Operations | `/hq/commercial` | Ticket pricing, corporate hospitality, F&B, sponsors and merchandise |
+| 7 | Treasury & Ledger | `/hq/treasury` | Eight accounts, immutable ledger and weekly close |
+| 8 | Approvals Queue | `/hq/treasury/approvals/:id` | Audited approve/reject workflow and reserve preview |
+| 9 | Financial Reporting | `/hq/financial-reporting` | Revenue, expenses, budgets, forecasts and P&L |
+| 10 | Unified Workforce | `/hq/workforce` | One Workforce domain with Directory, Recruitment, Contracts, Payroll, Rosters and Department Roles sub-routes |
+| 11 | Asset Management | `/hq/assets`, `/hq/assets/:id` | Ownership, depreciation, condition and maintenance |
+| 12 | Properties Portfolio | `/hq/properties/:id` | Pub, motel, HQ, leagues club and hotel paths |
+| 13 | Procurement | `/hq/procurement` | Purchasing, suppliers and purchase orders |
+| 14 | Document Management | `/hq/documents` | Contracts, reports and official archived records |
+| 15 | Departments | `/hq/departments` | Eight departments and delegated leadership scope |
+| 16 | Construction & Projects | `/hq/construction/:projectId` | Nine-stage build tracker, weekly ticks and concurrency |
+| 17 | Competition Gateway | `/hq/competitions` | Read-only DRL summaries and outbound links |
+| 18 | System Administration | `/hq/administration` | HQ-integrated settings, roles, integrations and health |
+| 19 | Executive Strategy | `/hq/strategy` | Multi-season capital planning and rank readiness |
 
-Use a modular monolith first. Keep deployable boundaries explicit, but do not split into separately hosted services unless a measured requirement and $0-compatible operating model justify it.
+### 4.1 Unified Workforce — ADR-002
 
-### 4.1 Presentation layer
-- React 19 + TypeScript + Vite.
-- Mobile-first, accessible workspace shell.
-- URL-addressable routes, route-level loading/error/denied/not-found states.
-- UI components render server-confirmed state; browser state is not an authority for permissions, money, scoring or transactions.
-- Shared design tokens use only approved corporate palette colours: Lime Green, Forest Green, Pitch Black, Charcoal and Pure White. Franchise-selected palettes are scoped to franchise branding and cannot replace DFM corporate tokens.
+Workforce is one authoritative domain and one route family: `/hq/workforce`. Its six functional sub-routes are:
+- Directory
+- Recruitment
+- Contracts
+- Payroll
+- Rosters
+- Department Roles
 
-### 4.2 Application/API layer
-- Supabase Edge Functions and narrowly scoped server-side handlers where suitable.
-- Validate authentication, assurance level, resource ownership, role, scope and input on the server.
-- Treat every client request as untrusted.
-- Return minimal DTOs; never expose internal database metadata or secrets.
-- Apply idempotency to financial, transaction, scoring publication and integration-ingestion operations where duplicate execution could cause harm.
-- Use explicit error codes and correlation IDs without leaking sensitive implementation details.
+Do not create a second HR/staff master domain for Stadium Management. Stadium Staff is an assignment/operational view linked to Workforce; staff identity and employment records remain owned by Workforce. Prevent duplicate staff tables and duplicate personnel identities. Payroll interfaces and records do not imply payment execution.
 
-### 4.3 Domain layer
-- TypeScript domain services and deterministic engines.
-- Pure calculations separated from persistence, provider adapters and UI.
-- Shared contracts versioned and tested.
-- Domain modules own their state and invariants.
+### 4.2 HQ-integrated System Administration — ADR-003
 
-### 4.4 Persistence layer — JARVIS
-- Supabase PostgreSQL 17 is the documented production database baseline; verify the currently connected project before any operational claim.
-- RLS is defence in depth, not a replacement for server-side authorisation.
-- Every table has an explicit owner, data classification, retention rule, access matrix and migration history.
-- Financial and competition records use append-only/auditable history where appropriate.
-- No schema change until original migration history and current live catalog are reconciled.
+Administration is scoped under `/hq/administration`; it is not a separate public application or a route-level bypass. Access must be partitioned between:
+- Franchise Owner — ultimate franchise authority.
+- Executive / Club President — delegated franchise operations.
+- Franchise Admin — franchise-level settings and roles.
+- DFM Platform Admin — global platform configuration.
+- DFM Security Admin — MFA, RLS, security audits and incident controls.
 
-### 4.5 Edge, delivery and integration layer
-- Cloudflare Worker/static assets may serve the frontend within the verified free tier.
-- GitHub Actions performs deterministic verification and build checks.
-- Deployment is gated and never inferred from a successful build.
-- Provider integrations are disabled until lawful access, permission, source reliability and $0 cost are confirmed.
+Every privileged API/RPC must enforce role and scope server-side. The Franchise Owner's authority over their franchise does not grant global DFM platform administration. Platform administration does not silently grant access to private franchise or personnel data. Require explicit 403 negative tests across these role boundaries.
 
-## 5. Domain ownership map
+## 5. Stadium Management — eight modules
 
-| Domain | Owns | Must not own |
+| # | Module | Route | Scope |
+|---:|---|---|---|
+| 1 | Overview | `/stadium` | Verified capacity, matchday operations and condition status |
+| 2 | Stadium Finances | `/stadium/finances` | Isolated venue operating expenditure and ledger |
+| 3 | Playing Field | `/stadium/playing-field` | Geometry, turf, DFM NRL standard, drainage and compliance |
+| 4 | Grandstand | `/stadium/grandstand` | Construction, seating capacity, accessibility and condition |
+| 5 | Amenities | `/stadium/amenities` | F&B outlets, public amenities, accessible viewing and first aid |
+| 6 | Facilities | `/stadium/facilities` | Medical/emergency, security, parking/vehicle capacity, teams, media and administration |
+| 7 | Assets | `/stadium/assets/:assetId` | Asset register, specifications, maintenance, inspections and documents |
+| 8 | Staff | `/stadium/staff` | Venue/matchday personnel assignments linked to Workforce |
+
+Stadium capacity must be evidence-backed. Do not infer safe occupancy from seating counts alone; structural, accessible viewing, circulation, emergency and venue approvals are separate evidence requirements.
+
+## 6. Digital Rugby League
+
+### 6.1 Shared DRL infrastructure — read-only to competitions
+
+- `/drl` — DRL hub.
+- `/drl/shared/players/:playerId` — canonical player profile.
+- `/drl/shared/matches/:matchId` — match information.
+- `/drl/awards` — player/coach rankings, Team of the Week and Franchise Points Ledger.
+
+Expose explicit Live/Provisional versus Final/Verified score states. Shared fixtures, player identity and scoring are read-only inputs to the competition contexts. Source ingestion is server-side and must retain provenance, freshness and correction history.
+
+### 6.2 Classic Cup — independent
+
+Namespace: `/drl/classic/*`.
+
+- Salary-cap competition with 21-player roster: 13 + 4 + 4.
+- Marketplace and player pricing.
+- Classic Bank.
+- Trades, leagues, head-to-head, finals, lockout and captaincy.
+- Mode-scoped commissioner panel.
+
+### 6.3 Draft Premiership — independent
+
+Namespace: `/drl/draft/*`.
+
+- Allocation competition with 17-player roster: 13 + 4.
+- Draft Room, draft order and picks.
+- Waivers and free agents.
+- Trades, leagues, head-to-head, finals and mode-scoped commissioner panel.
+- No player pricing and no Bank.
+
+Do not share competition persistence, roster ownership, league governance, trade state, commissioner permissions or financial records across Classic and Draft. Shared player/match/stat primitives remain read-only. Keep independent CI suites and cross-mode leakage tests.
+
+## 7. Global platform utilities — eight routes
+
+| Route | Responsibility |
+|---|---|
+| `/notifications` | Central alerts and badges |
+| `/inbox` | Internal communications |
+| `/help` | Support and documentation |
+| `/activity` | RBAC-filtered user action history |
+| `/search` | Authorised cross-workspace search |
+| `/settings` | Personal and franchise configuration |
+| `/audit` | Security, financial and admin audit centre |
+| `/reports` | Franchise and operational reports hub |
+
+Search, notifications, activity and reports must enforce the same server-side scope policy as the source resource. They must not become alternate paths around RLS or role checks.
+
+## 8. Hybrid backend architecture — ADR-001
+
+### 8.1 Data and authentication
+Supabase PostgreSQL, RLS and Supabase Auth. Require email confirmation and TOTP MFA. Posted ledger records and audit events are append-only.
+
+### 8.2 Edge and serverless compute
+Use Cloudflare Workers and/or Supabase Edge Functions for server-side validation, idempotency verification, scheduled weekly-close ticks and read-only Gateway caching. Select execution location per responsibility; do not duplicate business rules in two runtimes.
+
+### 8.3 Zero browser secrets
+Service-role keys and provider credentials are server-only. Browser clients use publishable credentials and scoped authenticated contracts/RLS. No privileged key may be embedded in frontend bundles, source maps, logs or public environment variables.
+
+### 8.4 Domain engine isolation
+Separate transaction and rules services for:
+- Franchise HQ
+- Stadium Operations
+- DRL Classic
+- DRL Draft
+
+No cross-engine imports for financial or competition mutations. Shared packages contain only explicitly shared, mode-neutral primitives and versioned contracts.
+
+### 8.5 Shared API contracts
+`packages/contracts/` owns versioned TypeScript/JSON schemas for request/response payloads, error envelopes and Gateway freshness TTLs. Validate at trust boundaries; reject unknown or invalid inputs safely.
+
+## 9. Central data ownership
+
+| Entity group | Authoritative owner | Write path | External access |
+|---|---|---|---|
+| Franchise ledger and reserves | HQ Finance | Idempotent server RPC | Read-only reports |
+| Workforce and payroll | HQ Unified Workforce | HR RPC + approval | Venue roster assignment/read projection |
+| Stadium assets and capacity | Stadium Management | Stadium Operations RPC | Safe-capacity read projection |
+| Classic rosters and Bank | DRL Classic Engine | Classic service only | Gateway GET only |
+| Draft rosters and waivers | DRL Draft Engine | Draft service only | Gateway GET only |
+| Shared fixtures and scoring | DRL Shared Feed | Ingestion worker only | Read-only |
+| Auth, MFA and private profile | Platform Security | Supabase Auth/RLS | No public leak |
+
+Each data group needs a documented owner, data classification, retention, access matrix, DTO and audit policy.
+
+## 10. Four strictly isolated financial contexts — ADR-004
+
+| Context | Meaning | Boundary |
 |---|---|---|
-| Account & Identity | Authentication, private profile, MFA, consent, account lifecycle | Public franchise operations |
-| Franchise HQ | Franchise identity, governance, rank/progression, membership | DRL competition Bank |
-| Workforce | People, positions, employment/engagement records, qualifications, rosters, leave, training, payroll interfaces | Unapproved payment execution |
-| Franchise Treasury | Franchise commercial ledger, budgets, approvals, treasury reporting | Stadium operational ledger; Classic Bank |
-| Stadium Management | Venue, field, grandstand, amenities, facilities, assets, stadium staff assignments and stadium finances | Franchise Treasury or fantasy Bank |
-| DRL Shared | Canonical player identity, provider mappings, fixtures, source-stat snapshots, scoring primitives | Competition-specific ownership |
-| DRL Classic Cup | Classic leagues, rosters, prices, Bank, captaincy, trades, standings, awards, history | Draft player ownership or Draft transactions |
-| DRL Draft Premiership | Draft leagues, rosters, draft order, picks, waivers, free agents, trades, standings, awards, history | Classic pricing, break-even or Bank |
-| Communications | Personal/franchise/competition messages, notifications, moderation and delivery state | Unauthorised cross-scope visibility |
-| Integration Registry | Provider/system definitions, credentials references, mapping, health, sync runs, retry/dead-letter state | Public credential disclosure |
-| HQ Administration | Platform configuration, role governance, audit review, operational controls | Bypassing domain-level authorisation |
+| HQ Treasury | Real franchise commercial ledger, reserves and unearned-revenue memo | HQ Finance only |
+| Stadium Finances | Real venue operating expenditure and upkeep | Stadium Operations only |
+| Classic Bank | Fantasy salary-cap balance | Classic engine only |
+| Draft Allocation | Player allocation with no Bank and no pricing | Draft engine only |
 
-## 6. Cross-domain invariants
+No cross-context transfers, foreign keys, shared balances or generic wallet service. UI must display an unmistakable context indicator on financial screens. Financial-domain switching resets contextual breadcrumbs. Do not treat the Draft allocation state as a monetary balance.
 
-1. Account identity is distinct from franchise identity.
-2. A user can only access resources granted by an authoritative membership/role relationship.
-3. Every resource operation validates tenant/franchise/competition scope server-side.
-4. Classic and Draft are independent bounded contexts with independent DTOs, tables, services and permissions.
-5. DRL shared score calculation is deterministic for the same player, match, source snapshot, ruleset and version.
-6. Score corrections preserve original value, corrected value, reason, source, actor and timestamp.
-7. Franchise Treasury, Stadium Finance and Classic Bank have distinct ledgers, permissions, reporting and reconciliation.
-8. Workforce personnel records are private; public projections are minimal.
-9. Integration credentials are stored only in approved server-side secret storage and never returned to clients.
-10. UI success states require confirmed server success.
+## 11. Global permission architecture
 
-## 7. Security baseline
+One central server-side RBAC policy governs routes, APIs, search, notifications and audit/report views. Supported role families:
+- Owner
+- Club President / Executive
+- Department Director
+- Department Manager
+- Employee
+- Franchise Admin
+- DFM Platform Admin
+- DFM Security Admin
+- League Commissioner (competition-mode scoped)
+- Read-Only Gateway
+- System Worker
 
-- Authentication: verified email and supported MFA assurance before protected operations.
-- Authorisation: deny by default; least privilege; explicit role/resource/scope checks.
-- RLS: enabled on exposed private tables, with policies tested under anon, authenticated and service contexts.
-- Service role: server-side only; never in frontend bundles, logs, issues or screenshots.
-- Input: schema validation, length limits, normalisation, safe error messages and rate limits where available without cost.
-- Audit: record actor, action, resource, scope, timestamp, outcome and correlation ID for privileged and financial actions.
-- Privacy: classify personal data; minimise collection; restrict access; define retention/deletion obligations.
-- Browser security: CSP and security headers where compatible with the chosen free deployment; avoid unsafe HTML injection.
-- Supply chain: pin dependencies, review lockfile changes, use supported Node version, scan dependencies with no paid dependency.
-- Secrets: GitHub Actions secrets or supported server-side secret storage; never commit credentials.
+RBAC must be combined with resource ownership and franchise/competition scope. Deny by default. Test each role's permitted and prohibited operations. UI hiding is not authorisation.
 
-## 8. Data and migration governance
+## 12. Ten mandatory technical standards
 
-The repository records nine hosted migration-ledger entries whose original SQL was not recovered in the earlier read-only inspection. The manifest is evidence of ledger versions/names, not a substitute for source SQL.
+1. Central server-enforced RBAC across all layers.
+2. Consistent navigation shell, breadcrumbs and domain-reset rules.
+3. Shared UI component library for KPIs, tables, pills and mobile cards.
+4. Central notification infrastructure feeding `/notifications` and badges.
+5. Immutable append-only financial ledger with idempotency keys.
+6. Independent HQ, Stadium, Classic Bank and Draft financial contexts.
+7. Strict Classic (13+4+4) versus Draft (13+4) engine separation.
+8. Mobile-first responsive design with safe areas and tables collapsing to cards.
+9. Immutable audit logging on every state transition.
+10. Consistent Loading, Empty, Error and Permission-Denied (403) states.
 
-Required sequence before JARVIS changes:
-1. Read-only capture of current schema objects, RLS, grants, functions, triggers, extensions and storage policies.
-2. Recover original SQL from trusted authoring history or backup where possible.
-3. Reconcile every migration version/name with hosted ledger.
-4. Identify schema drift and data dependencies.
-5. Create a disposable local test database and replay the recovered history.
-6. Prepare forward migration, verification queries and rollback/forward-fix plan.
-7. Obtain explicit owner approval before production application.
-8. Verify production state after deployment.
+## 13. Observability
 
-Never fabricate old migration SQL or replay a reconstructed baseline against production.
+Use structured JSON logs, request correlation IDs, weekly-close execution hashes, Gateway snapshot freshness metadata (`fetched_at` and `freshness_ttl`), error-rate tracking and graceful stale-data banners. Never log secrets, MFA codes, raw session tokens or unnecessary personal data. Observability tooling must remain inside the approved free-cost envelope.
 
-## 9. Navigation and workspace target
+## 14. Security and historical preservation
 
-Implement URL-addressable routes while retaining the mobile-first shell. Proposed route families:
-- `/hq` — platform overview and administration entry.
-- `/account/*` — identity, security and private profile.
-- `/franchise/*` — franchise identity, overview, workforce, treasury, communications and operations.
-- `/stadium/*` — field, grandstand, amenities, facilities, assets, staff and stadium finance.
-- `/drl` — DRL gateway.
-- `/drl/classic/*` — Classic Cup only.
-- `/drl/draft/*` — Draft Premiership only.
-- `/integrations/*` — authorised integration management.
-- `/admin/*` — restricted HQ administration.
+Protected-route sequence:
+1. Valid session.
+2. Email confirmed.
+3. TOTP MFA assurance (no SMS).
+4. Private profile gate (first name, last name and four-digit AU postcode, subject to approved privacy/retention policy).
+5. Destination-specific server-side authorisation.
 
-These are proposed route contracts, not a statement that they already exist. Route guards improve UX; server-side checks remain mandatory.
+Posted financial ledger entries and audit logs are append-only. Corrections use linked reversing/adjustment entries that preserve the original event, actor, reason and timestamp. Apply UPDATE/DELETE denial to posted records through database permissions, triggers or equivalent controls and verify with negative tests.
 
-## 10. Integration lifecycle
+## 15. Five-phase delivery roadmap
 
-Every integration must have:
-- Owner and business purpose.
-- Provider/system and permitted API scope.
-- Lawful access and terms review.
-- $0 cost verification, including quotas, billing, cards, auto-upgrades and overages.
-- Secret reference (never raw credential in client).
-- Data classification and minimisation.
-- Mapping/version contract and validation.
-- Idempotent sync, checkpoint/cursor, retry/backoff and dead-letter handling.
-- Health status, last successful sync, error rate and operator-visible diagnostics.
-- Disable/rotation/revocation procedure.
-- Test fixtures and provider outage behaviour.
+| Phase | Deliverables | Exit gate |
+|---|---|---|
+| 1 — Foundation | Auth/TOTP MFA, profile, RBAC, navigation shell, UI library and audit schema | Four-step auth gate and $0 budget verified |
+| 2 — Franchise HQ | All 19 HQ modules including Unified Workforce and HQ Administration | Ledger invariants and QA tests pass |
+| 3 — DRL Modes | Separate Classic (13+4+4 + Bank) and Draft (13+4, no Bank) | Zero cross-mode writes and no shared Bank |
+| 4 — Stadium | Eight Stadium modules, isolated finance and capacity engine | Safe-capacity cap feeds events |
+| 5 — Integration | Eight global utilities, Gateway wiring and cross-module read links | RBAC-filtered search/audit pass |
 
-Do not activate an NRL or other data provider until the above checks pass.
+Engineering discovery, test harnesses and documentation may proceed in parallel, but phase exit gates must not be bypassed.
 
-## 11. Delivery and quality gates
+## 16. Development constraints
 
-Each change must pass applicable:
-- Type checks for frontend, contracts and backend.
-- Unit and domain-engine tests.
-- Contract and integration tests.
-- RLS and authorisation tests for positive and negative cases.
-- Security tests for secrets, scope isolation and unsafe inputs.
-- Build and route smoke tests.
-- Mobile viewport, keyboard and accessibility checks.
-- Regression tests for Classic/Draft separation.
-- Migration replay and rollback/forward-fix validation for database work.
+- $0 AUD operating and development budget, with only the two authorised domain registration/renewal exceptions.
+- Samsung Galaxy Note20 Ultra 5G running Android 13 is the primary development and QA device. Workflows must be operable from Android-compatible apps/browser interfaces.
+- TOTP authenticator apps only; no SMS/phone MFA.
+- Verify free-tier quotas, billing, payment-card requirements, auto-upgrades and overage charges before enabling any service.
+- Only `digitalfranchisemanager.com` and `drl.digitalfranchisemanager.com` are authorised.
+- Planned, preview, unconfigured and backend-foundation modules must never masquerade as live production persistence.
+- Do not apply production migrations, change DNS, alter infrastructure or deploy without a specific reviewed plan and Project Owner approval.
 
-A green CI result applies only to the exact commit and workflow run inspected.
+## 17. Governance directive
 
-## 12. Completion definition
+All future engineering PRs, database migrations, API contracts and UI modules must conform to DFM-WAS-001 v3.0 and ADR-001 through ADR-008. Material deviations require a new Architecture Decision Record approved by the Project Owner. This baseline supersedes earlier generic DFM v3 planning notes where they conflict with the source specification.
 
-A module is not complete until:
-- Its domain owner and boundaries are documented.
-- DTOs and persistence contracts are versioned.
-- Server-side authorisation is implemented and tested.
-- Loading, empty, error, denied and success states are implemented.
-- Audit and privacy requirements are met.
-- Tests cover normal, invalid, unauthorised and failure paths.
-- Mobile usability is verified.
-- Operational cost and provider permissions are confirmed.
-- Deployment and rollback evidence exists.
+## Appendix — implementation status
+
+The current repository is an M0 foundation, not a complete implementation of this specification. Existing React workspace selection is state-based; the target route hierarchy and full module inventory are not yet implemented. Existing screens may be previews or local-state foundations. Supabase migrations in the repository do not prove production application. CI, live JARVIS schema, Cloudflare bindings, domain routing, provider permissions and deployment status must be verified independently before claiming operational readiness.
