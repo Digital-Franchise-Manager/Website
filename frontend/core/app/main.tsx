@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { AuthProvider } from "../identity/AuthProvider";
 import "../../styles/global.css";
+import "../../styles/tokens.css";
+import "../../styles/public-site.css";
 
 const rootElement = document.getElementById("root");
 
