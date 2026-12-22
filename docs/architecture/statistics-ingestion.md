@@ -4,35 +4,33 @@
 
 The ingestion pipeline is a shared DRL service. It prepares canonical player-match statistics for the shared Points Engine. Classic and Draft consume the same normalised statistics and score results; the pipeline does not own mode-specific rosters, leagues, pricing or Draft operations.
 
-## Pipeline stages
-
-1. Validate the snapshot envelope and each provider record.
-2. Resolve the provider's external player ID to a canonical DFM player ID using an effective-dated mapping.
-3. Resolve the provider event name to a canonical scoring event code using an explicit effective-dated mapping.
-4. Detect duplicate provider record IDs. If no stable source ID exists, use a deterministic record fingerprint and quarantine exact duplicates.
-5. Emit accepted canonical statistic rows and a quarantine collection with explicit reasons.
-6. Associate the output with an immutable snapshot ID, revision, capture timestamp, publication status and optional superseded snapshot ID.
-
 ## Provider independence
 
-Provider event names and player identifiers are data supplied by an approved adapter/mapping registry. The normaliser does not guess aliases, silently map unknown event names, fetch provider data, or assume permission to use a provider feed. No provider integration or external data source is included in this implementation.
+Provider event names and player identifiers are data supplied by an approved adapter/mapping registry. The normaliser does not guess aliases, silently map unknown event names, fetch provider data, or assume permission to use a provider feed.
 
-## Historical preservation and corrections
+## Historical source snapshot: NRL Fantasy 2026
 
-The pipeline is pure and does not write to storage. A caller must persist each accepted snapshot as an immutable record. Corrections are represented by a new snapshot ID and incremented revision with `supersedesSnapshotId` referencing the prior snapshot. Historical snapshots must not be overwritten. The pipeline validates revision shape but the durable repository must enforce monotonic revisions and valid parent relationships.
+The supplied HAR captures contain a player catalogue and round-based fantasy scoring snapshots. A curated import can retain:
 
-## Data quality
+- 588 unique player records and provider identity mappings;
+- 27 completed rounds and 204 fixtures;
+- 6,915 player-round fantasy score/rank records (508 players have at least one score);
+- current player status, current price, provider position codes and squad identifiers.
 
-- Unknown player mappings, ambiguous player mappings, unknown event mappings, ambiguous event mappings, invalid records and duplicate rows are quarantined.
-- A provider event mapping must be explicit and effective at the record's occurrence time (or snapshot capture time when no occurrence time is supplied).
-- Mapping conflicts across overlapping effective periods must be resolved before activation.
-- Source IDs are provider-scoped in the pipeline invocation; ingestion batches should be partitioned by provider and match.
-- No statistic is silently converted to zero.
+Each player-round fantasy score is associated with the unique fixture for that round and the player's effective squad. Before a transfer's effective round, the original squad identifier is used; from the transfer round onward, the current squad identifier is used. The observed data mapped all 6,915 score records to one fixture, with no missing or ambiguous fixture joins.
 
-## Publication and downstream scoring
+**Important limitation:** the captures do not contain event-level match statistics such as tries, tackles, runs or line breaks. The imported values are fantasy points and provider rank only. A mapped score is not proof of player appearance or minutes played. DFM must not label these values as raw player performance statistics.
 
-The snapshot carries provisional/final state from the trusted ingestion caller. The pipeline does not determine provider finality. Accepted rows are compatible with the shared Points Engine's canonical event code, quantity and optional source record ID inputs. Scoring and publication are separate steps.
+## Historical preservation and source permissions
 
-## Activation boundary
+Imports must be attributable to a source code, snapshot revision, capture timestamp and content checksum. Source approval defaults to false. The current dataset is staged behind service-role-only access; no browser role receives table grants or RLS policies. Do not expose, republish or use this provider-derived dataset in a public product until the applicable source terms and reuse rights have been reviewed and recorded.
 
-This implementation contains no database persistence, Supabase writes, API endpoint, scheduled job, provider credentials or Cloudflare Worker. Historical data must come from an authorised source with confirmed permitted use. All current tests use synthetic fixtures and do not represent real player or match history.
+Corrections should be represented by a new source revision. Existing snapshots must not be silently overwritten.
+
+## Privacy boundary
+
+The supplied HAR files also contain unrelated authenticated account, league and request metadata. Those payloads, cookies, authorisation headers, account profile fields and league membership data are excluded. Only whitelisted player, fixture and fantasy-score fields are eligible for import. Raw HAR files must never be committed to the repository or uploaded to the database.
+
+## Classic and Draft separation
+
+The player catalogue, fixtures and historical fantasy-score layer are shared DRL data. Classic and Draft remain independent competition modes; this import does not combine their rosters, leagues, ownership, scoring configuration or transaction rules.
