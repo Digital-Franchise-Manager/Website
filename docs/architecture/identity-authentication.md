@@ -2,14 +2,14 @@
 
 ## Status
 
-M2.1 source implementation on the approved GitHub feature branch. This code has not been deployed. No production JARVIS changes, Edge Function deployment or Cloudflare changes are included.
+M2.1 source implementation committed to the repository's `main` branch. This code has not been deployed. No production JARVIS changes, Edge Function deployment or Cloudflare changes are included.
 
 ## Browser client
 
 The Vite React application uses one browser-side Supabase client. Configure these public build-time variables in the deployment environment:
 
 - `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (or the project's public publishable key where supported)
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
 These values are public client configuration and are visible to browser users. They are not credentials. Never place a service-role key, secret API key, database password or other privileged value in a `VITE_` variable.
 

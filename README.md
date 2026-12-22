@@ -4,14 +4,14 @@ A mobile-first multi-sport franchise and competition management platform.
 
 ## Project status
 
-The repository is in the M0 foundation stage. The current application is a responsive frontend shell with workspace entry points for Franchise HQ, Digital Rugby League and account identity. These screens are structural previews; authentication, persistence, provider ingestion and competition operations are not yet connected.
+The repository is in the M0 foundation stage. The current application is a responsive frontend shell with workspace entry points for Franchise HQ, Digital Rugby League, stadium management and account identity. The frontend includes a Supabase browser authentication foundation with session handling, email-confirmation gating, MFA assurance checks and private account-profile gating. These foundations do not establish that every protected operation is backed by a production API or that the platform is production-ready. Franchise operations, provider ingestion, competition persistence and full end-to-end security verification remain incomplete.
 
 ## Technology
 
 - React 19
 - TypeScript
 - Vite
-- Node.js 20.19+ (Node.js 22 recommended)
+- Node.js 22.0.0+
 
 ## Development
 
