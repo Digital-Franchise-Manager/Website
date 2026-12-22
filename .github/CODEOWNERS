@@ -1,0 +1,10 @@
+# Default ownership: project owner review required for repository-wide changes.
+* @Digital-Franchise-Manager
+
+# CI and security policy
+/.github/ @Digital-Franchise-Manager
+/SECURITY.md @Digital-Franchise-Manager
+
+# Authentication, authorization and database security
+/frontend/core/identity/ @Digital-Franchise-Manager
+/supabase/ @Digital-Franchise-Manager
