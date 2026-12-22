@@ -27,7 +27,12 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         : "Enter a valid four-digit Australian postcode.");
       return;
     }
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth) || !Number.isFinite(new Date(dateOfBirth + "T00:00:00.000Z").getTime()) || new Date(dateOfBirth + "T00:00:00.000Z").toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10)) {\n      setError("Enter a valid date of birth that is not in the future.");\n      return;\n    }\n    if (!supabase) {
+    const dob = new Date(dateOfBirth + "T00:00:00.000Z");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !Number.isFinite(dob.getTime()) || dob.toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10)) {
+      setError("Enter a valid date of birth that is not in the future.");
+      return;
+    }
+    if (!supabase) {
       setError("Account services are not configured.");
       return;
     }
