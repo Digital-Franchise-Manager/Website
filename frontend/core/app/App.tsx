@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
 import Navigation, { type SectionId } from "./navigation/Navigation";
+import FranchiseOverview from "../franchise";
+import IdentityOverview from "../identity";
+import ProtectedRoute from "../identity/ProtectedRoute";
+import DrlGateway from "../sports/drl";
+import StadiumPage from "../stadium/StadiumPage";
+import CoachesLounge from "../coaches-lounge/CoachesLounge";
+import PublicLanding from "./PublicLanding";
+import { useAuth } from "../identity/AuthProvider";
+
 type AppSection = SectionId | "coaches";
 
 const sectionPaths: Record<AppSection, string> = {
@@ -16,14 +25,6 @@ function sectionFromPath(path: string): AppSection | null {
   const match = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised);
   return match?.[0] ?? null;
 }
-import FranchiseOverview from "../franchise";
-import IdentityOverview from "../identity";
-import ProtectedRoute from "../identity/ProtectedRoute";
-import DrlGateway from "../sports/drl";
-import StadiumPage from "../stadium/StadiumPage";
-import CoachesLounge from "../coaches-lounge/CoachesLounge";
-import PublicLanding from "./PublicLanding";
-import { useAuth } from "../identity/AuthProvider";
 
 const sectionTitles: Record<AppSection, string> = {
   overview: "DFM overview",
