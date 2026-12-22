@@ -95,6 +95,10 @@ begin
        (select count(distinct value)::integer from unnest(p_requested_player_ids) as value) then
     raise exception 'duplicate_trade_player' using errcode = '23514';
   end if;
+  -- A player cannot be offered by both sides of the same counter-proposal.
+  if p_offered_player_ids && p_requested_player_ids then
+    raise exception 'duplicate_trade_player' using errcode = '23514';
+  end if;
 
   select * into original
     from public.dfm_drl_draft_trade_proposals
@@ -116,6 +120,15 @@ begin
    for update;
   if not found or season.status <> 'active' or season.trade_locked then
     raise exception 'draft_trade_lockout' using errcode = '55000';
+  end if;
+
+  -- Expire the original proposal without raising: an exception would roll
+  -- back the status update and leave the expired proposal counterable.
+  if original.expires_at <= pg_catalog.now() then
+    update public.dfm_drl_draft_trade_proposals
+       set status = 'expired', responded_at = pg_catalog.now()
+     where id = original.id;
+    return pg_catalog.jsonb_build_object('trade_id', original.id, 'status', 'expired');
   end if;
 
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(original.season_id::text, 0));
