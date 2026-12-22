@@ -5,6 +5,12 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Deploy the verified build to production Cloudflare Worker"
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
 jobs:
@@ -33,9 +39,10 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
-  deploy:
-    name: Cloudflare Worker deployment readiness
+  validate_worker:
+    name: Cloudflare Worker deployment dry-run
     needs: verify
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.deploy_production }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -51,39 +58,47 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - name: Verify Cloudflare deployment credentials when deployment is enabled
+      - name: Validate Cloudflare Worker without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.jsonc
+
+  deploy_production:
+    name: Owner-approved Cloudflare production deployment
+    needs: verify
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_production }}
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Build website assets
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Verify Cloudflare deployment credentials
         shell: bash
         env:
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_REF: ${{ github.ref }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            if [[ -z "${CLOUDFLARE_API_TOKEN}" ]]; then
-              echo "::error::Cloudflare API token is missing from GitHub Actions secrets."
-              exit 1
-            fi
-            if [[ -z "${CLOUDFLARE_ACCOUNT_ID}" ]]; then
-              echo "::error::Cloudflare account ID is missing from GitHub Actions secrets."
-              exit 1
-            fi
-            echo "Cloudflare deployment credentials are present."
-          else
-            echo "Deployment credentials are not required for a dry-run."
+          if [[ -z "${CLOUDFLARE_API_TOKEN}" ]]; then
+            echo "::error::Cloudflare API token is missing from GitHub Actions secrets."
+            exit 1
           fi
-      - name: Validate or deploy Cloudflare Worker
-        shell: bash
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID}" ]]; then
+            echo "::error::Cloudflare account ID is missing from GitHub Actions secrets."
+            exit 1
+          fi
+          echo "Cloudflare deployment credentials are present."
+      - name: Deploy Cloudflare Worker to production
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc
         env:
-          GITHUB_EVENT_NAME: ${{ github.event_name }}
-          GITHUB_REF: ${{ github.ref }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            npx --yes wrangler@4 deploy --config wrangler.jsonc
-          else
-            npx --yes wrangler@4 deploy --dry-run --config wrangler.jsonc
-          fi
