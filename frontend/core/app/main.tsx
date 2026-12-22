@@ -5,6 +5,7 @@ import { AuthProvider } from "../identity/AuthProvider";
 import "../../styles/global.css";
 import "../../styles/tokens.css";
 import "../../styles/public-site.css";
+import "../../styles/shell.css";
 
 const rootElement = document.getElementById("root");
 
