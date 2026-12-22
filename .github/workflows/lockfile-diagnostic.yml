@@ -1,0 +1,46 @@
+name: Temporary npm registry and lockfile recovery
+on:
+  push:
+    branches: [fix/npm-lockfile-recovery]
+    paths:
+      - ".github/workflows/lockfile-diagnostic.yml"
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out recovery branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Diagnose npm registry connectivity
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "import dns from 'node:dns/promises'; const r = await dns.lookup('registry.npmjs.org'); console.log('DNS lookup succeeded:', r.address)"
+          curl --fail --silent --show-error --head --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 45 https://registry.npmjs.org/
+          npm ping --registry=https://registry.npmjs.org/
+      - name: Generate lockfile without lifecycle scripts
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=60000 --fetch-timeout=180000
+      - name: Verify lockfile with clean installation
+        run: npm ci --ignore-scripts --no-audit --no-fund --fetch-retries=3 --fetch-timeout=180000
+      - name: Commit verified lockfile to recovery branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "No lockfile change was required."
+            exit 0
+          fi
+          git commit -m "Add verified npm dependency lockfile"
+          git push origin HEAD:fix/npm-lockfile-recovery
