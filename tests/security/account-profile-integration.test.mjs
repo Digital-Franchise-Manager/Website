@@ -47,8 +47,11 @@ test("profile provisioning is insert-only and retries do not overwrite existing 
   assert.match(functionSource, /status:\s*"already_exists"/);
 });
 
-test("authenticated workspace exposes the account profile integration without an outstanding-provisioning warning", () => {
+test("public landing and authenticated workspace preserve account profile and Coaches Lounge routes", () => {
+  assert.match(appSource, /PublicLanding/);
   assert.match(appSource, /activeSection === "account"/);
   assert.match(appSource, /<IdentityOverview \/>/);
+  assert.match(appSource, /CoachesLounge/);
+  assert.match(appSource, /onOpenCoachesLounge/);
   assert.doesNotMatch(appSource, /profile provisioning.*remain outstanding/i);
 });
