@@ -1,6 +1,6 @@
 /* DFM shared application shell and responsive navigation */
 html { min-width: 320px; background: var(--surface-page); }
-body { color: var(--white); background: var(--surface-page); }
+body { color: var(--white); background: var(--surface-page); font-variant-numeric: tabular-nums; }
 button, input, select, textarea { font-family: var(--font-sans); }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--lime);
