@@ -1,49 +1,40 @@
 # DFM v3.0 Architecture Decision Register
 
-**Status:** Proposed decisions and unresolved owner approvals  
-**Rule:** An entry marked proposed is not an approved business rule. No numeric competition rules or commercial authority are invented here.
+**Source of authority:** DFM-WAS-001, Appendix A (22 December 2026)  
+**Approval authority:** Project Owner  
+**Status:** ADR-001 through ADR-008 are recorded as Confirmed in the supplied specification. This register records their intended decisions; implementation gates remain unverified.
 
-| ID | Decision | Current position | Approval / evidence required |
-|---|---|---|---|
-| ADR-001 | Application architecture | Modular monolith with explicit domain boundaries | Accept unless a measured need justifies service separation |
-| ADR-002 | Frontend | React 19, TypeScript, Vite | Verify actual installed/runtime versions in CI |
-| ADR-003 | Backend | Existing TypeScript domain engines and Supabase Edge Functions | Verify handler coverage, runtime support and tests |
-| ADR-004 | Database | Supabase PostgreSQL 17; JARVIS is internal project name | Reconfirm connected production version and reconcile catalog |
-| ADR-005 | Competition isolation | Classic and Draft are independent bounded contexts | Non-negotiable invariant |
-| ADR-006 | Financial separation | Franchise Treasury, Stadium Finance and Classic Bank are separate | Non-negotiable invariant |
-| ADR-007 | Routing | Adopt URL-addressable route families documented in v3 baseline | Approve route names and redirects |
-| ADR-008 | Corporate palette | Lime Green, Forest Green, Pitch Black, Charcoal, Pure White only | Replace conflicting Mint Green tokens after visual review |
-| ADR-009 | Hosting | Existing Cloudflare Worker/static asset pattern | Verify free-tier limits, billing, quotas and current deployment |
-| ADR-010 | CI | GitHub Actions verification before deployment | Confirm current workflow run for each commit |
-| ADR-011 | Provider data | No provider activation without lawful, permitted, reliable $0 access | Source/provider approval required |
-| ADR-012 | Workforce | Dedicated domain; stadium assignments are a subdomain/use case | Define jurisdiction, engagement types, privacy and record retention |
-| ADR-013 | Payroll | Track payroll interfaces/records only after policy decision; no payment execution by default | Owner and legal/accounting review |
-| ADR-014 | Integration credentials | Server-side secret references only | Verify secret store and rotation process |
-| ADR-015 | Administration | Restricted HQ administration with server-enforced RBAC and audit | Approve role matrix and break-glass process |
-| ADR-016 | Migration history | Recover original SQL; do not fabricate/replay synthetic history | Database owner and trusted backup evidence |
-| ADR-017 | Mobile support | Samsung Galaxy Note20 Ultra 5G / Android 13 is primary verification device | Test evidence required |
-| ADR-018 | Domain policy | Only digitalfranchisemanager.com and drl.digitalfranchisemanager.com | Owner approval for any additional domain |
-| ADR-019 | Operating budget | $0 AUD excluding authorised domain registration/renewal | Verify all vendor billing conditions before adoption |
-| ADR-020 | Data privacy | Private account/personnel data excluded from public franchise projections | Privacy review and RLS/API tests |
+| ADR | Decision | Required implementation gate |
+|---|---|---|
+| ADR-001 | Hybrid Backend Architecture — Supabase PostgreSQL, RLS and Auth plus lightweight Edge/Server compute for RPCs, scheduled jobs and read-only Gateway caching | Verify RLS, server-side execution and zero exposed service-role secrets |
+| ADR-002 | Unified Workforce Domain at `/hq/workforce` — Directory, Recruitment, Contracts, Payroll, Rosters and Department Roles | One authoritative personnel domain; no duplicate staff tables; Stadium Staff uses assignment links/projections |
+| ADR-003 | HQ-Integrated System Administration at `/hq/administration` — role-separated administration in the HQ shell | Every admin RPC/API has server-side role/scope enforcement; cross-role 403 tests pass |
+| ADR-004 | Four isolated financial contexts — HQ Treasury, Stadium Finances, Classic Bank and Draft Allocation (no Bank/pricing) | No cross-context transfers, foreign keys or shared balances; independent ledger and permission tests |
+| ADR-005 | Classic and Draft Engine Separation — Classic 21-player (13+4+4) and Draft 17-player (13+4) | Separate schemas/services/routes and CI suites; zero cross-mode writes |
+| ADR-006 | Strict $0 AUD operating budget and TOTP-only MFA; no SMS MFA | Verify all service quotas and billing conditions; no paid SMS/SaaS dependency |
+| ADR-007 | Historical Preservation and Immutable Audit — posted ledger entries and audit logs are append-only; corrections are reversing/adjustment entries | UPDATE/DELETE blocked on posted rows; correction lineage and audit tests pass |
+| ADR-008 | Mobile-First Primary Target — Samsung Galaxy Note20 Ultra 5G / Android 13; responsive to iOS and desktop | Mobile QA sign-off; tables collapse below 640px; safe-area and touch usability verified |
 
-## Required business-rule decisions
+## Architecture boundaries and interpretation
 
-The following must remain configurable or blocked until approved:
-- Classic and Draft squad sizes, position eligibility, interchange/emergency rules and lockout.
-- Classic salary cap, player-price formula, trade allowance and captain/vice-captain rules.
-- Draft order, timer, autodraft, waiver priority, free-agent rules, trade review and roster limits.
-- Competition sizes, finals formats, ladder tiebreaks, awards and publication policy.
-- Franchise progression thresholds, treasury controls, spending approvals and staff authority.
-- Stadium seating capacity, building/structural standards, accessibility, emergency and evacuation controls.
-- Workforce employment/contract categories, pay rules, leave entitlements, qualification requirements and retention.
-- Integration sync frequency, data correction policy and provider fallback.
-- Platform admin role hierarchy, approval thresholds, suspension and incident response.
+- Workforce is a single domain under HQ. It is not a second franchise HR product or a second stadium staff master.
+- System Administration is part of HQ, not a standalone application. Global platform privileges remain distinct from franchise authority.
+- Shared DRL player, fixture and scoring primitives are read-only inputs to the two competition engines.
+- Franchise Treasury, Stadium Finances, Classic Bank and Draft Allocation are separate contexts. Draft Allocation is not a financial ledger.
+- The hybrid backend is a placement model, not permission to duplicate domain logic between Supabase and Worker runtimes.
+- The five-slot mobile navigation remains fixed as the future multi-sport namespace expands.
 
-## Approval workflow
+## Open implementation questions (do not silently invent answers)
 
-1. Engineering records the proposal, rationale, risks, alternatives and cost.
-2. Security/privacy review is completed where relevant.
-3. Project Owner approves or rejects the business decision.
-4. Approved decision is marked accepted with date and evidence.
-5. Implementation and tests reference the ADR ID.
-6. Superseded decisions remain in history with a replacement ADR.
+The source specification establishes module names and some competition roster counts, but not all detailed business rules. Obtain owner-approved contracts before implementation of:
+- Workforce employment/contract types, payroll policy, pay rates, leave and retention.
+- Role-to-action matrix, delegation expiry, break-glass procedure and dual-control thresholds.
+- Treasury account definitions, posting rules, approval limits, close policy and reversal semantics.
+- Stadium safe-capacity formula, evidence requirements and authorised sign-off.
+- DRL position eligibility, lockout timing, pricing algorithm, draft/waiver priorities, tie-breaks and competition scheduling.
+- Provider source permissions, sync cadence and correction policy.
+- Exact sub-route names for the six Workforce areas and navigation labels for the 19 HQ modules.
+
+## Decision change control
+
+Any material change to an accepted ADR requires a new ADR with rationale, alternatives, security/privacy impact, $0 cost analysis, migration/rollback implications and Project Owner approval. Preserve superseded decisions in the register.
