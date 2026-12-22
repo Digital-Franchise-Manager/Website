@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Type-check frontend, contracts and backend
         run: npm run typecheck
       - name: Test shared contracts
@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Build website assets
         run: npm run build
         env:
