@@ -1,0 +1,15 @@
+:root {
+  color-scheme: dark;
+  --pitch: #090909;
+  --charcoal: #25282a;
+  --forest: #174d32;
+  --forest-light: #226442;
+  --lime: #a5e635;
+  --white: #ffffff;
+  --muted: #a7b0a8;
+  --line: rgba(255, 255, 255, 0.1);
+  --surface-raised: #151a16;
+  --surface-deep: #101310;
+  --radius-card: 14px;
+  --content-width: 1240px;
+}

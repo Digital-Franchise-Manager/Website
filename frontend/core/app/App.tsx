@@ -7,6 +7,8 @@ import ProtectedRoute from "../identity/ProtectedRoute";
 import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
+import PublicLanding from "./PublicLanding";
+import { useAuth } from "../identity/AuthProvider";
 
 const sectionTitles: Record<AppSection, string> = {
   overview: "DFM overview",
@@ -17,7 +19,7 @@ const sectionTitles: Record<AppSection, string> = {
   coaches: "Coaches Lounge",
 };
 
-export default function App() {
+function AuthenticatedWorkspace() {
   const [activeSection, setActiveSection] = useState<AppSection>("overview");
   return (
     <div className="app-shell">
@@ -104,4 +106,15 @@ export default function App() {
       </main>
     </div>
   );
+}
+
+
+export default function App() {
+  const { session, isLoading } = useAuth();
+  const [accessRequested, setAccessRequested] = useState(false);
+
+  if (isLoading) return <div className="public-loading" role="status">Preparing your DFM experience…</div>;
+  if (!session && !accessRequested) return <PublicLanding onAccess={() => setAccessRequested(true)} />;
+
+  return <ProtectedRoute><AuthenticatedWorkspace /></ProtectedRoute>;
 }

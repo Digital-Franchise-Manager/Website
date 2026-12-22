@@ -47,3 +47,5 @@ export interface SharedPlayerMatchScore {
   sourceSnapshotId: string;
   status: "provisional" | "final";
 }
+
+export * from "./recruitment/index.js";
