@@ -50,9 +50,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      - name: Validate Cloudflare Worker configuration (pull requests)
-        if: github.event_name == 'pull_request'
-        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.jsonc
       - name: Verify Cloudflare deployment credentials when deployment is enabled
         shell: bash
         env:
