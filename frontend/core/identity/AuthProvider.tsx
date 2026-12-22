@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { authConfigurationError, supabase } from "./supabase.client";
-import type { AuthActionResult, AuthAssurance, AuthContextValue, AssuranceLevel } from "./auth.types";
+import type { AuthActionResult, AuthAssurance, AuthContextValue, AssuranceLevel, RegistrationProfileMetadata } from "./auth.types";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -106,13 +106,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const signUp = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
+  const signUp = useCallback(async (email: string, password: string, profile: RegistrationProfileMetadata): Promise<AuthActionResult> => {
     if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin }
+        options: { emailRedirectTo: window.location.origin, data: { full_name: profile.fullName, postcode: profile.postcode } }
       });
       if (error) return { error: safeAuthError() };
       return { error: null, needsEmailConfirmation: !data.session };
