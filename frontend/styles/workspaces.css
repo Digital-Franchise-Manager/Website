@@ -198,3 +198,68 @@
   .emergency-toggle { grid-column: 1 / -1; padding-top: 3px; }
   .progression-property-grid { grid-template-columns: 1fr; }
 }
+
+/* Competition gateway, account and shared data surfaces */
+.competition-card {
+  border-color: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.competition-card h3 { color: var(--white); font-weight: 760; letter-spacing: -.03em; }
+.competition-card p { color: var(--muted); font-size: 12px; }
+.classic-card, .draft-card { border-top-width: 2px; }
+.classic-card { border-top-color: var(--lime); }
+.draft-card { border-top-color: #83b8a0; }
+.competition-mark { border-radius: 10px; background: rgba(165,230,53,.09); color: var(--lime); }
+.feature-list { color: #c4cec6; font-size: 11px; }
+.feature-list span:before { color: var(--lime); }
+.auth-panel { border-color: var(--line); border-radius: var(--radius-md); background: var(--surface-raised); }
+.auth-panel h2, .auth-panel h3 { color: var(--white); }
+.auth-description, .auth-switch { color: var(--muted); }
+.auth-form input {
+  min-height: 46px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-deep);
+}
+.account-facts { border-color: var(--line); }
+.account-facts div { border-color: var(--line); }
+.account-facts dt { color: var(--muted); }
+.account-facts dd { color: var(--white); font-variant-numeric: tabular-nums; }
+.roster-summary strong, .stadium-metric b, .grandstand-capacity-summary b, .finance-metrics b, .assets-metrics b { font-variant-numeric: tabular-nums; }
+.roster-validation strong { font-size: 12px; }
+.roster-validation ul, .roster-validation p { font-size: 11px; }
+.notice-panel strong { color: var(--white); }
+.notice-panel p { color: var(--muted); font-size: 11px; }
+.state-label { border-radius: 999px; }
+@media (max-width: 760px) {
+  .competition-grid { grid-template-columns: 1fr; }
+  .competition-card { padding: 19px; }
+  .roster-summary { gap: 7px; }
+  .roster-summary > div { min-width: 0; }
+  .roster-row {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    align-items: start;
+    gap: 8px;
+    margin: 7px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-deep);
+  }
+  .roster-row > label:first-child { grid-column: 1 / -1; }
+  .roster-row input:not([type="checkbox"]), .roster-row select { grid-column: auto; }
+  .roster-section { overflow: visible; }
+}
+@media (max-width: 420px) {
+  .roster-summary { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .roster-summary strong { font-size: 16px; }
+  .roster-summary span { font-size: 9px; }
+  .roster-row { grid-template-columns: 1fr; }
+  .roster-row > label:first-child, .roster-row input:not([type="checkbox"]), .roster-row select, .emergency-toggle { grid-column: 1; }
+  .landing-hero { min-height: 365px; }
+  .landing-feature-card { min-height: 160px; }
+  .stadium-nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .stadium-nav-item { align-items: center; }
+}
