@@ -263,3 +263,46 @@
   .stadium-nav { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .stadium-nav-item { align-items: center; }
 }
+
+/* Stadium sub-workspace readability and consistent data density */
+.stadium-page small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.stadium-page [class$="-readiness"] { border-color: var(--line); border-radius: var(--radius-md); background: rgba(165,230,53,.035); }
+.stadium-page [class$="-readiness"] > div > b { color: var(--white); font-size: 14px; }
+.stadium-page [class$="-readiness"] small { max-width: 620px; font-size: 10px; }
+.stadium-page [class$="-panel"] { border-color: var(--line); border-radius: var(--radius-md); }
+.stadium-page [class$="-section-heading"] h4 { color: var(--white); font-size: 13px; }
+.stadium-page [class$="-section-heading"] > span { color: var(--muted); font-size: 9px; }
+.stadium-page [class$="-note"], .stadium-page [class$="-footnote"] { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.stadium-page [class$="-copy"] b, .stadium-page [class$="-card"] > b { color: var(--white); font-size: 11px; }
+.stadium-page [class$="-copy"] small, .stadium-page [class$="-card"] > small { color: var(--muted); font-size: 10px; line-height: 1.5; }
+.stadium-page [class$="-status"], .stadium-page [class$="-state"], .stadium-page [class$="-index"], .stadium-page [class$="-count"] { font-size: 9px; }
+.stadium-page [class$="-row"] { min-height: 44px; }
+.stadium-page [class$="-row"] b { color: var(--white); font-size: 11px; }
+.stadium-page [class$="-row"] small { font-size: 10px; }
+.stadium-page [class$="-icon"] { color: var(--lime); }
+.stadium-page input, .stadium-page select, .stadium-page textarea {
+  min-height: 40px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-deep);
+  color: var(--white);
+}
+.stadium-page button { font-size: 11px; }
+.stadium-page .stadium-detail-panel { width: min(460px, 100%); }
+.stadium-page .stadium-detail-rows div { min-height: 44px; }
+.stadium-page .stadium-detail-rows span, .stadium-page .stadium-detail-rows b { font-size: 11px; }
+@media (max-width: 760px) {
+  .stadium-page [class$="-grid"] { gap: 8px; }
+  .stadium-page [class$="-panel"] { padding: 13px; }
+  .stadium-page .stadium-nav-item { min-height: 52px; }
+  .stadium-page .stadium-nav-copy b { font-size: 11px; }
+  .stadium-page .stadium-nav-copy small { display: none; }
+}
+@media (max-width: 420px) {
+  .stadium-page .stadium-section-heading { align-items: flex-start; flex-direction: column; }
+  .stadium-page .stadium-status-pill, .stadium-page .ui-status-pill { white-space: normal; }
+  .stadium-page .finance-period-row { grid-template-columns: minmax(0,1fr); }
+  .stadium-page .finance-state { grid-column: auto; }
+  .stadium-page .finance-domain-grid, .stadium-page .finance-governance-grid,
+  .stadium-page .assets-card-grid, .stadium-page .assets-governance-grid { grid-template-columns: 1fr; }
+}
