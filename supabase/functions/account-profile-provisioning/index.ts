@@ -79,7 +79,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     user_id: user.id,
     first_name: validation.value.first_name,
     last_name: validation.value.last_name,
-    postcode: validation.value.postcode
+    postcode: validation.value.postcode,
+    date_of_birth: validation.value.date_of_birth
   };
   const restUrl = new URL("/rest/v1/dfm_account_profiles", supabaseUrl);
 
