@@ -1,4 +1,4 @@
-import { DRL_POSITIONS, type DrlPosition, type RosterEntry } from "./roster.types";
+import { DRL_POSITIONS, type DrlPosition, type RosterEntry } from "./roster.types.ts";
 
 export type AssistantCoachMode = "classic" | "draft";
 export type AssistantCoachInsight = Readonly<{
