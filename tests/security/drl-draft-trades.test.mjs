@@ -10,6 +10,10 @@ const responseMigration = await readFile(
   new URL("../../supabase/migrations/20261222133000_dfm_drl_draft_trade_responses.sql", import.meta.url),
   "utf8",
 );
+const frontendTradeService = await readFile(
+  new URL("../../frontend/core/sports/drl/draft/trades/draft-trades.service.ts", import.meta.url),
+  "utf8",
+);
 
 test("Draft ownership and trade records enable RLS and deny anonymous access", () => {
   for (const table of ["dfm_drl_draft_player_ownership", "dfm_drl_draft_trade_proposals"]) {
@@ -29,6 +33,25 @@ test("trade acceptance is authenticated, recipient-only and season-lock aware", 
   assert.ok(tradeMigration.includes("offered_player_not_owned"));
   assert.ok(tradeMigration.includes("requested_player_not_owned"));
   assert.ok(tradeMigration.includes("grant execute on function public.dfm_drl_draft_accept_trade(uuid) to authenticated"));
+});
+
+test("counter-offers reject duplicate and cross-side overlapping player IDs in SQL", () => {
+  assert.match(
+    responseMigration,
+    /if\s+p_offered_player_ids\s*&&\s*p_requested_player_ids\s+then\s+raise exception 'duplicate_trade_player'/i,
+  );
+  assert.match(responseMigration, /count\(distinct value\)/i);
+  assert.match(
+    frontendTradeService,
+    /const ids = \[\.\.\.input\.offeredPlayerIds, \.\.\.input\.requestedPlayerIds\];[\s\S]*new Set\(ids\)\.size !== ids\.length/,
+  );
+});
+
+test("expired original trade is marked expired and cannot create a counter-offer", () => {
+  assert.match(
+    responseMigration,
+    /if original\.expires_at <= pg_catalog\.now\(\) then[\s\S]*?set status = 'expired'[\s\S]*?return pg_catalog\.jsonb_build_object\('trade_id', original\.id, 'status', 'expired'\);/i,
+  );
 });
 
 test("trade response functions are restricted and do not reference Classic systems", () => {
