@@ -21,7 +21,7 @@ const sectionPaths: Record<AppSection, string> = {
 };
 
 function sectionFromPath(path: string): AppSection | null {
-  const normalised = path.replace(/\\/+$/, "") || "/";
+  const normalised = path.replace(/\/+$/, "") || "/";
   const match = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised);
   return match?.[0] ?? null;
 }
