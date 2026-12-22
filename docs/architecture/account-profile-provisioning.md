@@ -1,18 +1,20 @@
 # DFM account profile provisioning
 
 ## Status and scope
-M2.2 source implementation. The signup update adds full-name and postcode metadata to the Supabase Auth registration request and prepopulates the existing profile completion form from that metadata. JARVIS production remains unchanged: no SQL was executed, no migration was applied, no database object or grant was changed, and no Edge Function was deployed. Cloudflare was not changed.
+The signup source flow collects full name, Australian postcode, date of birth, email address and password. This source change adds a nullable date_of_birth column to the existing profile schema and passes DOB through the trusted profile-provisioning function. The migration and function remain source-only until separately approved deployment. No production database or Cloudflare change is included.
 
-## Existing production schema constraints
-The inspected public.dfm_account_profiles table requires user_id, first_name, last_name, postcode and completed_at. No date-of-birth field was confirmed. The production migration ledger contains nine records whose original SQL source was not recovered. Do not invent or replay replacement migration history.
+## Profile storage
+The canonical DOB field is public.dfm_account_profiles.date_of_birth with PostgreSQL DATE type. It is associated with the authenticated user's profile row through user_id. Existing rows remain NULL until their owners complete the updated profile flow. The database check rejects dates before 1900; server validation also rejects future dates.
+
+The existing table has Row Level Security enabled with authenticated owner-scoped SELECT and INSERT policies. The new column inherits the table's existing row access boundary; no public read policy or additional client grant is introduced. DOB must not be copied into franchise, competition, public profile, leaderboard or other public-facing records.
 
 ## Source implementation and security boundary
-The account-profile provisioning Edge Function remains source-only and unchanged by the signup update. It validates the bearer token, confirmed email and MFA assurance, derives ownership from the verified Auth user and performs an insert-only write using a server-side secret. The browser must never receive a privileged key or submit an account owner ID.
+The browser sends first_name, last_name, postcode and date_of_birth to the account-profile provisioning Edge Function. The function validates the bearer token, confirmed email and MFA assurance, derives user_id from the verified Auth user, rejects unknown fields and writes only to that user's profile. The browser never supplies an owner ID or privileged database key. The service secret remains server-side only.
 
-The profile form prefills the full name and postcode from Auth signup metadata. The user can review and correct the values before submitting the existing profile provisioning request. The function continues to receive only first_name, last_name and postcode.
+Date of birth is also included in Supabase Auth signup metadata as onboarding transport so it survives email confirmation. It is not used for authorization. Auth user metadata is user-editable; the private profile row is the canonical stored profile record.
 
-## Date of birth limitation
-Date of birth is collected and validated during signup but is not persisted. It is not included in Auth metadata or the current profile provisioning request because the inspected production profile schema has no confirmed date-of-birth column. Persisting it requires a separately reviewed database schema change after the original migration history and live schema have been reconciled. No such database change is included or approved by this source-only task.
+## Validation
+DOB must be an exact YYYY-MM-DD calendar date, must not be in the future and must be on or after 1900-01-01. Client validation is for usability; the Edge Function and database constraint enforce the rule server-side.
 
 ## Deployment prerequisites
-No Supabase change or deployment is included. Any future database migration, Edge Function deployment or production configuration change requires separate approval. Keep privileged secrets exclusively in server-side Supabase Function configuration; never commit them or expose them in browser bundles, requests or logs.
+The migration and Edge Function source must be reviewed and tested before deployment. Production migration history includes original SQL that has not been recovered; do not replay, replace or fabricate the missing baseline. Apply only this additive migration after confirming the live schema and hosted ledger remain compatible. Deploy the updated Edge Function after the migration, then verify a new registration, email confirmation, profile provisioning, owner-only access and cross-account denial. No deployment is part of this change.
