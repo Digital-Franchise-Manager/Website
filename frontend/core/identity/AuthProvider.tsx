@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin, data: { full_name: profile.fullName, postcode: profile.postcode } }
+        options: { emailRedirectTo: window.location.origin, data: { full_name: profile.fullName, postcode: profile.postcode, date_of_birth: profile.dateOfBirth } }
       });
       if (error) return { error: safeAuthError() };
       return { error: null, needsEmailConfirmation: !data.session };
