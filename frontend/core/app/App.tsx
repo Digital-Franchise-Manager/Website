@@ -50,6 +50,10 @@ function AuthenticatedWorkspace() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
 
+  useEffect(() => {
+    if (activeSection !== "drl") setDrlView("gateway");
+  }, [activeSection]);
+
   function navigate(section: AppSection) {
     const nextPath = sectionPaths[section];
     if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
