@@ -12,7 +12,7 @@ const sectionPaths: Record<AppSection, string> = {
 };
 
 function sectionFromPath(path: string): AppSection | null {
-  const normalised = path.replace(/\\/+$/, "") || "/";
+  const normalised = path.replace(/\/+$/, "") || "/";
   const match = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised);
   return match?.[0] ?? null;
 }
@@ -35,7 +35,27 @@ const sectionTitles: Record<AppSection, string> = {
 };
 
 function AuthenticatedWorkspace() {
-  const [activeSection, setActiveSection] = useState<AppSection>("overview");
+  const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
+  const [activeSection, setActiveSection] = useState<AppSection>(() => sectionFromPath(window.location.pathname || "/") ?? "overview");
+
+  function navigate(section: AppSection) {
+    const nextPath = sectionPaths[section];
+    if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
+    setActivePath(nextPath);
+    setActiveSection(section);
+  }
+
+  useEffect(() => {
+    function syncLocation() {
+      const path = window.location.pathname || "/";
+      setActivePath(path);
+      setActiveSection(sectionFromPath(path) ?? "overview");
+    }
+    window.addEventListener("popstate", syncLocation);
+    return () => window.removeEventListener("popstate", syncLocation);
+  }, []);
+
+  const routeImplemented = sectionFromPath(activePath) !== null;
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -56,7 +76,16 @@ function AuthenticatedWorkspace() {
             <button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button>
           </div>
         </header>
-        {!routeImplemented ? (\n          <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title">\n            <p className="eyebrow">DFM v3.0 ROUTE</p>\n            <h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2>\n            <p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p>\n            <p className="footnote">Development preview — no live workflow or data operation is available at this destination.</p>\n            <button className="secondary-action" type="button" onClick={() => navigate("overview")}>Return to DFM overview</button>\n          </section>\n        ) : null}\n        {routeImplemented && activeSection === "overview" ? (
+        {!routeImplemented ? (
+          <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title">
+            <p className="eyebrow">DFM v3.0 ROUTE</p>
+            <h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2>
+            <p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p>
+            <p className="footnote">Development preview — no live workflow or data operation is available at this destination.</p>
+            <button className="secondary-action" type="button" onClick={() => navigate("overview")}>Return to DFM overview</button>
+          </section>
+        ) : null}
+        {routeImplemented && activeSection === "overview" ? (
           <section className="page-content landing-page">
             <div className="landing-hero">
               <div className="landing-hero-copy">
