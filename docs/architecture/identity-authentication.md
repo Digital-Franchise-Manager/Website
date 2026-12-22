@@ -55,3 +55,10 @@ Franchise HQ is protected by authentication and an AAL2 challenge when the accou
 The pure credential validator has automated tests. These do not prove live Auth provider configuration, email delivery, session persistence in supported browsers, MFA factor enrollment, database profile provisioning or the deployed Edge Function.
 
 Before production use, configure the Supabase Auth site URL and allowed redirect URLs for the approved DFM domain, verify email delivery and confirmation settings, configure the browser public environment values, and run end-to-end tests in a disposable non-production environment.
+
+
+## Date of birth profile storage
+
+Date of birth is collected as part of the six-field registration form and passed through Supabase Auth signup metadata as onboarding transport so it survives email confirmation. Auth user metadata is user-editable and must never be used for authorization. The canonical DOB is saved as a PostgreSQL `DATE` in the private `public.dfm_account_profiles.date_of_birth` field by the authenticated profile-provisioning function.
+
+The account profile table's existing owner-scoped Row Level Security policies protect the row. DOB must not be included in public-facing profile projections, franchise records, competition data or leaderboard responses. Existing profiles remain NULL until their owners provide DOB. See [account-profile-provisioning.md](./account-profile-provisioning.md) for validation and deployment boundaries.

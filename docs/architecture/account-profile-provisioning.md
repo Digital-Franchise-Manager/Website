@@ -58,3 +58,16 @@ Before this source can operate:
 ## Security boundary
 
 No direct browser INSERT privilege is added. No SECURITY DEFINER function or new database grant is introduced. The privileged insert is isolated behind a server-side function that verifies the caller and derives ownership from Auth. This design still requires a separate deployment approval and production configuration review before use.
+
+
+## Date of birth persistence update
+
+The signup source flow collects full name, Australian postcode, date of birth, email address and password. The canonical DOB field is `public.dfm_account_profiles.date_of_birth` with PostgreSQL `DATE` type. Existing rows remain NULL until their owners complete the updated profile flow. New profile provisioning requires a valid DOB.
+
+DOB must be an exact YYYY-MM-DD calendar date, must not be in the future and must be on or after 1900-01-01. Client validation is for usability; the Edge Function and database constraint enforce the rule server-side.
+
+The browser passes DOB to the trusted provisioning Edge Function after email confirmation. The function derives `user_id` from the verified Auth user and writes DOB only to that user's profile. Auth user metadata is user-editable and is onboarding transport only; it must never be used for authorization. The profile row is the canonical stored record.
+
+The existing table has RLS enabled with authenticated owner-scoped SELECT and INSERT policies. The additive migration adds no public read policy or client grant. DOB must not be copied into franchise, competition, public profile, leaderboard or other public-facing records.
+
+The migration and Edge Function remain source-only until separately approved deployment. Production migration history includes original SQL that has not been recovered; do not replay, replace or fabricate that missing baseline. Apply only the additive migration after confirming the live schema and hosted ledger remain compatible.
