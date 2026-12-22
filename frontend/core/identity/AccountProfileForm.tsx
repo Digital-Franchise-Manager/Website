@@ -74,7 +74,9 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         <label htmlFor="profile-last-name">Last name</label>
         <input id="profile-last-name" value={lastName} onChange={(event) => setLastName(event.target.value)}
           autoComplete="family-name" maxLength={60} required />
-        <label htmlFor="profile-date-of-birth">Date of birth</label>\n        <input id="profile-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} max={new Date().toISOString().slice(0, 10)} required />\n        <label htmlFor="profile-postcode">Australian postcode</label>
+        <label htmlFor="profile-date-of-birth">Date of birth</label>
+        <input id="profile-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} max={new Date().toISOString().slice(0, 10)} required />
+        <label htmlFor="profile-postcode">Australian postcode</label>
         <input id="profile-postcode" inputMode="numeric" autoComplete="postal-code" value={postcode}
           onChange={(event) => setPostcode(event.target.value.replace(/\D/g, "").slice(0, 4))}
           maxLength={4} minLength={4} required />
