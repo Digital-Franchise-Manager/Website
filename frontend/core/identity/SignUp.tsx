@@ -18,7 +18,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
     }
     if (password !== confirmation) { setError("The password confirmation does not match."); return; }
     setBusy(true);
-    const result = await signUp(v.email, password, { fullName: v.fullName, postcode: v.postcode });
+    const result = await signUp(v.email, password, { fullName: v.fullName, postcode: v.postcode, dateOfBirth: v.dateOfBirth });
     setBusy(false);
     if (result.error) { setError(result.error); return; }
     setMessage(result.needsEmailConfirmation ? "Account request received. Check your email and confirm your address before signing in." : "Your account is registered. You can now sign in.");
