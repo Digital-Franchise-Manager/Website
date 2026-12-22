@@ -1,94 +1,113 @@
 import { useState } from "react";
 import Navigation, { type SectionId } from "./navigation/Navigation";
-import PublicLanding from "./PublicLanding";
+type AppSection = SectionId | "coaches";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
-import { useAuth } from "../identity/AuthProvider";
 import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
+import CoachesLounge from "../coaches-lounge/CoachesLounge";
+import PublicLanding from "./PublicLanding";
+import { useAuth } from "../identity/AuthProvider";
 
-const sectionTitles: Record<SectionId, string> = {
-  overview: "Overview",
+const sectionTitles: Record<AppSection, string> = {
+  overview: "DFM overview",
   franchise: "Franchise HQ",
   drl: "Digital Rugby League",
   account: "Account",
-  stadium: "Stadium Management",
+  stadium: "Franchise HQ / Stadium",
+  coaches: "Coaches Lounge",
 };
 
 function AuthenticatedWorkspace() {
-  const [activeSection, setActiveSection] = useState<SectionId>("franchise");
-
+  const [activeSection, setActiveSection] = useState<AppSection>("overview");
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <a className="brand-lockup" href="#franchise" onClick={() => setActiveSection("franchise")}>
+        <button className="brand-lockup brand-home-button" type="button" onClick={() => setActiveSection("overview")} aria-label="Return to DFM front landing page">
           <span className="brand-mark">DFM</span>
           <span className="brand-name">DIGITAL FRANCHISE MANAGER</span>
-        </a>
-        <div className="sidebar-label">WORKSPACE</div>
-        <Navigation active={activeSection} onNavigate={setActiveSection} />
-        <div className="sidebar-footer">
-          <span className="status-dot" />
-          <span>Franchise workspace</span>
-          <span className="version-tag">DFM</span>
-        </div>
+        </button>
+        <div className="sidebar-label">PLATFORM</div>
+        <Navigation active={activeSection === "coaches" ? "overview" : activeSection} onNavigate={setActiveSection} />
+        <div className="sidebar-footer"><span className="status-dot" /><span>Development preview</span></div>
       </aside>
-
       <main className="main-panel">
         <header className="topbar">
-          <div>
-            <p className="eyebrow">DIGITAL FRANCHISE MANAGER</p>
-            <h1>{sectionTitles[activeSection]}</h1>
-          </div>
+          <div className="topbar-heading"><button className="topbar-home-mark" type="button" onClick={() => setActiveSection("overview")} aria-label="DFM home">DFM</button><div><p className="eyebrow">DIGITAL FRANCHISE MANAGER</p><h1>{sectionTitles[activeSection]}</h1></div></div>
           <div className="topbar-meta">
-            <span className="environment-label">WORKSPACE</span>
-            <button className="avatar-button" type="button" aria-label="Open account" onClick={() => setActiveSection("account")}>DF</button>
+            <span className="environment-label">PREVIEW</span>
+            <button className={activeSection === "coaches" ? "topbar-inbox active" : "topbar-inbox"} type="button" onClick={() => setActiveSection("coaches")} aria-label="Open Coaches Lounge">Inbox</button>
+            <button className="avatar-button" type="button" aria-label="Open account" onClick={() => setActiveSection("account")}>◉</button>
           </div>
         </header>
-
         {activeSection === "overview" ? (
-          <section className="page-content">
-            <div className="welcome-panel">
-              <div className="welcome-copy">
-                <p className="eyebrow">YOUR ORGANISATION. YOUR COMPETITIONS.</p>
-                <h2>Build your franchise.<br /><span>Compete on your terms.</span></h2>
-                <p className="welcome-description">One home for franchise management and independent digital sports competitions.</p>
+          <section className="page-content landing-page">
+            <div className="landing-hero">
+              <div className="landing-hero-copy">
+                <p className="eyebrow landing-eyebrow">ONE PLATFORM. YOUR FRANCHISE. YOUR GAME.</p>
+                <h2>Build your world.<br /><span>Run your franchise.</span></h2>
+                <p className="landing-description">Digital Franchise Manager brings franchise operations and digital sports competitions together in one organised platform.</p>
+                <div className="landing-actions">
+                  <button className="landing-primary" type="button" onClick={() => setActiveSection("franchise")}>Explore Franchise HQ <span aria-hidden="true">↗</span></button>
+                  <button className="landing-secondary" type="button" onClick={() => setActiveSection("drl")}>Enter Digital Rugby League <span aria-hidden="true">→</span></button>
+                </div>
               </div>
-              <div className="welcome-emblem" aria-hidden="true"><span>DFM</span><i /></div>
+              <div className="landing-visual" aria-hidden="true">
+                <div className="landing-orbit landing-orbit-outer" /><div className="landing-orbit landing-orbit-inner" />
+                <div className="landing-monogram">DFM</div>
+                <span className="landing-visual-caption">DIGITAL FRANCHISE<br />MANAGER</span>
+                <span className="landing-accent landing-accent-one" /><span className="landing-accent landing-accent-two" />
+              </div>
+              <div className="landing-hero-index"><span>01</span><span>PLATFORM OVERVIEW</span></div>
             </div>
-            <div className="section-heading">
-              <div><p className="eyebrow">PLATFORM AREAS</p><h2>Choose your workspace</h2></div>
-              <span className="muted-copy">Franchise workspace</span>
+            <div className="landing-section-intro">
+              <div><p className="eyebrow">THE DFM ECOSYSTEM</p><h2>Everything starts with your franchise.</h2></div>
+              <p>Move between your organisation, facilities and competitions without mixing their separate operations.</p>
             </div>
-            <div className="workspace-grid">
-              <button className="workspace-card" onClick={() => setActiveSection("franchise")} type="button">
-                <span className="card-kicker">01 / ORGANISATION</span><span className="card-icon">⌂</span>
-                <strong>Franchise HQ</strong><span className="card-description">Identity, facilities, assets, staff and franchise operations.</span>
-                <span className="card-link">Open workspace <b>↗</b></span>
+            <div className="landing-feature-grid">
+              <button className="landing-feature-card" type="button" onClick={() => setActiveSection("franchise")}>
+                <span className="landing-feature-top"><span>01 / ORGANISATION</span><span className="landing-feature-icon" aria-hidden="true">⌂</span></span>
+                <span className="landing-feature-title">Franchise HQ</span>
+                <span className="landing-feature-description">Establish and manage your franchise identity, people, assets and operations.</span>
+                <span className="landing-feature-link">Explore Franchise HQ <b aria-hidden="true">↗</b></span>
               </button>
-              <button className="workspace-card" onClick={() => setActiveSection("stadium")} type="button">
-                <span className="card-kicker">02 / VENUE</span><span className="card-icon">▥</span>
-                <strong>Stadium</strong><span className="card-description">Stadium development, facilities and venue management.</span>
-                <span className="card-link">Open workspace <b>↗</b></span>
+              <button className="landing-feature-card" type="button" onClick={() => setActiveSection("stadium")}>
+                <span className="landing-feature-top"><span>02 / FRANCHISE FACILITIES</span><span className="landing-feature-icon" aria-hidden="true">▥</span></span>
+                <span className="landing-feature-title">Stadium Management</span>
+                <span className="landing-feature-description">Manage your franchise stadium, grandstands, amenities and facilities within Franchise HQ.</span>
+                <span className="landing-feature-link">Open Franchise HQ stadium <b aria-hidden="true">↗</b></span>
               </button>
-              <button className="workspace-card" onClick={() => setActiveSection("drl")} type="button">
-                <span className="card-kicker">03 / SPORTS</span><span className="card-icon">◎</span>
-                <strong>Digital Rugby League</strong><span className="card-description">Enter the separate Classic Cup and Draft Premiership systems.</span>
-                <span className="card-link">Open gateway <b>↗</b></span>
+              <button className="landing-feature-card" type="button" onClick={() => setActiveSection("drl")}>
+                <span className="landing-feature-top"><span>03 / COMPETITION</span><span className="landing-feature-icon" aria-hidden="true">◎</span></span>
+                <span className="landing-feature-title">Digital Rugby League</span>
+                <span className="landing-feature-description">Access the independent Classic Cup and Draft Premiership experiences.</span>
+                <span className="landing-feature-link">Enter DRL <b aria-hidden="true">↗</b></span>
+              </button>
+              <button className="landing-feature-card" type="button" onClick={() => setActiveSection("coaches")}>
+                <span className="landing-feature-top"><span>04 / COMMUNICATIONS</span><span className="landing-feature-icon" aria-hidden="true">✉</span></span>
+                <span className="landing-feature-title">Coaches Lounge</span>
+                <span className="landing-feature-description">Review personal, franchise and competition messages, trade requests and match alerts.</span>
+                <span className="landing-feature-link">Open Coaches Lounge <b aria-hidden="true">↗</b></span>
               </button>
             </div>
+            <div className="landing-competition-strip">
+              <div><p className="eyebrow">TWO DISTINCT GAME MODES</p><h2>Classic stays Classic. Draft stays Draft.</h2><p>Each competition mode has its own rules, roster management and competition systems.</p></div>
+              <div className="landing-mode-tags"><span>CLASSIC CUP</span><span>DRAFT PREMIERSHIP</span></div>
+            </div>
+            <p className="landing-disclaimer">DFM is under development. Some areas are previews and may not yet be connected to live platform data or operational services.</p>
           </section>
         ) : null}
-
-        {activeSection === "franchise" ? <FranchiseOverview /> : null}
-        {activeSection === "drl" ? <DrlGateway /> : null}
+        {activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+        {activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => setActiveSection("coaches")} /> : null}
         {activeSection === "account" ? <IdentityOverview /> : null}
-        {activeSection === "stadium" ? <section className="page-content"><StadiumPage /></section> : null}
+        {activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
+        {activeSection === "coaches" ? <CoachesLounge /> : null}
       </main>
     </div>
   );
 }
+
 
 export default function App() {
   const { session, isLoading } = useAuth();
