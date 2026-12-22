@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StatusPill } from '../../components/ui/Primitives';
 import PlayingFieldModel from './field/PlayingFieldModel';
 import GrandstandConfiguration from './grandstand/GrandstandConfiguration';
 import AmenitiesConfiguration from './amenities/AmenitiesConfiguration';
@@ -123,7 +124,7 @@ export default function StadiumPage() {
             <>
               <div className="stadium-section-heading">
                 <div><span className="eyebrow">GROUND STATUS</span><h3>Stadium at a glance</h3></div>
-                <span className="stadium-status-pill">NOT YET CONFIGURED</span>
+                <StatusPill tone="unconfigured">Not Yet Configured</StatusPill>
               </div>
               <div className="stadium-metrics">
                 <Metric label="Verified capacity" value="—" note="No verified seating record" />
@@ -150,7 +151,7 @@ export default function StadiumPage() {
             <>
               <div className="stadium-section-heading">
                 <div><span className="eyebrow">{current.eyebrow}</span><h3>{sections.find(item => item.id === activeSection)?.title}</h3></div>
-                <span className="stadium-status-pill">{activeSection === 'finances' ? 'FINANCIAL RECORDS NOT CONNECTED' : 'CONFIGURATION PENDING'}</span>
+                <StatusPill tone="unconfigured">{activeSection === 'finances' ? 'Financial Records Not Connected' : 'Configuration Pending'}</StatusPill>
               </div>
               {activeSection === 'finances' ? (
                 <FinanceConfiguration onSelect={setSelectedRecord} />

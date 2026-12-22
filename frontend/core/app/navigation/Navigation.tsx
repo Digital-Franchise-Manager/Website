@@ -1,62 +1,34 @@
 export type SectionId = "overview" | "franchise" | "stadium" | "drl" | "account";
 
 type Props = {
-  active: SectionId;
+  active: SectionId | null;
   onNavigate: (section: SectionId) => void;
 };
 
 export default function Navigation({ active, onNavigate }: Props) {
-  const franchiseActive = active === "franchise" || active === "stadium" || active === "drl";
+  const items: { id: SectionId; label: string; icon: string }[] = [
+    { id: "overview", label: "Overview", icon: "⌂" },
+    { id: "franchise", label: "Franchise HQ", icon: "▦" },
+    { id: "stadium", label: "Stadium", icon: "▤" },
+    { id: "drl", label: "DRL", icon: "◎" },
+    { id: "account", label: "Account", icon: "◉" },
+  ];
 
   return (
     <nav className="primary-navigation" aria-label="Primary navigation">
-      <button
-        className={active === "overview" ? "nav-item nav-item-active" : "nav-item"}
-        onClick={() => onNavigate("overview")}
-        type="button"
-        aria-current={active === "overview" ? "page" : undefined}
-      >
-        <span className="nav-icon" aria-hidden="true">⌂</span>
-        <span>Overview</span>
-      </button>
-      <div className="nav-group">
+      {items.map((item) => (
         <button
-          className={franchiseActive ? "nav-item nav-item-active" : "nav-item"}
-          onClick={() => onNavigate("franchise")}
+          key={item.id}
+          className={active === item.id ? "nav-item nav-item-active" : "nav-item"}
+          onClick={() => onNavigate(item.id)}
           type="button"
-          aria-current={active === "franchise" ? "page" : undefined}
+          aria-current={active === item.id ? "page" : undefined}
+          title={item.label}
         >
-          <span className="nav-icon" aria-hidden="true">▦</span>
-          <span>Franchise HQ</span>
+          <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+          <span className="nav-label">{item.label}</span>
         </button>
-        <button
-          className={active === "stadium" ? "nav-item nav-subitem nav-item-active" : "nav-item nav-subitem"}
-          onClick={() => onNavigate("stadium")}
-          type="button"
-          aria-current={active === "stadium" ? "page" : undefined}
-        >
-          <span className="nav-subitem-marker" aria-hidden="true">↳</span>
-          <span>Stadium</span>
-        </button>
-        <button
-          className={active === "drl" ? "nav-item nav-subitem nav-item-active" : "nav-item nav-subitem"}
-          onClick={() => onNavigate("drl")}
-          type="button"
-          aria-current={active === "drl" ? "page" : undefined}
-        >
-          <span className="nav-subitem-marker" aria-hidden="true">↳</span>
-          <span>Digital Rugby League</span>
-        </button>
-      </div>
-      <button
-        className={active === "account" ? "nav-item nav-item-active" : "nav-item"}
-        onClick={() => onNavigate("account")}
-        type="button"
-        aria-current={active === "account" ? "page" : undefined}
-      >
-        <span className="nav-icon" aria-hidden="true">◉</span>
-        <span>Account</span>
-      </button>
+      ))}
     </nav>
   );
 }

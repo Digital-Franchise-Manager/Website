@@ -6,3 +6,89 @@
 .drl-workspace-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(16px,4vw,58px)}.drl-workspace-actions .back-link{margin-left:0}.drl-workspace-actions .secondary-action{margin-top:18px}@media(max-width:560px){.drl-workspace-actions{padding:0 16px}.drl-workspace-actions .secondary-action{width:auto}}
 
 .cl-priority{text-transform:uppercase;font-weight:850;letter-spacing:.45px}.cl-priority-critical{color:#fff;border-bottom:1px solid var(--lime)}.cl-priority-high{color:var(--lime)}.cl-priority-normal{color:#89958b}
+
+/* DFM shared-shell refinements for Coaches Lounge */
+.cl-page { padding-top: 28px; }
+.cl-layout { grid-template-columns: minmax(210px, 250px) minmax(0,1fr); gap: 14px; }
+.cl-sidebar, .cl-content {
+  border-color: var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+.cl-sidebar { padding: 16px; }
+.cl-sidebar-heading { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.cl-nav, .cl-competition {
+  min-height: 40px;
+  border-color: transparent;
+  border-radius: var(--radius-sm);
+  color: #c4cec6;
+  background: transparent;
+  font-size: 12px;
+}
+.cl-nav:hover, .cl-competition:hover { background: var(--surface-hover); }
+.cl-nav.active, .cl-competition.active {
+  border-color: rgba(165,230,53,.18);
+  color: var(--lime);
+  background: rgba(165,230,53,.07);
+}
+.cl-content { min-width: 0; padding: 18px; }
+.cl-toolbar { gap: 14px; padding-bottom: 15px; border-color: var(--line); }
+.cl-toolbar h3 { color: var(--white); font-size: 17px; }
+.cl-search input {
+  min-height: 40px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  background: var(--surface-deep);
+}
+.cl-category-tabs { gap: 5px; }
+.cl-category-tabs button {
+  min-height: 34px;
+  border-color: var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface-deep);
+  font-size: 10px;
+}
+.cl-category-tabs button.active { border-color: rgba(165,230,53,.3); color: var(--lime); background: rgba(165,230,53,.07); }
+.cl-message {
+  border-color: var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-deep);
+}
+.cl-message:hover, .cl-message.selected { border-color: rgba(165,230,53,.25); background: var(--surface-hover); }
+.cl-message.unread { border-left-color: var(--lime); }
+.cl-message-open { padding: 15px; }
+.cl-sender, .cl-message-open > strong { color: var(--white); font-size: 12px; }
+.cl-message-open > p { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.cl-message-meta { color: var(--muted); font-size: 10px; }
+.cl-status, .cl-priority { font-size: 9px; }
+.cl-message-actions button, .cl-archive {
+  min-height: 34px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: #dce6de;
+  background: var(--surface-raised);
+  font-size: 10px;
+}
+.cl-empty { border-color: var(--line); border-radius: var(--radius-md); background: rgba(255,255,255,.015); }
+.cl-empty h3 { color: var(--white); }
+.cl-empty p, .cl-empty-small { color: var(--muted); font-size: 11px; }
+.cl-error { border-radius: var(--radius-sm); }
+@media (max-width: 900px) {
+  .cl-layout { grid-template-columns: 1fr; }
+  .cl-sidebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .cl-sidebar-heading { flex-basis: 100%; }
+  .cl-sidebar-spaced { margin-top: 8px; }
+  .cl-content { padding: 14px; }
+}
+@media (max-width: 520px) {
+  .cl-page { padding-top: 16px; }
+  .cl-toolbar { align-items: stretch; flex-direction: column; }
+  .cl-search, .cl-search input { width: 100%; }
+  .cl-category-tabs { display: flex; overflow-x: auto; padding-bottom: 4px; }
+  .cl-category-tabs button { flex: 0 0 auto; }
+  .cl-message-open { padding: 12px; }
+  .cl-message-meta { flex-wrap: wrap; gap: 7px; }
+  .cl-message-actions { flex-wrap: wrap; }
+}

@@ -1,4 +1,5 @@
 import type { FranchiseProfileProps } from "./franchise.types";
+import { StatusPill } from "../../components/ui/Primitives";
 
 export default function FranchiseProfile({ franchise, onEdit }: FranchiseProfileProps) {
   const initials = `${franchise.primaryName} ${franchise.secondaryName}`
@@ -14,7 +15,7 @@ export default function FranchiseProfile({ franchise, onEdit }: FranchiseProfile
           <p className="eyebrow">FRANCHISE PROFILE</p>
           <h2 id="franchise-profile-title">Your organisation preview</h2>
         </div>
-        <span className="state-label">Unsaved preview</span>
+        <StatusPill tone="preview">Unsaved Preview</StatusPill>
       </div>
 
       <div className="franchise-profile-panel">

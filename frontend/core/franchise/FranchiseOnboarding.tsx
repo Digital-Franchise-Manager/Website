@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { FranchiseIdentityInput } from "./franchise.types";
+import { StatusPill } from "../../components/ui/Primitives";
 
 type Props = {
   onCreate: (identity: FranchiseIdentityInput) => void;
@@ -67,7 +68,7 @@ export default function FranchiseOnboarding({ onCreate }: Props) {
           <p className="eyebrow">FRANCHISE REGISTRATION</p>
           <h2 id="franchise-create-title">Establish your franchise</h2>
         </div>
-        <span className="state-label">M2 preview</span>
+        <StatusPill tone="preview">Local Preview · M2</StatusPill>
       </div>
 
       <div className="franchise-form-panel">
