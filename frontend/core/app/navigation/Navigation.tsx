@@ -1,7 +1,7 @@
 export type SectionId = "overview" | "franchise" | "stadium" | "drl" | "account";
 
 type Props = {
-  active: SectionId;
+  active: SectionId | null;
   onNavigate: (section: SectionId) => void;
 };
 
