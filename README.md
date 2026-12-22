@@ -32,7 +32,11 @@ The DML engine test suite uses Node's built-in test runner and compiles the back
 
 ## Architecture
 
-See [docs/architecture/repository-structure.md](docs/architecture/repository-structure.md) for the canonical domain boundaries and delivery sequence.
+See [DFM Website Architecture Specification v3.0](docs/architecture/DFM-V3-ARCHITECTURE-BASELINE.md) for the Project Owner's canonical architecture baseline, [the ADR register](docs/architecture/DFM-V3-DECISION-REGISTER.md) for confirmed decisions and implementation gates, and [the delivery roadmap](docs/architecture/DFM-V3-DELIVERY-ROADMAP.md) for the five-phase implementation sequence. The [repository structure guide](docs/architecture/repository-structure.md) remains the code-organisation reference.
+
+## DFM v3.0 architecture baseline
+
+The target ecosystem has eight areas, 19 Franchise HQ modules, eight Stadium Management modules, separate DRL Classic and Draft competition domains, and eight global utilities. Workforce is unified at `/hq/workforce`; System Administration is integrated at `/hq/administration`. The application shell currently exposes only implemented top-level workspaces; other specified routes remain explicitly marked as not implemented until their server-backed workflows and permissions are delivered.
 
 ## Security and project constraints
 
