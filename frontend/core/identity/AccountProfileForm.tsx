@@ -13,7 +13,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
   const [firstName, setFirstName] = useState(nameParts.length > 1 ? nameParts[0] : "");
   const [lastName, setLastName] = useState(nameParts.length > 1 ? nameParts.slice(1).join(" ") : "");
   const [postcode, setPostcode] = useState(typeof metadata.postcode === "string" ? metadata.postcode : "");
-  const dateOfBirth = typeof metadata.date_of_birth === "string" ? metadata.date_of_birth : "";
+  const [dateOfBirth, setDateOfBirth] = useState(typeof metadata.date_of_birth === "string" ? metadata.date_of_birth : "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,7 +27,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         : "Enter a valid four-digit Australian postcode.");
       return;
     }
-    if (!supabase) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOfBirth) || !Number.isFinite(new Date(dateOfBirth + "T00:00:00.000Z").getTime()) || new Date(dateOfBirth + "T00:00:00.000Z").toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10)) {\n      setError("Enter a valid date of birth that is not in the future.");\n      return;\n    }\n    if (!supabase) {
       setError("Account services are not configured.");
       return;
     }
@@ -69,7 +69,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         <label htmlFor="profile-last-name">Last name</label>
         <input id="profile-last-name" value={lastName} onChange={(event) => setLastName(event.target.value)}
           autoComplete="family-name" maxLength={60} required />
-        <label htmlFor="profile-postcode">Australian postcode</label>
+        <label htmlFor="profile-date-of-birth">Date of birth</label>\n        <input id="profile-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} max={new Date().toISOString().slice(0, 10)} required />\n        <label htmlFor="profile-postcode">Australian postcode</label>
         <input id="profile-postcode" inputMode="numeric" autoComplete="postal-code" value={postcode}
           onChange={(event) => setPostcode(event.target.value.replace(/\D/g, "").slice(0, 4))}
           maxLength={4} minLength={4} required />
