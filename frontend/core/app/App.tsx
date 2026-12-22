@@ -39,7 +39,7 @@ const contextLabels: Record<AppSection, string> = {
   overview: "PLATFORM OVERVIEW",
   franchise: "HQ TREASURY",
   stadium: "STADIUM FINANCES",
-  drl: "MODE CONTEXT",
+  drl: "CHOOSE COMPETITION MODE",
   account: "ACCOUNT",
   coaches: "MESSAGES",
 };
@@ -48,6 +48,7 @@ function AuthenticatedWorkspace() {
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
   const [activeSection, setActiveSection] = useState<AppSection>(() => sectionFromPath(window.location.pathname || "/") ?? "overview");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
 
   function navigate(section: AppSection) {
     const nextPath = sectionPaths[section];
@@ -67,6 +68,12 @@ function AuthenticatedWorkspace() {
   }, []);
 
   const routeImplemented = sectionFromPath(activePath) !== null;
+  const activeContext = activeSection === "drl"
+    ? drlView === "classic" ? "CLASSIC BANK · LOCAL PREVIEW"
+      : drlView === "draft" ? "DRAFT ALLOCATION · NO BANK"
+        : drlView === "recruitment" ? "DRL RECRUITMENT"
+          : contextLabels.drl
+    : contextLabels[activeSection];
   const breadcrumb = activeSection === "stadium"
     ? "Franchise HQ / Stadium"
     : activeSection === "coaches"
@@ -81,7 +88,7 @@ function AuthenticatedWorkspace() {
           <span className="brand-name">DIGITAL FRANCHISE MANAGER</span>
         </button>
         <div className="sidebar-label">WORKSPACES</div>
-        <Navigation active={activeSection === "coaches" ? "overview" : activeSection} onNavigate={navigate} />
+        <Navigation active={activeSection === "coaches" ? null : activeSection} onNavigate={navigate} />
         <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
       </aside>
 
@@ -98,7 +105,7 @@ function AuthenticatedWorkspace() {
           </div>
           <div className="topbar-meta">
             <span className="environment-label">LOCAL PREVIEW</span>
-            <span className="context-label"><span className="context-indicator" />{contextLabels[activeSection]}</span>
+            <span className="context-label"><span className="context-indicator" />{activeContext}</span>
             <button className={activeSection === "coaches" ? "topbar-inbox active" : "topbar-inbox"} type="button" onClick={() => navigate("coaches")} aria-label="Open Coaches Lounge">Inbox</button>
             <button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button>
           </div>
@@ -173,7 +180,7 @@ function AuthenticatedWorkspace() {
         ) : null}
 
         {routeImplemented && activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
-        {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} /> : null}
+        {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
         {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}
         {routeImplemented && activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
         {routeImplemented && activeSection === "coaches" ? <CoachesLounge /> : null}
