@@ -1,13 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { supabase } from "./supabase.client";
+import { useAuth } from "./AuthProvider";
 import { validateAccountProfileInput } from "./profile.validation";
 
 type Props = { onProvisioned: () => void };
 
 export default function AccountProfileForm({ onProvisioned }: Props) {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [postcode, setPostcode] = useState("");
+  const { user } = useAuth();
+  const metadata = user?.user_metadata ?? {};
+  const fullName = typeof metadata.full_name === "string" ? metadata.full_name.trim().replace(/\s+/gu, " ") : "";
+  const nameParts = fullName.split(" ");
+  const [firstName, setFirstName] = useState(nameParts.length > 1 ? nameParts[0] : "");
+  const [lastName, setLastName] = useState(nameParts.length > 1 ? nameParts.slice(1).join(" ") : "");
+  const [postcode, setPostcode] = useState(typeof metadata.postcode === "string" ? metadata.postcode : "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -52,9 +57,10 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
       <p className="eyebrow">ACCOUNT PROFILE</p>
       <h2 id="profile-setup-title">Complete your DFM profile</h2>
       <p className="auth-description">
-        Enter your account details to establish your private DFM profile. Your profile is linked to your authenticated account; you cannot choose or submit another user's account ID.
+        Review your registration details to establish your private DFM profile. Your profile is linked to your authenticated account; you cannot choose or submit another user's account ID.
       </p>
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
+        <p className="field-help">Date of birth is collected during registration but is not stored in the DFM profile because the current database schema has no date-of-birth field.</p>
         <label htmlFor="profile-first-name">First name</label>
         <input id="profile-first-name" value={firstName} onChange={(event) => setFirstName(event.target.value)}
           autoComplete="given-name" maxLength={60} required />
