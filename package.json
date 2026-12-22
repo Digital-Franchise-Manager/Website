@@ -12,7 +12,7 @@
     "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
     "typecheck:backend": "tsc --noEmit -p backend/tsconfig.json",
     "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
-    "test:engines": "tsc -p backend/tsconfig.json && node -e \"require('node:fs').writeFileSync('backend/dist/package.json', JSON.stringify({type:'commonjs'}))\" && node --test tests/engines/dml.test.mjs tests/engines/franchise-progression-engine.test.mjs tests/engines/draft-trades-engine.test.mjs tests/engines/draft-pick-execution.test.mjs tests/engines/draft-roster-engine.test.mjs",
+    "test:engines": "tsc -p backend/tsconfig.json && node -e \"require('node:fs').writeFileSync('backend/dist/package.json', JSON.stringify({type:'commonjs'}))\" && node --test tests/engines/dml.test.mjs tests/engines/franchise-progression-engine.test.mjs tests/engines/draft-trades-engine.test.mjs tests/engines/draft-pick-execution.test.mjs tests/engines/draft-roster-engine.test.mjs tests/engines/draft-roster-service.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts",
     "test:security": "node --test tests/security/*.test.mjs"
   },
