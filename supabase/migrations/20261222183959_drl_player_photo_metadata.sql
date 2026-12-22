@@ -9,6 +9,6 @@ create index if not exists drl_players_photo_source_idx
   where photo_url is not null;
 
 comment on column public.drl_players.photo_url is
-  'Official public NRL profile image URL; source image is hosted by NRL/Stats Perform.';
+  'Official public NRL or club-hosted player profile image URL; source image remains hosted by its publisher.';
 comment on column public.drl_players.profile_url is
   'Official public NRL player profile page URL.';
