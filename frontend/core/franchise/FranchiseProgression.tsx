@@ -86,6 +86,13 @@ export default function FranchiseProgression() {
         <button type="button" disabled={!isProgressionActionAvailable(view, "club-president")} onClick={() => run(() => promoteClubPresident(view))}>{state.clubPresidentPromoted ? "Club President appointed" : "Promote Club Administrator"}</button>
       </div>
       <div className="progression-panel">
+        <h3>Rank 5 — Franchise HQ milestone</h3>
+        <p>Franchise HQ becomes available at Development Rank 5, after the Office HQ has been upgraded to LVL 5. Purchasing this upgrade replaces the Large Office HQ with the Small Franchise HQ Tower.</p>
+        <div className="progression-actions">
+          <button type="button" disabled={previewRank < 5 || !state.officeHqPurchased || state.properties.find((item) => item.id === "headquarters")?.level !== 5 || state.franchiseHqPurchased} onClick={() => run(() => purchaseFranchiseHqUpgrade(view))}>{state.franchiseHqPurchased ? "Franchise HQ unlocked" : "Unlock Franchise HQ (Rank 5)"}</button>
+        </div>
+      </div>
+      <div className="progression-panel">
         <h3>Building Designer — Pub redevelopment</h3>
         <p>Requires an owned Pub, Office HQ and hired Building Developer. Choose how the Pub site becomes a Leagues Club.</p>
         <div className="progression-actions">{(["replace", "add", "join-on"] as PubRedevelopment[]).map((option) => <button key={option} type="button" disabled={pub.status !== "owned" || !state.officeHqPurchased || !state.buildingDeveloperHired} onClick={() => run(() => redevelopPub(view, option, option === "join-on"))}>{option === "replace" ? "Replace" : option === "add" ? "Add" : "Join On"}</button>)}</div>
