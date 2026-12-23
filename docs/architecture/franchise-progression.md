@@ -46,7 +46,7 @@ Pub-to-Leagues-Club redevelopment requires an owned Pub, an Office HQ and a hire
 
 Motel-to-Luxury-Hotel redevelopment also requires an Office HQ and a hired Building Developer.
 
-## Stadium request and acquisition
+## User Rank 5 — Franchise HQ milestone\n\nRank 5 unlocks the Franchise HQ upgrade, provided the franchise already owns a Franchise Office and has progressed it to HQ level 5 (Large Office HQ). Purchasing the upgrade replaces the Large Office HQ with a Small Franchise HQ Tower at HQ level 6. The final Large Franchise HQ Tower remains the level 7 maximum. Rank 5 does not automatically upgrade the building; the eligible upgrade must be explicitly purchased.\n\nThe progression engine rejects Franchise HQ acquisition below Rank 5, without an Office HQ, or before the Large Office HQ stage. It also prevents progression beyond HQ level 5 until the Rank 5 Franchise HQ upgrade has been purchased.\n\n## Stadium request and acquisition
 
 The Stadium is not immediately owned when the Office HQ milestone is reached. At Rank 3 with an owned Office HQ, the franchise can submit a Stadium request. The request has separate pending, approved, rejected and completed states. Only an approved request can proceed to acquisition completion; only completion changes the Stadium to owned and creates its precinct ownership pin. Rejected requests may be resubmitted. The frontend's approval/rejection controls are simulation controls only; production approval must be performed by an authorised server-side role.
 
