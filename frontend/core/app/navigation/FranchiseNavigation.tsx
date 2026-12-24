@@ -2,7 +2,8 @@ import type { FranchiseNavigationItem } from "./navigation.types";
 
 const items: readonly FranchiseNavigationItem[] = [
   { id: "overview", label: "Franchise overview", description: "Identity, rank and operations" },
-  { id: "stadium", label: "Stadium & facilities", description: "Home ground and precinct assets" },\n  { id: "workforce", label: "Workforce", description: "Recruitment, staff and payroll" }
+  { id: "stadium", label: "Stadium & facilities", description: "Home ground and precinct assets" },
+  { id: "workforce", label: "Workforce", description: "Recruitment, staff and payroll" }
 ];
 
 export default function FranchiseNavigation({ active, onNavigate }: {
