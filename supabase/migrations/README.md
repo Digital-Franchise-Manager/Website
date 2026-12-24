@@ -2,16 +2,16 @@
 
 ## Production safety
 
-This directory records the hosted migration ledger and repository source evidence. It does not claim that the original SQL for every hosted migration has been recovered. The production project was inspected read-only for this recovery work. No migration was applied, repaired, replayed, or modified.
+This directory records the hosted migration ledger and repository source evidence. It does not claim that the original SQL for every hosted migration has been recovered. Production was inspected read-only for this assessment. No migration was applied, repaired, replayed, or modified.
 
 ## Recovery outcome — 2026-12-24
 
-The user confirmed that the original authoring environment and original backups for the first nine hosted migrations are not available. Those nine original SQL files were not found in the six current repository branches inspected.
+The original authoring environment and original backups for the first nine hosted migrations are not available. Those nine original SQL files were not found in the six repository branches inspected.
 
 The hosted ledger contains 20 entries:
 - 9 entries have no recovered original SQL;
 - 8 entries have version-mismatched repository candidates;
-- 3 entries have filename-version-matched candidates, but their Git commits are later than the hosted ledger timestamps;
+- 3 entries have filename-version-matched candidates, but their relevant Git commits are later than the hosted ledger timestamps;
 - 0 candidate files have been proven equivalent to the SQL originally applied in production.
 
 Do not treat a filename match, migration name, or nearby Git timestamp as proof of SQL equivalence. Do not synthesize historical SQL from the current schema or rename candidates to force migration-ledger alignment.
@@ -22,16 +22,34 @@ Do not treat a filename match, migration name, or nearby Git timestamp as proof 
 - Recovery and validation controls: [migration-validation-procedure.md](../../docs/architecture/migration-validation-procedure.md)
 - Machine-readable hosted ledger and evidence counts: [hosted-manifest.json](./hosted-manifest.json)
 
-## Safe reconciliation rule
+## Evidence categories
 
-1. Preserve recovered originals unchanged and document provenance/checksums if trustworthy source becomes available.
+Keep these evidence types distinct:
+
+1. **Hosted ledger evidence** — a version/name entry reported by the Supabase migration ledger at a stated capture time.
+2. **Recovered source evidence** — original SQL recovered from its authoring environment or a trusted backup and matched to the ledger version and name.
+3. **Repository migration evidence** — SQL committed under `supabase/migrations/`; file presence does not prove application to any environment.
+4. **Live schema evidence** — a separately captured read-only catalog/schema inspection with its own timestamp and scope.
+5. **Deployment evidence** — a separately verified migration execution record for a named environment.
+
+The manifest is a historical snapshot captured on 2026-12-24, not a live status feed. Candidate source availability is not proof of historical equivalence or checksum verification.
+
+## Safe reconciliation procedure
+
+1. Preserve recovered originals unchanged and document provenance and cryptographic checksums if trustworthy source becomes available.
 2. Compare candidate SQL with original deployed SQL; record differences and reviewer decisions.
-3. Validate only in a disposable, $0-cost local PostgreSQL/Supabase-compatible environment.
-4. Do not change the hosted migration ledger or production schema as a documentation task.
-5. Require a separate reviewed plan and explicit approval before any production migration, baseline, or ledger operation.
+3. Review SQL against separately obtained live catalog and object-definition evidence.
+4. Identify dependencies, grants, RLS policies, triggers, functions, data transformations and ordering assumptions.
+5. Validate only in a disposable, $0-cost local PostgreSQL/Supabase-compatible environment.
+6. Do not change the hosted migration ledger or production schema as a documentation task.
+7. Require a separate reviewed plan and explicit Project Owner approval before any production migration, baseline, or ledger operation.
+
+Do not create synthetic historical migrations from current schema definitions. Do not replay recovered historical migrations against production as part of reconciliation.
+
+## Future migration requirements
+
+Every new migration must use a unique timestamped version and descriptive lowercase name; be reviewed for ownership, RLS, grants, indexes, constraints, triggers and retention; include relevant positive and negative security tests; preserve posted financial and audit history; include a forward-fix/rollback or containment plan; and be checked against the $0 AUD budget and free-tier constraints.
 
 ## Branch integration
 
-The earlier `stage-1/batch-1-documentation-reconciliation` branch diverged from current `main`. Do not merge or rebase it without a separate branch comparison and explicit approval. This recovery documentation is prepared from current `main` on a separate branch.
-
-Production remains read-only. This documentation does not authorize deployment, Cloudflare changes, Supabase changes, or pull-request merging.
+This reconciliation preserves the evidence captured in the migration recovery matrix and validation procedure. It does not authorise production changes, deployment, Cloudflare changes, Supabase changes, or pull-request merging.
