@@ -20,14 +20,13 @@ export class ClassicLeagueService {
   }
 
   async addMember(leagueId: string, member: LeagueMember): Promise<void> {
-    const actorId = await this.repository.getCurrentUserId();
+    await this.repository.getCurrentUserId();
     if (member.userId !== member.franchiseId) {
       throw new Error("A Classic membership must reference the user's own franchise");
     }
     const current = await this.repository.listMembers(leagueId);
     const next = addClassicMember(current, { ...member, leagueId });
     await this.repository.addMember(next[next.length - 1]);
-    void actorId;
   }
 
   async changeRole(leagueId: string, targetId: string, role: LeagueMember["role"]): Promise<void> {
