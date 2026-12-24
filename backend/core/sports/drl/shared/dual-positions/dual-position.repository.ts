@@ -14,7 +14,7 @@ export interface DppDecisionInput {
   readonly decision: Exclude<DppClassificationDecision, "PENDING">;
   readonly reviewerId: string;
   readonly reviewedAt: string;
-  readonly reviewNote: string;
+  readonly reviewNote: string | null;
 }
 
 /**
