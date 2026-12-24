@@ -51,19 +51,18 @@ from pg_policies
 where schemaname = 'storage'
 order by tablename, policyname;
 
--- 5. Foreign-key definitions and referencing-side index candidates.
+-- 5. Foreign-key definitions and available indexes for manual coverage review.
 select
   con.conrelid::regclass as referencing_table,
   con.conname as constraint_name,
   pg_get_constraintdef(con.oid) as definition,
   coalesce((
-    select string_agg(i.indexrelid::regclass::text, ', ' order by i.indexrelid::regclass::text)
+    select string_agg(pg_get_indexdef(i.indexrelid), E'\n' order by i.indexrelid::regclass::text)
     from pg_index i
     where i.indrelid = con.conrelid
       and i.indisvalid
       and i.indisready
-      and (i.indkey::smallint[])[0:cardinality(con.conkey)-1] = con.conkey
-  ), '') as matching_leading_column_indexes
+  ), '') as table_indexes_for_manual_coverage_review
 from pg_constraint con
 where con.contype = 'f'
   and con.connamespace = 'public'::regnamespace
