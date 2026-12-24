@@ -127,3 +127,17 @@ Before work in any phase:
 - [ ] Mobile accessibility and safe-area impacts are checked.
 - [ ] Database changes include reconciliation, verification and rollback/forward-fix plan.
 - [ ] Deployment status is reported only with environment-specific evidence.
+
+
+## Phase 1 architecture-stabilisation work
+
+Before treating Phase 1 as complete, record evidence for the following foundation controls:
+
+- Maintain the canonical ownership map for `backend/`, `frontend/`, `database/` and `test/`, including current transitional roots and tooling exceptions.
+- Reconcile Supabase migration history by distinguishing hosted ledger entries, recovered original SQL, current repository migrations and verified deployment state.
+- Do not fabricate missing historical migration SQL or infer production deployment from file presence.
+- Assign one authoritative owner and execution path to each operation implemented across Cloudflare Workers and Supabase Edge Functions; do not duplicate business rules between runtimes.
+- Align CI and repository governance with the documented structure without moving paths until a separate migration plan is approved.
+- Verify branch protection and deployment environment controls from repository settings; do not infer enforcement from workflow YAML alone.
+
+The canonical current-to-target path mapping is documented in `docs/architecture/repository-structure.md`. These documentation controls do not themselves constitute code migration, database reconciliation or production deployment.

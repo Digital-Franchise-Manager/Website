@@ -270,3 +270,12 @@ All future engineering PRs, database migrations, API contracts and UI modules mu
 ## Appendix — implementation status
 
 The current repository is an M0 foundation, not a complete implementation of this specification. Existing React workspace selection is state-based; the target route hierarchy and full module inventory are not yet implemented. Existing screens may be previews or local-state foundations. Supabase migrations in the repository do not prove production application. CI, live JARVIS schema, Cloudflare bindings, domain routing, provider permissions and deployment status must be verified independently before claiming operational readiness.
+
+
+## 18. Repository structure and implementation boundaries
+
+The principal engineering domains are `backend/`, `frontend/`, `database/` and `test/`. The current repository does not yet exactly match that target: `supabase/` is the platform-specific database implementation tree, `tests/` is the existing test tree, and `packages/` contains shared contracts. `.github/`, `docs/`, root package manifests and `wrangler.jsonc` are documented tooling or governance exceptions.
+
+This is an ownership mapping, not a claim that `database/` or `test/` currently exists. Do not move, rename or delete existing paths as part of documentation alignment. Any physical restructuring requires a separately approved plan covering imports, package scripts, CI, Supabase CLI discovery, Worker configuration, deployment paths and rollback/forward-fix verification. See `docs/architecture/repository-structure.md`.
+
+Supabase Edge Functions and Cloudflare Workers are execution adapters, not separate owners of duplicated business rules. Assign one authoritative implementation to each operation and use versioned contracts at runtime boundaries.
