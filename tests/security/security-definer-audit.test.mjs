@@ -34,7 +34,7 @@ test("security-definer audit surfaces authentication references for manual revie
 
 test("foreign-key audit reports candidate leading-column indexes", () => {
   assert.match(auditSql, /pg_index/);
-  assert.match(auditSql, /matching_leading_column_indexes/);
+  assert.match(auditSql, /table_indexes_for_manual_coverage_review/);
 });
 
 test("security audit SQL remains read-only and does not alter production objects", () => {
