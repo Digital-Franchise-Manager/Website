@@ -14,8 +14,8 @@ test("Classic membership has isolated persistence tables", () => {
 });
 
 test("membership uniqueness and one active owner are database enforced", () => {
-  assert.match(migration, /unique \\(league_id, user_id\\)/);
-  assert.match(migration, /unique \\(league_id, franchise_id\\)/);
+  assert.match(migration, /unique \(league_id, user_id\)/);
+  assert.match(migration, /unique \(league_id, franchise_id\)/);
   assert.match(migration, /where membership_role = 'owner' and status = 'active'/);
 });
 
