@@ -2,35 +2,30 @@
 
 ## Production safety
 
-This directory is a source-control record of the hosted migration ledger, not a claim that the original SQL has been recovered. The production project was inspected read-only. No migration was applied, repaired, replayed, or modified as part of this work.
+This directory records the hosted migration ledger and the repository's available SQL sources. The connected production project was inspected read-only. No production migration was applied, repaired, replayed, or modified during this reconciliation.
 
 ## Hosted migration ledger
 
-The following nine migrations were reported by the connected production project's migration ledger, in ascending order:
+The connected production ledger contains 20 entries, listed in ascending version order in [hosted-manifest.json](./hosted-manifest.json).
 
-| Version | Migration name | Source status |
-|---|---|---|
-| 20261215181715 | dfm_account_profiles | Original SQL not present in this repository |
-| 20261215181723 | restrict_automatic_rls_function_execution | Original SQL not present in this repository |
-| 20261216012346 | dfm_franchise_onboarding | Original SQL not present in this repository |
-| 20261216012350 | dfm_logo_storage | Original SQL not present in this repository |
-| 20261216012354 | dfm_franchise_security_optional | Original SQL not present in this repository |
-| 20261216012359 | dfm_home_ground_selection | Original SQL not present in this repository |
-| 20261216012736 | dfm_logo_design_engine | Original SQL not present in this repository |
-| 20261216023015 | dfm_logo_design_questionnaire_v2 | Original SQL not present in this repository |
-| 20261216084843 | dfm_franchise_hq_gameplay_20261216 | Original SQL not present in this repository |
+- **9 hosted migrations:** original SQL is not present in this repository.
+- **11 hosted migrations:** a correspondingly named SQL source is present in this repository.
+- **3 additional repository migration files:** their names do not appear in the hosted ledger and they are recorded separately as not present in the hosted ledger.
 
-Machine-readable ledger: [hosted-manifest.json](./hosted-manifest.json).
+A matching name is not proof that the repository file is byte-for-byte identical to the SQL applied in production. The manifest therefore records source availability, not historical equivalence or checksum verification.
 
 ## Reconciliation rule
 
-Do not create synthetic migration files using current schema definitions and label them as the original migrations. A schema snapshot is not equivalent to the historical sequence: it can omit migration-time data transformations, grants, trigger ordering, extension assumptions, and intermediate states.
+Do not create synthetic migration files from current schema definitions and label them as original migrations. A schema snapshot is not equivalent to the historical sequence: it can omit migration-time data transformations, grants, trigger ordering, extension assumptions, and intermediate states.
 
-Recover the original SQL from the original authoring environment or a trusted backup, then:
-1. compare each file's version and name with the hosted ledger;
-2. review its SQL against the live catalog and object definitions;
-3. checksum and preserve the recovered originals;
-4. validate replay on a disposable, $0-cost local PostgreSQL/Supabase-compatible environment;
-5. only then establish a source-controlled baseline strategy.
+For each hosted migration whose original SQL is missing:
+1. recover the original SQL from its authoring environment or a trusted backup;
+2. compare the version and name with the hosted ledger;
+3. review the SQL against the live catalog and object definitions;
+4. checksum and preserve the recovered original;
+5. validate replay in a disposable, $0-cost local PostgreSQL/Supabase-compatible environment;
+6. establish a source-controlled baseline only after the preceding checks.
+
+For files already present, verify the exact applied SQL using a trusted deployment artifact or checksum before treating them as canonical history.
 
 Production remains read-only until a separately approved migration plan exists.
