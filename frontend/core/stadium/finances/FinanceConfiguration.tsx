@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import DfmIcon, { type DfmIconName } from '../../../components/ui/DfmIcon';
 import {
   STADIUM_FINANCE_CONTROLS,
   STADIUM_FINANCE_DOMAINS,
@@ -25,7 +26,7 @@ export default function FinanceConfiguration({ onSelect }: FinanceConfigurationP
           <b>Ledger not connected</b>
           <small>Stadium financial records are not configured. No balances, budget figures, income, expenditure or forecasts are being represented as real.</small>
         </div>
-        <span className="finance-readiness-icon" aria-hidden="true">$</span>
+        <span className="finance-readiness-icon"><DfmIcon name="finance" size={26} /></span>
       </section>
 
       <div className="finance-metrics">
@@ -63,6 +64,7 @@ export default function FinanceConfiguration({ onSelect }: FinanceConfigurationP
         <div className="finance-domain-grid">
           {visibleDomains.map((domain, index) => (
             <button type="button" className="finance-domain-card" key={domain.id} onClick={() => onSelect(domain.title)}>
+              <span className="finance-domain-icon"><DfmIcon name={financeIconFor(domain.id)} size={24} /></span>
               <span className="finance-domain-index">0{index + 1}</span>
               <b>{domain.title}</b>
               <small>{domain.description}</small>
@@ -79,7 +81,7 @@ export default function FinanceConfiguration({ onSelect }: FinanceConfigurationP
           <span>{STADIUM_FINANCE_RECORDS.length} RECORDS</span>
         </div>
         <div className="finance-empty-state">
-          <span aria-hidden="true">▤</span>
+          <span className="finance-empty-icon"><DfmIcon name="finance" size={25} /></span>
           <b>No financial records connected</b>
           <small>Budget entries, income, expenditure, maintenance costs and capital acquisitions will appear here only after a secure, server-authoritative ledger integration is approved.</small>
         </div>
@@ -107,6 +109,14 @@ export default function FinanceConfiguration({ onSelect }: FinanceConfigurationP
       </div>
     </div>
   );
+}
+
+function financeIconFor(id: string): DfmIconName {
+  const icons: Record<string, DfmIconName> = {
+    "operating-budget": "finance", revenue: "shopping-cart", "operating-expenditure": "asset",
+    "maintenance-expenditure": "maintenance", "asset-acquisition": "stadium", reporting: "scoreboard",
+  };
+  return icons[id] ?? "finance";
 }
 
 function Metric({ label, value, note }: { label: string; value: string; note: string }) {
