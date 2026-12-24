@@ -118,3 +118,12 @@ Do not add a local Supabase stack or replay the current migration directory as i
 ### Remaining gate
 
 A trustworthy DBSEC integration suite requires a verified, reproducible schema baseline and a free isolated runtime with Supabase Auth semantics. The schema baseline must be reconstructed from verified original migration sources or an approved schema-only export whose provenance is documented. Until then, only existing source-contract tests can be run, and DBSEC-01 through DBSEC-10 remain **blocked / not executed**.
+
+
+## 10. Verified live catalog baseline (2026-12-25)
+
+A fresh read-only check confirmed the hosted migration ledger still reports the same 20 version/name entries captured in the migration manifest. The current live public catalog inventory reports 36 base tables, 285 columns, 413 table constraints, 25 RLS policies and 31 routines; RLS is enabled on all 36 public tables. No public table has FORCE ROW LEVEL SECURITY enabled.
+
+Deterministic catalog fingerprints and the detailed limitations are recorded in [verified-database-schema-baseline.md](./verified-database-schema-baseline.md). This is a structural inventory, not a full schema-only export and not enough to recreate the database. Nine original migration sources remain unrecovered; all eleven candidate sources remain unverified. The current default Supabase branch still reports `MIGRATIONS_FAILED`, and no free isolated PostgreSQL/Supabase Auth runtime has been established.
+
+**Result:** the schema inventory has been refreshed, but the schema-provenance gate is still **NOT SATISFIED**. DBSEC-01 through DBSEC-10 remain **blocked / not executed**. Do not treat this catalog snapshot as authority to replay migrations or run security tests against production.
