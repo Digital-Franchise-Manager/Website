@@ -17,7 +17,7 @@ export function createClassicLeague(league: LeagueRecord, owner: LeagueMember) {
 export function addClassicMember(members: readonly LeagueMember[], member: LeagueMember) {
   if (
     !member.leagueId.trim() || !member.userId.trim() || !member.franchiseId.trim() ||
-    member.status !== "active" ||
+    member.status !== "active" || member.role === "owner" ||
     members.some(existing => existing.leagueId === member.leagueId && existing.status === "active" &&
       (existing.userId === member.userId || existing.franchiseId === member.franchiseId))
   ) throw new Error("Duplicate or invalid membership");
