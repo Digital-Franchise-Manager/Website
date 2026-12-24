@@ -1,6 +1,9 @@
 export type PositionEligibilityMode = "single" | "dual" | "none";
 export type DppClassificationDecision = "PENDING" | "APPROVED" | "REJECTED";
 
+/** Canonical primary-position assignments keyed by DFM player ID. */
+export type PrimaryPositionByPlayerId = Readonly<Record<string, string>>;
+
 export interface DualPositionResult {
   readonly playerId: string;
   readonly asOf: string;
