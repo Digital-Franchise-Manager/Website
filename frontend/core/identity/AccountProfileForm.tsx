@@ -28,8 +28,8 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
       return;
     }
     const dob = new Date(dateOfBirth + "T00:00:00.000Z");
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !Number.isFinite(dob.getTime()) || dob.toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10)) {
-      setError("Enter a valid date of birth that is not in the future.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !Number.isFinite(dob.getTime()) || dob.toISOString().slice(0, 10) !== dateOfBirth || dateOfBirth > new Date().toISOString().slice(0, 10) || dateOfBirth < "1900-01-01") {
+      setError("Enter a valid date of birth on or after 1 January 1900 that is not in the future.");
       return;
     }
     if (!supabase) {
@@ -75,7 +75,7 @@ export default function AccountProfileForm({ onProvisioned }: Props) {
         <input id="profile-last-name" value={lastName} onChange={(event) => setLastName(event.target.value)}
           autoComplete="family-name" maxLength={60} required />
         <label htmlFor="profile-date-of-birth">Date of birth</label>
-        <input id="profile-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} max={new Date().toISOString().slice(0, 10)} required />
+        <input id="profile-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={(event) => setDateOfBirth(event.target.value)} min="1900-01-01" max={new Date().toISOString().slice(0, 10)} required />
         <label htmlFor="profile-postcode">Australian postcode</label>
         <input id="profile-postcode" inputMode="numeric" autoComplete="postal-code" value={postcode}
           onChange={(event) => setPostcode(event.target.value.replace(/\D/g, "").slice(0, 4))}
