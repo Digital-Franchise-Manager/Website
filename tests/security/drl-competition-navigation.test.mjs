@@ -11,7 +11,7 @@ const gateway = await readFile(
   "utf8",
 );
 
-const compact = (source) => source.replace(/\\s+/g, "");
+const compact = (source) => source.replace(/\s+/g, "");
 
 test("DRL navigation defines all requested competition workspaces", () => {
   const source = compact(navigation);
@@ -26,7 +26,7 @@ test("DRL navigation defines all requested competition workspaces", () => {
 
 test("Classic and Draft use explicit independent navigation modes", () => {
   const source = compact(gateway);
-  assert.match(navigation, /DrlCompetitionMode\\s*=\\s*"classic"\\s*\\|\\s*"draft"/);
+  assert.match(navigation, /DrlCompetitionMode\s*=\s*"classic"\s*\|\s*"draft"/);
   assert.ok(source.includes('constmode=view==="classic"?"classic":"draft"'), "competition mode must derive from the selected gateway");
   assert.ok(source.includes("DrlCompetitionNavigationmode={mode}"), "navigation must receive the active competition mode");
   assert.ok(source.includes('mode==="classic"?<ClassicRoster/>:<DraftRoster/>'), "Team View must render the matching independent roster");
