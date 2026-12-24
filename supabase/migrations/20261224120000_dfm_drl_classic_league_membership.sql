@@ -53,6 +53,49 @@ create table public.dfm_drl_classic_invitations (
 create index dfm_drl_classic_invitations_user_idx
   on public.dfm_drl_classic_invitations (invited_user_id, status, expires_at);
 
+create or replace function public.dfm_create_classic_league_with_owner(
+  league_name text,
+  league_privacy text,
+  league_status text,
+  league_config_id text,
+  league_config_version text,
+  league_created_by uuid,
+  owner_user_id uuid,
+  owner_franchise_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  new_league_id uuid;
+begin
+  if coalesce(auth.role(), '') <> 'service_role' then
+    raise exception 'Trusted service role required' using errcode = 'insufficient_privilege';
+  end if;
+  if league_created_by is distinct from owner_user_id then
+    raise exception 'League creator must be the initial owner' using errcode = 'check_violation';
+  end if;
+
+  insert into public.dfm_drl_classic_leagues
+    (name, privacy, status, config_id, config_version, created_by)
+  values
+    (league_name, league_privacy, league_status, league_config_id, league_config_version, league_created_by)
+  returning id into new_league_id;
+
+  insert into public.dfm_drl_classic_memberships
+    (league_id, user_id, franchise_id, membership_role, status, joined_at)
+  values
+    (new_league_id, owner_user_id, owner_franchise_id, 'owner', 'active', pg_catalog.now());
+
+  return new_league_id;
+end;
+$;
+
+revoke all on function public.dfm_create_classic_league_with_owner(text, text, text, text, text, uuid, uuid, uuid) from public, anon, authenticated;
+grant execute on function public.dfm_create_classic_league_with_owner(text, text, text, text, text, uuid, uuid, uuid) to service_role;
+
 alter table public.dfm_drl_classic_leagues enable row level security;
 alter table public.dfm_drl_classic_memberships enable row level security;
 alter table public.dfm_drl_classic_invitations enable row level security;
