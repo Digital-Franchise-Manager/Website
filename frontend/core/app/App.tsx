@@ -8,7 +8,8 @@ import ProtectedRoute from "../identity/ProtectedRoute";
 import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
-import PublicLanding from "./PublicLanding";\nimport WorkforceManagement from "../franchise/workforce/WorkforceManagement";
+import PublicLanding from "./PublicLanding";
+import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import { useAuth } from "../identity/AuthProvider";
 
 type AppSection = SectionId | "coaches" | "workforce";
@@ -68,7 +69,8 @@ function AuthenticatedWorkspace() {
         <div className="landing-competition-strip"><div><p className="eyebrow">TWO DISTINCT GAME MODES</p><h2>Classic stays Classic. Draft stays Draft.</h2><p>Each competition mode has its own rules, roster management and competition systems.</p></div><div className="landing-mode-tags"><span>CLASSIC CUP</span><span>DRAFT PREMIERSHIP</span></div></div>
         <p className="landing-disclaimer">DFM is under development. Some areas are previews and may not yet be connected to live platform data or operational services.</p>
       </section> : null}
-      {routeImplemented && activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}\n      {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
       {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}
       {routeImplemented && activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
