@@ -10,7 +10,9 @@
     "original_sql_not_recovered_count": 9,
     "candidate_files_with_version_mismatch_count": 8,
     "filenames_with_matching_version_count": 3,
-    "content_equivalence_independently_proven": false
+    "content_equivalence_independently_proven": false,
+    "verified_content_equivalence_count": 0,
+    "out_of_ledger_dob_candidate": "20261222020000_dfm_account_profile_date_of_birth.sql"
   },
   "migrations": [
     {
@@ -133,5 +135,6 @@
       "applied_in_hosted_ledger": true,
       "source_file_status": "filename_version_matches_content_unverified"
     }
-  ]
+  ],
+  "reconciliation_matrix": "docs/architecture/migration-reconciliation-matrix.md"
 }
