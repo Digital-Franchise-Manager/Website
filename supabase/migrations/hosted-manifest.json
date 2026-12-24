@@ -60,5 +60,13 @@
       "source_file_status": "not_recovered"
     }
   ],
-  "reconciliation_status": "ledger_recorded_original_sql_not_recovered"
+  "reconciliation_status": "ledger_recorded_original_sql_not_recovered",
+  "snapshot_only": true,
+  "evidence_semantics": {
+    "hosted_ledger": "Historical version/name entries observed at captured_at; not a live status feed.",
+    "source_sql": "Original SQL for the listed hosted entries was not recovered in this repository at capture time.",
+    "repository_migrations": "Files present in source control do not by themselves prove application to production.",
+    "live_schema": "Not represented by this manifest.",
+    "deployment_status": "Not represented by this manifest."
+  }
 }

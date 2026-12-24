@@ -38,3 +38,10 @@ The source specification establishes module names and some competition roster co
 ## Decision change control
 
 Any material change to an accepted ADR requires a new ADR with rationale, alternatives, security/privacy impact, $0 cost analysis, migration/rollback implications and Project Owner approval. Preserve superseded decisions in the register.
+
+
+## Repository structure governance
+
+The four principal engineering domains are `backend/`, `frontend/`, `database/` and `test/`. Existing `supabase/` and `tests/` paths are documented implementation/transitional locations; `packages/` is the shared-contracts root. Tooling and governance roots such as `.github/`, `docs/`, package manifests and `wrangler.jsonc` are explicit exceptions. The detailed current-to-target mapping is maintained in `docs/architecture/repository-structure.md`.
+
+This section clarifies repository organisation; it does not add a ninth ADR or authorise physical path changes. File moves, database consolidation or test-tree renames require a separately reviewed change plan and Project Owner approval.
