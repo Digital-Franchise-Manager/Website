@@ -183,6 +183,7 @@ on public.dfm_drl_classic_invitations for insert to authenticated
 with check (
   created_by = (select auth.uid())
   and private.dfm_classic_actor_has_role(league_id, array['owner', 'commissioner', 'admin'])
+  and expires_at > pg_catalog.now()
 );
 
 revoke all on public.dfm_drl_classic_leagues,
@@ -190,7 +191,8 @@ revoke all on public.dfm_drl_classic_leagues,
   public.dfm_drl_classic_invitations from anon, authenticated;
 
 grant select, insert on public.dfm_drl_classic_leagues to authenticated;
-grant select, insert, update on public.dfm_drl_classic_memberships to authenticated;
+grant select, insert on public.dfm_drl_classic_memberships to authenticated;
+grant update (membership_role) on public.dfm_drl_classic_memberships to authenticated;
 grant select, insert on public.dfm_drl_classic_invitations to authenticated;
 grant all on public.dfm_drl_classic_leagues,
   public.dfm_drl_classic_memberships,
