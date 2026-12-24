@@ -2,35 +2,36 @@
 
 ## Production safety
 
-This directory is a source-control record of the hosted migration ledger, not a claim that the original SQL has been recovered. The production project was inspected read-only. No migration was applied, repaired, replayed, or modified as part of this work.
+This directory records the hosted migration ledger and repository source evidence. It does not claim that the original SQL for every hosted migration has been recovered. The production project was inspected read-only for this recovery work. No migration was applied, repaired, replayed, or modified.
 
-## Hosted migration ledger
+## Recovery outcome — 2026-12-24
 
-The following nine migrations were reported by the connected production project's migration ledger, in ascending order:
+The user confirmed that the original authoring environment and original backups for the first nine hosted migrations are not available. Those nine original SQL files were not found in the six current repository branches inspected.
 
-| Version | Migration name | Source status |
-|---|---|---|
-| 20261215181715 | dfm_account_profiles | Original SQL not present in this repository |
-| 20261215181723 | restrict_automatic_rls_function_execution | Original SQL not present in this repository |
-| 20261216012346 | dfm_franchise_onboarding | Original SQL not present in this repository |
-| 20261216012350 | dfm_logo_storage | Original SQL not present in this repository |
-| 20261216012354 | dfm_franchise_security_optional | Original SQL not present in this repository |
-| 20261216012359 | dfm_home_ground_selection | Original SQL not present in this repository |
-| 20261216012736 | dfm_logo_design_engine | Original SQL not present in this repository |
-| 20261216023015 | dfm_logo_design_questionnaire_v2 | Original SQL not present in this repository |
-| 20261216084843 | dfm_franchise_hq_gameplay_20261216 | Original SQL not present in this repository |
+The hosted ledger contains 20 entries:
+- 9 entries have no recovered original SQL;
+- 8 entries have version-mismatched repository candidates;
+- 3 entries have filename-version-matched candidates, but their Git commits are later than the hosted ledger timestamps;
+- 0 candidate files have been proven equivalent to the SQL originally applied in production.
 
-Machine-readable ledger: [hosted-manifest.json](./hosted-manifest.json).
+Do not treat a filename match, migration name, or nearby Git timestamp as proof of SQL equivalence. Do not synthesize historical SQL from the current schema or rename candidates to force migration-ledger alignment.
 
-## Reconciliation rule
+## Evidence documents
 
-Do not create synthetic migration files using current schema definitions and label them as the original migrations. A schema snapshot is not equivalent to the historical sequence: it can omit migration-time data transformations, grants, trigger ordering, extension assumptions, and intermediate states.
+- Detailed per-entry evidence: [migration-reconciliation-matrix.md](../../docs/architecture/migration-reconciliation-matrix.md)
+- Recovery and validation controls: [migration-validation-procedure.md](../../docs/architecture/migration-validation-procedure.md)
+- Machine-readable hosted ledger and evidence counts: [hosted-manifest.json](./hosted-manifest.json)
 
-Recover the original SQL from the original authoring environment or a trusted backup, then:
-1. compare each file's version and name with the hosted ledger;
-2. review its SQL against the live catalog and object definitions;
-3. checksum and preserve the recovered originals;
-4. validate replay on a disposable, $0-cost local PostgreSQL/Supabase-compatible environment;
-5. only then establish a source-controlled baseline strategy.
+## Safe reconciliation rule
 
-Production remains read-only until a separately approved migration plan exists.
+1. Preserve recovered originals unchanged and document provenance/checksums if trustworthy source becomes available.
+2. Compare candidate SQL with original deployed SQL; record differences and reviewer decisions.
+3. Validate only in a disposable, $0-cost local PostgreSQL/Supabase-compatible environment.
+4. Do not change the hosted migration ledger or production schema as a documentation task.
+5. Require a separate reviewed plan and explicit approval before any production migration, baseline, or ledger operation.
+
+## Branch integration
+
+The earlier `stage-1/batch-1-documentation-reconciliation` branch diverged from current `main`. Do not merge or rebase it without a separate branch comparison and explicit approval. This recovery documentation is prepared from current `main` on a separate branch.
+
+Production remains read-only. This documentation does not authorize deployment, Cloudflare changes, Supabase changes, or pull-request merging.
