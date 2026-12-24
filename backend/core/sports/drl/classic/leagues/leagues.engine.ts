@@ -1,1 +1,48 @@
-import type{LeagueRecord,LeagueMember,LeagueInvitation}from"./leagues.types.js";export function createClassicLeague(l:LeagueRecord,o:LeagueMember){if(l.mode!=="classic"||!l.leagueId.trim()||!l.name.trim()||!l.configId.trim()||!l.configVersion.trim()||!l.createdBy.trim()||o.leagueId!==l.leagueId||o.role!=="owner"||o.status!=="active"||!o.userId.trim()||!o.franchiseId.trim())throw new TypeError("Invalid Classic league");return Object.freeze({league:Object.freeze({...l}),members:Object.freeze([Object.freeze({...o})])})}export function addClassicMember(ms:readonly LeagueMember[],m:LeagueMember){if(m.status!=="active"||!m.userId.trim()||!m.franchiseId.trim()||ms.some(x=>x.leagueId===m.leagueId&&x.status==="active"&&(x.userId===m.userId||x.franchiseId===m.franchiseId)))throw new Error("Duplicate or invalid membership");return Object.freeze([...ms.map(x=>Object.freeze({...x})),Object.freeze({...m})])}export function changeClassicMemberRole(ms:readonly LeagueMember[],leagueId:string,actorId:string,targetId:string,role:LeagueMember["role"]){const a=ms.find(x=>x.leagueId===leagueId&&x.userId===actorId&&x.status==="active"),t=ms.find(x=>x.leagueId===leagueId&&x.userId===targetId&&x.status==="active");if(!a||a.role!=="owner"||!t||t.role==="owner"||role==="owner")throw new Error("Only owner can change non-owner roles");return Object.freeze(ms.map(x=>x===t?Object.freeze({...x,role}):Object.freeze({...x}))) }export function createClassicInvitation(i:LeagueInvitation,a:LeagueMember,now:number):LeagueInvitation{if(a.leagueId!==i.leagueId||a.status!=="active"||!["owner","commissioner","admin"].includes(a.role)||!i.invitationId.trim()||!i.createdBy.trim()||!Number.isFinite(now)||!Number.isFinite(Date.parse(i.expiresAt))||Date.parse(i.expiresAt)<=now||(!i.invitedUserId&&!i.invitedEmailHash))throw new Error("Invitation not authorised or invalid");return Object.freeze({...i,status:"pending"})}
+import type { LeagueRecord, LeagueMember, LeagueInvitation } from "./leagues.types.js";
+
+export function createClassicLeague(league: LeagueRecord, owner: LeagueMember) {
+  if (
+    league.mode !== "classic" || !league.leagueId.trim() || !league.name.trim() ||
+    !league.configId.trim() || !league.configVersion.trim() || !league.createdBy.trim() ||
+    owner.leagueId !== league.leagueId || owner.userId !== league.createdBy ||
+    owner.role !== "owner" || owner.status !== "active" ||
+    !owner.userId.trim() || !owner.franchiseId.trim()
+  ) throw new TypeError("Invalid Classic league");
+  return Object.freeze({
+    league: Object.freeze({ ...league }),
+    members: Object.freeze([Object.freeze({ ...owner })])
+  });
+}
+
+export function addClassicMember(members: readonly LeagueMember[], member: LeagueMember) {
+  if (
+    !member.leagueId.trim() || !member.userId.trim() || !member.franchiseId.trim() ||
+    member.status !== "active" ||
+    members.some(existing => existing.leagueId === member.leagueId && existing.status === "active" &&
+      (existing.userId === member.userId || existing.franchiseId === member.franchiseId))
+  ) throw new Error("Duplicate or invalid membership");
+  return Object.freeze([...members.map(item => Object.freeze({ ...item })), Object.freeze({ ...member })]);
+}
+
+export function changeClassicMemberRole(
+  members: readonly LeagueMember[], leagueId: string, actorId: string, targetId: string, role: LeagueMember["role"]
+) {
+  const actor = members.find(item => item.leagueId === leagueId && item.userId === actorId && item.status === "active");
+  const target = members.find(item => item.leagueId === leagueId && item.userId === targetId && item.status === "active");
+  if (!actor || actor.role !== "owner" || !target || target.role === "owner" || role === "owner") {
+    throw new Error("Only owner can change non-owner roles");
+  }
+  return Object.freeze(members.map(item => item === target ? Object.freeze({ ...item, role }) : Object.freeze({ ...item })));
+}
+
+export function createClassicInvitation(invitation: LeagueInvitation, actor: LeagueMember, now: number): LeagueInvitation {
+  if (
+    actor.leagueId !== invitation.leagueId || actor.status !== "active" ||
+    !["owner", "commissioner", "admin"].includes(actor.role) ||
+    !invitation.invitationId.trim() || !invitation.createdBy.trim() ||
+    invitation.createdBy !== actor.userId || !Number.isFinite(now) ||
+    !Number.isFinite(Date.parse(invitation.expiresAt)) || Date.parse(invitation.expiresAt) <= now ||
+    Boolean(invitation.invitedUserId) === Boolean(invitation.invitedEmailHash)
+  ) throw new Error("Invitation not authorised or invalid");
+  return Object.freeze({ ...invitation, status: "pending" });
+}
