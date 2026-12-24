@@ -67,3 +67,29 @@ test("workforce and facility effects cannot be applied to sporting or fantasy ou
   assert.throws(() => assertOperationalOnlyEffect("match result"), /cannot affect/);
   assert.doesNotThrow(() => assertOperationalOnlyEffect("venue operating efficiency"));
 });
+
+test("Building Planner has three catalogue categories and leaves unpriced projects unavailable", () => {
+  assert.deepEqual([...new Set(BUILDING_CATALOGUE.map(item => item.category))].sort(), ["assets", "facilities", "infrastructure"]);
+  const field = BUILDING_CATALOGUE.find(item => item.id === "main-field");
+  assert.ok(field);
+  assert.equal(canStartCatalogueProject(field, { franchiseRank: 1, fanbase: 0, plannerCount: 1, projects: [] }), false);
+  assert.equal(field.price, null);
+  assert.equal(field.buildTimeDays, null);
+});
+
+test("Building Planner staffing and project capacity increase at franchise ranks 1, 3 and 5", () => {
+  assert.deepEqual(getBuildingPlannerCapacity(1), { plannerSlots: 1, activeProjectLimit: 1 });
+  assert.deepEqual(getBuildingPlannerCapacity(3), { plannerSlots: 2, activeProjectLimit: 2 });
+  assert.deepEqual(getBuildingPlannerCapacity(5), { plannerSlots: 3, activeProjectLimit: 3 });
+});
+
+test("Building Planner project lifecycle requires configured catalogue values and active capacity", () => {
+  const entry = { id: "test-facility", category: "facilities", title: "Test Facility", description: "Test", price: 12000, buildTimeDays: 14, requiredFranchiseRank: 3, requiredFanbase: 2500, isUpgrade: false };
+  const state = { franchiseRank: 3, fanbase: 2500, plannerCount: 2, projects: [] };
+  assert.equal(canStartCatalogueProject(entry, state), true);
+  const started = startBuildingProject(entry, state, "project-1");
+  assert.equal(started.projects[0].status, "under-construction");
+  assert.equal(completeBuildingProject(started, "project-1").projects[0].status, "completed");
+  assert.equal(canStartCatalogueProject(entry, { ...state, projects: [started.projects[0], { ...started.projects[0], id: "project-2" }] }), false);
+  assert.equal(canStartCatalogueProject({ ...entry, isUpgrade: true }, state), false);
+});
