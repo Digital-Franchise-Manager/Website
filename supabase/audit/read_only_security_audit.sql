@@ -29,6 +29,7 @@ select
   has_function_privilege('anon', p.oid, 'EXECUTE') as anon_can_execute,
   has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_execute,
   has_function_privilege('service_role', p.oid, 'EXECUTE') as service_role_can_execute,
+  has_function_privilege('public', p.oid, 'EXECUTE') as public_can_execute,
   coalesce(array_to_string(p.proconfig, ', '), '') as function_settings,
   position('auth.uid' in pg_get_functiondef(p.oid)) > 0 as references_auth_uid,
   position('auth.jwt' in pg_get_functiondef(p.oid)) > 0 as references_auth_jwt,
