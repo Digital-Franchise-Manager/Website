@@ -1,63 +1,36 @@
 # DRL Competition Experience — Implementation Contract
 
-**Status:** Shared read contracts and scoped read projections implemented; live source integrations remain pending.  
+**Status:** Shared contracts and read-only workspace rendering implemented; provider/service wiring remains pending.  
 **Scope:** Classic Cup and Draft Premiership only.  
 **Budget:** $0 AUD; no paid feeds or infrastructure are assumed.
 
 ## Competition workspaces
+Both modes expose Team View; Matchups; Fixture; Live Match; Results; Standings; Waivers / Trades; Stats; Match; Venues; and Settings while retaining separate competition state and permissions. Draft waiver claims and trades remain Draft-specific; Classic trades remain Classic-specific.
 
-Both modes expose the same navigation concepts while retaining separate competition state and permissions: Team View; Matchups; Fixture; Live Match; Results; Standings; Waivers / Trades; Stats; Match; Venues; and Settings. Draft waiver claims and trades remain Draft-specific; Classic trades remain Classic-specific.
+## Stage 2 shared contracts and projections
+`packages/contracts/src/sports/drl/shared/competition-data.ts` defines typed shapes for fixtures, matches, results, venues, player/team statistics, standings, matchups, provenance and read-model state. Validators reject malformed dates, invalid identifiers, unsafe numbers, incomplete completed matches and inconsistent standings.
+`backend/core/sports/drl/shared/competition-read-models/` provides pure competition-scoped projections. It filters by competition ID and excludes results without a completed match. Competition points and tie-break order remain source/ruleset-owned.
 
-## Stage 2 shared contracts
+## Stage 3 read-only workspace integration
+`frontend/core/sports/drl/CompetitionReadWorkspace.tsx` consumes typed read-model envelopes for fixture, result, standings, venue, matchup, match and statistics views. The gateway accepts independent Classic and Draft competition IDs and read-model collections. Each section validates the envelope and exact mode/competition scope before rendering.
+Without a competition ID or envelope, the workspace reports unavailable. Empty, stale, unavailable and error states are not rendered as successful data. Mismatched mode or competition IDs are rejected. No verified provider/service currently populates these optional gateway inputs, so the UI remains safely unavailable until that wiring is implemented.
+Live Match displays only supplied match-status records; no live event feed, clock or real-time updates are claimed. Transactions and settings remain integration-pending because this stage adds no writes or commissioner controls.
 
-`packages/contracts/src/sports/drl/shared/competition-data.ts` defines versioned TypeScript shapes for fixtures, matches, results, venues, player/team statistics, standings, matchups, provenance and read-model state. Validation rejects malformed identifiers, invalid dates, negative or unsafe numeric values, completed matches without scores, inconsistent standings and records presented in non-available states.
-
-Every externally sourced record carries source code, source revision, snapshot identity and capture time. Publication is explicitly provisional or final. Result and match revisions support correction history using supersedes references; prior records must be retained by the persistence layer.
-
-`backend/core/sports/drl/shared/competition-read-models/` provides pure competition-scoped projections. It filters by the requested competition ID, sorts fixture/standing output deterministically and excludes results without a completed match. It does not calculate competition points or tie-break order: those remain source/ruleset-owned values until competition rules are approved and verified.
-
-## Source-of-truth and integration boundaries
-
+## Source-of-truth boundaries
 - Shared DRL owns canonical player identity, fixtures, match records, venue records and versioned scoring/stat primitives.
 - Classic owns Classic roster composition, salary/pricing, trades, Classic Bank and Classic league state.
 - Draft owns Draft roster composition, player exclusivity, draft picks, waivers, free agents, Draft trades and Draft league state.
-- Standings and matchups are competition-scoped projections; they must not combine Classic and Draft records.
-- Live Match may display only source-verified events and must expose last-updated/freshness information. Stale or disconnected data must not be presented as live.
-- Results and stats preserve source corrections and historical versions rather than silently overwriting published records.
-- Venue metadata may be shared; competition-specific match allocation remains attached to the relevant fixture.
 - Client-side route visibility is not authorisation. Every read and mutation requires server-side scope checks and database policy enforcement.
 
 ## HAR evidence boundary
+The supplied NRL Fantasy Draft HAR is not proof of a supported public API contract, stable endpoint, complete field schema or live-match event feed. Do not copy private endpoint URLs into frontend code or infer live coverage from this capture. Before a connector is implemented, record its owner, documented access method, authentication, schema/version, rate limits, freshness rules, data rights, sanitised fixtures and server-side policy.
 
-The supplied NRL Fantasy Draft HAR is evidence of captured account/league, league detail, trades, waiver requests/order, player/squad, round and venue-related requests. It is not proof of a supported public API contract, stable endpoint, complete field schema, or live-match event feed. Do not copy private endpoint URLs into frontend code or infer live coverage from this capture.
-
-Before a connector is implemented, record source owner, documented access method, authentication, schema/version, rate limits, cache/freshness rules, data rights, sanitised validation fixtures and server-side access policy.
-
-## Delivery sequence
-
-### Foundation
-- Mode-aware navigation for Classic and Draft.
-- Existing local roster editor as initial Team View.
-- Explicit integration-pending states for unconnected modules.
-
-### Shared contracts and read-only projections
-- Define fixture, match, result, venue, stats, standings and matchup contracts.
-- Preserve provenance, publication state and correction revisions.
-- Provide competition-scoped read projections and test cross-mode isolation.
-- No live provider integration or fabricated sample records.
-
-### Competition transactions and settings
+## Remaining delivery
 - Connect Draft waivers/trades and Classic trades to authoritative engines.
-- Add league/team settings with commissioner permission tests.
-- Preserve audit history and idempotency for mutations.
-
-### Live Match
-- Connect only after a documented and authorised live source is verified.
-- Add event ordering, deduplication, correction handling, freshness monitoring and reconnect behaviour.
-- Do not manufacture a live clock or score when source data is unavailable.
+- Add league/team settings with commissioner permission tests, audit history and idempotency.
+- Connect Live Match only after a documented and authorised source is verified; add event ordering, deduplication, corrections, freshness and reconnect behaviour.
 
 ## Acceptance criteria
-
 - Classic and Draft remain isolated in state, services, permissions and writes.
 - No frontend bundle contains service credentials or privileged endpoint configuration.
 - Every mutation is server-authorised and audited where required.
