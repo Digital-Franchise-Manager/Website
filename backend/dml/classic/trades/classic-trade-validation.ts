@@ -16,8 +16,9 @@ export function validateClassicTrade(offer:ClassicTradeOffer,state:ClassicTradeS
  if(new Set(from).size!==from.length||new Set(to).size!==to.length)return{valid:false,reason:"Current roster contains duplicate ownership"};
  if(offer.outgoingPlayerIds.some(id=>!from.includes(id)))return{valid:false,reason:"An outgoing player is not owned by the offering franchise"};
  if(offer.incomingPlayerIds.some(id=>!to.includes(id)))return{valid:false,reason:"An incoming player is not owned by the receiving franchise"};
- const ids=[...offer.outgoingPlayerIds,...offer.incomingPlayerIds];if(ids.some(id=>!Number.isFinite(state.priceByPlayerId[id])||state.priceByPlayerId[id]<=0))return{valid:false,reason:"A trusted current player price is unavailable"};
+ if(from.some(id=>to.includes(id)))return{valid:false,reason:"Player ownership is duplicated across the two franchises"};
  const fromAfter=[...from.filter(id=>!offer.outgoingPlayerIds.includes(id)),...offer.incomingPlayerIds],toAfter=[...to.filter(id=>!offer.incomingPlayerIds.includes(id)),...offer.outgoingPlayerIds];
+ const ids=[...fromAfter,...toAfter];if(ids.some(id=>!Number.isFinite(state.priceByPlayerId[id])||state.priceByPlayerId[id]<=0))return{valid:false,reason:"A trusted current price is unavailable for every rostered player"};
  const fromValue=fromAfter.reduce((sum,id)=>sum+state.priceByPlayerId[id],0),toValue=toAfter.reduce((sum,id)=>sum+state.priceByPlayerId[id],0),fromCap=state.salaryCapByFranchiseId[offer.fromFranchiseId],toCap=state.salaryCapByFranchiseId[offer.toFranchiseId];
  if(![fromCap,toCap].every(cap=>Number.isFinite(cap)&&cap>0))return{valid:false,reason:"Approved salary-cap configuration is unavailable"};
  if(fromValue>fromCap||toValue>toCap)return{valid:false,reason:"Trade would exceed a franchise salary cap"};
