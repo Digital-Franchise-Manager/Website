@@ -51,10 +51,10 @@ test("role changes cannot assign or overwrite the owner role", () => {
   assert.match(engine, /role === "owner"/);
 });
 
-test("RLS grants no anonymous access and no authenticated delete access", () => {
+test("RLS grants no anonymous access and restricts authenticated updates", () => {
   assert.match(migration, /revoke all on public\.dfm_drl_classic_leagues,[\s\S]*from anon, authenticated/);
-  assert.match(migration, /grant select, insert, update on public\.dfm_drl_classic_memberships to authenticated/);
+  assert.match(migration, /grant update \(membership_role\) on public\.dfm_drl_classic_memberships to authenticated/);
   assert.doesNotMatch(migration, /grant .*delete .*to authenticated/i);
-  assert.match(migration, /create or replace function private\\.dfm_classic_actor_has_role/);
-  assert.match(migration, /expires_at > pg_catalog\\.now\(\)/);
+  assert.match(migration, /create or replace function private\.dfm_classic_actor_has_role/);
+  assert.match(migration, /expires_at > pg_catalog\.now\(\)/);
 });
