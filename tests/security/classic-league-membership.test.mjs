@@ -5,45 +5,54 @@ import { readFile } from "node:fs/promises";
 const migration = await readFile(new URL("../../supabase/migrations/20261224120000_dfm_drl_classic_league_membership.sql", import.meta.url), "utf8");
 const repository = await readFile(new URL("../../backend/core/sports/drl/classic/leagues/leagues.repository.ts", import.meta.url), "utf8");
 const service = await readFile(new URL("../../backend/core/sports/drl/classic/leagues/leagues.service.ts", import.meta.url), "utf8");
+const engine = await readFile(new URL("../../backend/core/sports/drl/classic/leagues/leagues.engine.ts", import.meta.url), "utf8");
 
-test("Classic membership has isolated persistence tables", () => {
+test("Classic persistence remains isolated from Draft tables", () => {
   assert.match(migration, /dfm_drl_classic_leagues/);
   assert.match(migration, /dfm_drl_classic_memberships/);
   assert.match(migration, /dfm_drl_classic_invitations/);
   assert.doesNotMatch(migration, /dfm_drl_draft_(?:leagues|memberships)/);
 });
 
-test("membership uniqueness and one active owner are database enforced", () => {
-  assert.match(migration, /unique \(league_id, user_id\)/);
-  assert.match(migration, /unique \(league_id, franchise_id\)/);
-  assert.match(migration, /where membership_role = 'owner' and status = 'active'/);
+test("membership identity is bound to the user's franchise", () => {
+  assert.match(migration, /check \(user_id = franchise_id\)/);
+  assert.match(engine, /member\.userId !== member\.franchiseId/);
 });
 
-test("authenticated users cannot self-activate or mutate membership", () => {
+test("removed memberships can be reactivated without duplicate current memberships", () => {
+  assert.match(migration, /where status <> 'removed'/);
+  assert.doesNotMatch(migration, /constraint dfm_drl_classic_membership_unique_user unique/);
+  assert.doesNotMatch(migration, /constraint dfm_drl_classic_membership_unique_franchise unique/);
+});
+
+test("RLS helper only evaluates the authenticated caller", () => {
+  assert.match(migration, /private\.dfm_is_active_classic_member\(target_league_id uuid\)/);
+  assert.match(migration, /m\.user_id = \(select auth\.uid\(\)\)/);
+  assert.doesNotMatch(migration, /target_user_id uuid\)/);
+});
+
+test("membership writes use invoker RPCs and RLS policies", () => {
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /dfm_add_classic_member/);
+  assert.match(migration, /dfm_change_classic_member_role/);
+  assert.match(migration, /dfm_create_classic_invitation/);
+  assert.doesNotMatch(migration, /coalesce\(auth\.role\(\), ''\) <> 'service_role'/);
+});
+
+test("service derives actor identity from Supabase Auth", () => {
+  assert.match(repository, /this\.client\.auth\.getUser\(\)/);
+  assert.doesNotMatch(service, /actorId: string/);
+  assert.doesNotMatch(service, /hasActiveMembership\(leagueId: string, userId: string/);
+});
+
+test("role changes cannot assign or overwrite the owner role", () => {
+  assert.match(migration, /new_role not in \('commissioner', 'admin', 'member'\)/);
+  assert.match(migration, /membership_role <> 'owner'/);
+  assert.match(engine, /role === "owner"/);
+});
+
+test("RLS grants no anonymous access and no authenticated delete access", () => {
   assert.match(migration, /revoke all on public\.dfm_drl_classic_leagues,[\s\S]*from anon, authenticated/);
-  assert.doesNotMatch(migration, /for insert to authenticated/i);
-  assert.doesNotMatch(migration, /for update to authenticated/i);
-});
-
-test("repository persists only to Classic-owned tables", () => {
-  assert.match(repository, /dfm_drl_classic_leagues/);
-  assert.match(repository, /dfm_drl_classic_memberships/);
-  assert.match(repository, /dfm_drl_classic_invitations/);
-  assert.doesNotMatch(repository, /dfm_drl_draft_/);
-});
-
-test("service checks active membership using persisted league members", () => {
-  assert.match(service, /hasActiveMembership/);
-  assert.match(service, /member\.status === "active"/);
-});
-
-test("league creation is atomic and privileged", () => {
-  assert.match(migration, /dfm_create_classic_league_with_owner/);
-  assert.match(migration, /coalesce\(auth\.role\(\), ''\) <> 'service_role'/);
-  assert.match(repository, /rpc\("dfm_create_classic_league_with_owner"/);
-});
-
-test("RLS membership checks avoid recursive table policy evaluation", () => {
-  assert.match(migration, /security definer[\s\S]*dfm_is_active_classic_member/);
-  assert.match(migration, /dfm_is_active_classic_member\(dfm_drl_classic_memberships\.league_id/);
+  assert.match(migration, /grant select, insert, update on public\.dfm_drl_classic_memberships to authenticated/);
+  assert.doesNotMatch(migration, /grant .*delete .*to authenticated/i);
 });
