@@ -48,25 +48,17 @@ export class ClassicLeagueRepository {
     if (league.mode !== "classic" || owner.role !== "owner" || owner.status !== "active") {
       throw new TypeError("A Classic league must be created with its active owner");
     }
-    const { data, error } = await this.client.from(leagueTable).insert({
-      name: league.name,
-      privacy: league.privacy,
-      status: league.status,
-      config_id: league.configId,
-      config_version: league.configVersion,
-      created_by: league.createdBy
-    }).select("id").single();
-    if (error) throw error;
-    const leagueId = requiredString((data as Row).id, "created league id");
-    const { error: memberError } = await this.client.from(memberTable).insert({
-      league_id: leagueId,
-      user_id: owner.userId,
-      franchise_id: owner.franchiseId,
-      membership_role: "owner",
-      status: "active",
-      joined_at: owner.joinedAt ?? new Date().toISOString()
+    const { error } = await this.client.rpc("dfm_create_classic_league_with_owner", {
+      league_name: league.name,
+      league_privacy: league.privacy,
+      league_status: league.status,
+      league_config_id: league.configId,
+      league_config_version: league.configVersion,
+      league_created_by: league.createdBy,
+      owner_user_id: owner.userId,
+      owner_franchise_id: owner.franchiseId
     });
-    if (memberError) throw memberError;
+    if (error) throw error;
   }
 
   async addMember(member: LeagueMember): Promise<void> {
