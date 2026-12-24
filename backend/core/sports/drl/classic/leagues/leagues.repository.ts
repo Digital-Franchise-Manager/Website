@@ -7,12 +7,22 @@ const memberTable = "dfm_drl_classic_memberships";
 const invitationTable = "dfm_drl_classic_invitations";
 
 function requiredString(value: unknown, field: string): string {
-  if (typeof value !== "string" || !value.trim()) throw new TypeError(`Invalid ${field} returned by persistence`);
+  if (typeof value !== "string" || !value.trim()) {
+    throw new TypeError(`Invalid ${field} returned by persistence`);
+  }
   return value;
 }
 
 export class ClassicLeagueRepository {
   constructor(private readonly client: SupabaseClient) {}
+
+  async getCurrentUserId(): Promise<string> {
+    const { data, error } = await this.client.auth.getUser();
+    if (error) throw error;
+    const userId = data.user?.id;
+    if (!userId) throw new Error("An authenticated user is required");
+    return userId;
+  }
 
   async getLeague(leagueId: string): Promise<LeagueRecord | null> {
     const { data, error } = await this.client.from(leagueTable).select("*").eq("id", leagueId).maybeSingle();
@@ -44,54 +54,44 @@ export class ClassicLeagueRepository {
     }));
   }
 
-  async createLeague(league: LeagueRecord, owner: LeagueMember): Promise<void> {
-    if (league.mode !== "classic" || owner.role !== "owner" || owner.status !== "active") {
-      throw new TypeError("A Classic league must be created with its active owner");
-    }
-    const { error } = await this.client.rpc("dfm_create_classic_league_with_owner", {
+  async createLeague(league: LeagueRecord): Promise<string> {
+    if (league.mode !== "classic") throw new TypeError("Only Classic leagues can be persisted here");
+    const { data, error } = await this.client.rpc("dfm_create_classic_league_with_owner", {
       league_name: league.name,
       league_privacy: league.privacy,
       league_status: league.status,
       league_config_id: league.configId,
-      league_config_version: league.configVersion,
-      league_created_by: league.createdBy,
-      owner_user_id: owner.userId,
-      owner_franchise_id: owner.franchiseId
+      league_config_version: league.configVersion
     });
     if (error) throw error;
+    return requiredString(data, "created league id");
   }
 
   async addMember(member: LeagueMember): Promise<void> {
-    const { error } = await this.client.from(memberTable).insert({
-      league_id: member.leagueId,
-      user_id: member.userId,
-      franchise_id: member.franchiseId,
-      membership_role: member.role,
-      status: member.status,
-      joined_at: member.status === "active" ? member.joinedAt ?? new Date().toISOString() : null
+    const { error } = await this.client.rpc("dfm_add_classic_member", {
+      target_league_id: member.leagueId,
+      target_user_id: member.userId,
+      target_franchise_id: member.franchiseId
     });
     if (error) throw error;
   }
 
-  async updateMember(leagueId: string, userId: string, changes: Partial<Pick<LeagueMember, "role" | "status" | "joinedAt">>): Promise<void> {
-    const update: Row = {};
-    if (changes.role !== undefined) update.membership_role = changes.role;
-    if (changes.status !== undefined) update.status = changes.status;
-    if (changes.joinedAt !== undefined) update.joined_at = changes.joinedAt;
-    if (changes.status === "active" && changes.joinedAt === undefined) update.joined_at = new Date().toISOString();
-    const { error } = await this.client.from(memberTable).update(update).eq("league_id", leagueId).eq("user_id", userId);
+  async updateMemberRole(leagueId: string, userId: string, role: LeagueMember["role"]): Promise<void> {
+    const { error } = await this.client.rpc("dfm_change_classic_member_role", {
+      target_league_id: leagueId,
+      target_user_id: userId,
+      new_role: role
+    });
     if (error) throw error;
   }
 
   async createInvitation(invitation: LeagueInvitation): Promise<void> {
-    const { error } = await this.client.from(invitationTable).insert({
-      id: invitation.invitationId,
-      league_id: invitation.leagueId,
-      invited_user_id: invitation.invitedUserId ?? null,
-      invited_email_hash: invitation.invitedEmailHash ?? null,
-      created_by: invitation.createdBy,
-      expires_at: invitation.expiresAt,
-      status: invitation.status
+    const { error } = await this.client.rpc("dfm_create_classic_invitation", {
+      invitation_id: invitation.invitationId,
+      target_league_id: invitation.leagueId,
+      target_user_id: invitation.invitedUserId ?? null,
+      target_email_hash: invitation.invitedEmailHash ?? null,
+      invitation_expires_at: invitation.expiresAt
     });
     if (error) throw error;
   }
