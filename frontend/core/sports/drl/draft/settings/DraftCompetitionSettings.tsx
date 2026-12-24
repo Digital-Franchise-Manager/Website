@@ -1,0 +1,2 @@
+import{DrlUnavailableWorkspace}from"../../DrlCompetitionNavigation";
+export default function DraftCompetitionSettings(){return <DrlUnavailableWorkspace mode="draft" section="settings"><div className="drl-module-empty" role="status"><strong>Draft settings policy validation is implemented.</strong><p>Settings remain read-only until an authorised, league-scoped persistence service and owner-approved rule values are available. No waiver priority direction, processing cadence, trade review or lockout policy is invented.</p></div></DrlUnavailableWorkspace>;}
