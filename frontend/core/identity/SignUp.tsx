@@ -13,7 +13,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
     event.preventDefault(); setError(null); setMessage(null);
     const v = validateRegistrationCredentials(email, password, fullName, postcode, dateOfBirth);
     if (!v.valid) {
-      const messages = { invalid_email: "Enter a valid email address.", invalid_password: "Choose a password containing between 8 and 128 characters.", invalid_full_name: "Enter your first name and last name using valid characters.", invalid_postcode: "Enter a valid four-digit Australian postcode.", invalid_date_of_birth: "Enter a valid date of birth that is not in the future." };
+      const messages = { invalid_email: "Enter a valid email address.", invalid_password: "Choose a password containing between 8 and 128 characters.", invalid_full_name: "Enter your first name and last name using valid characters.", invalid_postcode: "Enter a valid four-digit Australian postcode.", invalid_date_of_birth: "Enter a valid date of birth on or after 1 January 1900 that is not in the future." };
       setError(messages[v.issue ?? "invalid_email"]); return;
     }
     if (password !== confirmation) { setError("The password confirmation does not match."); return; }
@@ -29,7 +29,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
     <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <label htmlFor="register-full-name">Full name</label><input id="register-full-name" type="text" autoComplete="name" value={fullName} onChange={e => setFullName(e.target.value)} required maxLength={121}/>
       <label htmlFor="register-postcode">Australian postcode</label><input id="register-postcode" inputMode="numeric" autoComplete="postal-code" value={postcode} onChange={e => setPostcode(e.target.value.replace(/\D/g, "").slice(0,4))} required minLength={4} maxLength={4}/>
-      <label htmlFor="register-date-of-birth">Date of birth</label><input id="register-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} required max={new Date().toISOString().slice(0,10)}/>
+      <label htmlFor="register-date-of-birth">Date of birth</label><input id="register-date-of-birth" type="date" autoComplete="bday" value={dateOfBirth} onChange={e => setDateOfBirth(e.target.value)} required min="1900-01-01" max={new Date().toISOString().slice(0,10)}/>
       <label htmlFor="register-email">Email address</label><input id="register-email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254}/>
       <label htmlFor="register-password">Password</label><input id="register-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} maxLength={128}/>
       <label htmlFor="register-confirm-password">Confirm password</label><input id="register-confirm-password" type="password" autoComplete="new-password" value={confirmation} onChange={e => setConfirmation(e.target.value)} required minLength={8} maxLength={128}/>
