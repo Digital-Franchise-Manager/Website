@@ -1,36 +1,166 @@
 {
   "project_label": "DFM JARVIS production project",
   "captured_at": "2026-12-24",
-  "source": "Connected Supabase migration ledger, read-only inspection",
+  "source": "Supabase migration ledger, read-only inspection",
   "production_modified": false,
   "source_sql_recovered": false,
-  "migration_count": 20,
+  "reconciliation_status": "20_hosted_entries_recorded_9_original_sources_missing_8_version_mismatched_candidates_3_filename_version_matches_unverified",
+  "recovery_assessment": {
+    "original_authoring_environment_available": false,
+    "original_backups_available": false,
+    "current_repository_branches_inspected": 6,
+    "original_sql_files_found_for_first_nine": 0,
+    "hosted_entries_total": 20,
+    "unrecovered_original_sql_count": 9,
+    "version_mismatched_candidate_count": 8,
+    "filename_version_matched_candidate_count": 3,
+    "verified_content_equivalence_count": 0,
+    "production_migrations_applied_or_repaired": 0,
+    "reconciliation_matrix": "docs/architecture/migration-reconciliation-matrix.md",
+    "validation_procedure": "docs/architecture/migration-validation-procedure.md"
+  },
   "migrations": [
-    {"version":"20261215181715","name":"dfm_account_profiles","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261215181723","name":"restrict_automatic_rls_function_execution","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216012346","name":"dfm_franchise_onboarding","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216012350","name":"dfm_logo_storage","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216012354","name":"dfm_franchise_security_optional","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216012359","name":"dfm_home_ground_selection","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216012736","name":"dfm_logo_design_engine","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216023015","name":"dfm_logo_design_questionnaire_v2","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261216084843","name":"dfm_franchise_hq_gameplay_20261216","applied_in_hosted_ledger":true,"source_file_status":"not_recovered"},
-    {"version":"20261221134019","name":"dfm_coaches_lounge_messages","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221134218","name":"dfm_coaches_lounge_auth_user_fk","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221233208","name":"dfm_drl_draft_league_membership","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221233219","name":"dfm_drl_draft_membership_rls_recursion_fix","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221233605","name":"dfm_drl_draft_trades","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221233635","name":"dfm_drl_draft_trade_responses","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261221233721","name":"dfm_drl_draft_trade_lifecycle_hardening","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261222045359","name":"dfm_drl_draft_delete_lock_guard_and_indexes","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261222182746","name":"drl_player_catalogue_match_scores","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261222182754","name":"drl_public_player_fixture_catalogue_v2","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"},
-    {"version":"20261222183959","name":"drl_player_photo_metadata","applied_in_hosted_ledger":true,"source_file_status":"matching_name_present_unverified"}
+    {
+      "version": "20261215181715",
+      "name": "dfm_account_profiles",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261215181723",
+      "name": "restrict_automatic_rls_function_execution",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012346",
+      "name": "dfm_franchise_onboarding",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012350",
+      "name": "dfm_logo_storage",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012354",
+      "name": "dfm_franchise_security_optional",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012359",
+      "name": "dfm_home_ground_selection",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216012736",
+      "name": "dfm_logo_design_engine",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216023015",
+      "name": "dfm_logo_design_questionnaire_v2",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261216084843",
+      "name": "dfm_franchise_hq_gameplay_20261216",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "not_recovered"
+    },
+    {
+      "version": "20261221134019",
+      "name": "dfm_coaches_lounge_messages",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221134218",
+      "name": "dfm_coaches_lounge_auth_user_fk",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221233208",
+      "name": "dfm_drl_draft_league_membership",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221233219",
+      "name": "dfm_drl_draft_membership_rls_recursion_fix",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221233605",
+      "name": "dfm_drl_draft_trades",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221233635",
+      "name": "dfm_drl_draft_trade_responses",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261221233721",
+      "name": "dfm_drl_draft_trade_lifecycle_hardening",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261222045359",
+      "name": "dfm_drl_draft_delete_lock_guard_and_indexes",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "version_mismatch_unverified"
+    },
+    {
+      "version": "20261222182746",
+      "name": "drl_player_catalogue_match_scores",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "filename_version_match_content_unverified"
+    },
+    {
+      "version": "20261222182754",
+      "name": "drl_public_player_fixture_catalogue_v2",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "filename_version_match_content_unverified"
+    },
+    {
+      "version": "20261222183959",
+      "name": "drl_player_photo_metadata",
+      "applied_in_hosted_ledger": true,
+      "source_file_status": "filename_version_match_content_unverified"
+    }
   ],
+  "migration_count": 20,
   "repository_only_migrations": [
-    {"path":"supabase/migrations/20261219000100_drl_player_registry.sql","hosted_ledger_status":"not_present"},
-    {"path":"supabase/migrations/20261219000200_drl_roster_persistence.sql","hosted_ledger_status":"not_present"},
-    {"path":"supabase/migrations/20261221000100_drl_recruitment.sql","hosted_ledger_status":"not_present"}
+    {
+      "path": "supabase/migrations/20261219000100_drl_player_registry.sql",
+      "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261219000200_drl_roster_persistence.sql",
+      "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261221000100_drl_recruitment.sql",
+      "hosted_ledger_status": "not_present"
+    }
   ],
-  "reconciliation_status": "20_hosted_entries_recorded_9_original_sources_missing_11_matching_names_unverified"
+  "evidence_semantics": {
+    "hosted_ledger": "Historical version/name entries observed at captured_at; not a live status feed.",
+    "source_sql": "Nine original SQL sources were not recovered. Eleven repository candidates are unverified and are not represented as equivalent to deployed SQL.",
+    "repository_migrations": "Files present in source control do not by themselves prove application to any environment.",
+    "live_schema": "Not represented by this manifest.",
+    "deployment_status": "Not represented by this manifest."
+  }
 }
