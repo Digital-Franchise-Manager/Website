@@ -163,3 +163,73 @@ $$;
 
 revoke all on function public.drl_decide_dpp_assessment(uuid, integer, text, uuid, timestamptz, text) from public, anon, authenticated;
 grant execute on function public.drl_decide_dpp_assessment(uuid, integer, text, uuid, timestamptz, text) to service_role;
+
+
+-- Creates a pending assessment, its evidence references and its audit event atomically.
+create or replace function public.drl_submit_dpp_assessment(
+  p_player_id text,
+  p_primary_position text,
+  p_candidate_secondary_position text,
+  p_assessed_at timestamptz,
+  p_effective_from timestamptz,
+  p_source_code text,
+  p_source_revision text,
+  p_revision integer,
+  p_submitted_by uuid,
+  p_evidence jsonb
+) returns public.drl_dpp_assessments
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  result_row public.drl_dpp_assessments%rowtype;
+  evidence_item jsonb;
+begin
+  if p_revision < 1
+     or p_submitted_by is null
+     or jsonb_typeof(p_evidence) <> 'array'
+     or jsonb_array_length(p_evidence) = 0 then
+    raise exception 'invalid_dpp_assessment';
+  end if;
+  if not exists (
+    select 1 from public.drl_provider_sources
+     where source_code = p_source_code and approved_for_import = true
+  ) then
+    raise exception 'dpp_source_not_approved';
+  end if;
+
+  insert into public.drl_dpp_assessments
+    (player_id, primary_position, candidate_secondary_position, decision,
+     assessed_at, effective_from, source_code, source_revision, revision, submitted_by)
+  values
+    (p_player_id, p_primary_position, p_candidate_secondary_position, 'PENDING',
+     p_assessed_at, p_effective_from, p_source_code, p_source_revision, p_revision, p_submitted_by)
+  returning * into result_row;
+
+  for evidence_item in select value from jsonb_array_elements(p_evidence)
+  loop
+    if jsonb_typeof(evidence_item) <> 'object'
+       or length(trim(coalesce(evidence_item->>'reference',''))) not between 1 and 2048 then
+      raise exception 'invalid_dpp_evidence';
+    end if;
+    insert into public.drl_dpp_assessment_evidence
+      (assessment_id, evidence_reference, evidence_kind, evidence_sha256)
+    values
+      (result_row.assessment_id,
+       evidence_item->>'reference',
+       coalesce(evidence_item->>'kind','SOURCE_REFERENCE'),
+       nullif(evidence_item->>'sha256',''));
+  end loop;
+
+  insert into public.drl_dpp_assessment_events
+    (assessment_id, event_type, actor_user_id, previous_decision, new_decision)
+  values
+    (result_row.assessment_id, 'SUBMITTED', p_submitted_by, null, 'PENDING');
+
+  return result_row;
+end;
+$$;
+
+revoke all on function public.drl_submit_dpp_assessment(text, text, text, timestamptz, timestamptz, text, text, integer, uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.drl_submit_dpp_assessment(text, text, text, timestamptz, timestamptz, text, text, integer, uuid, jsonb) to service_role;
