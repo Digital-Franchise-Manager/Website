@@ -28,7 +28,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Room inventory, fixture schedule, equipment list and venue plans have not been supplied.',
-    icon: '♙',
+    icon: 'team-kit',
   },
   {
     id: 'away-change-rooms',
@@ -42,7 +42,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Room inventory, equipment list and venue plans have not been supplied.',
-    icon: '♙',
+    icon: 'team-kit',
   },
   {
     id: 'officials-rooms',
@@ -56,7 +56,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Room allocation, access arrangements and equipment inventory have not been supplied.',
-    icon: '▣',
+    icon: 'whistle',
   },
   {
     id: 'player-medical',
@@ -70,7 +70,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No equipment check recorded',
     evidence: 'Room plan, installed equipment register, service checks and operating arrangements have not been supplied.',
-    icon: '+',
+    icon: 'medical',
   },
   {
     id: 'media-workspace',
@@ -84,7 +84,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Media room inventory, equipment list and connectivity plans have not been supplied.',
-    icon: '▤',
+    icon: 'broadcast',
   },
   {
     id: 'broadcast-operations',
@@ -98,7 +98,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Broadcast position plan, equipment inventory and service requirements have not been supplied.',
-    icon: '▣',
+    icon: 'camera',
   },
   {
     id: 'public-concourse',
@@ -112,7 +112,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Concourse layout and circulation records have not been supplied. Grandstand egress and accessible routes remain referenced in the Grandstand register.',
-    icon: '⌂',
+    icon: 'guest-services',
   },
   {
     id: 'stadium-control',
@@ -126,7 +126,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Room designation, installed systems and operating procedures have not been supplied.',
-    icon: '⌘',
+    icon: 'operations',
   },
   {
     id: 'plant-storage',
@@ -140,7 +140,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No service record',
     evidence: 'Room schedule, plant inventory, service records and relevant technical documentation have not been supplied.',
-    icon: '⚙',
+    icon: 'maintenance',
   },
 ];
 

@@ -1,4 +1,5 @@
 import { stadiumStaffRoles, type StadiumStaffRole } from './staffModel';
+import DfmIcon, { type DfmIconName } from '../../../components/ui/DfmIcon';
 
 type StaffConfigurationProps = {
   onSelect: (name: string) => void;
@@ -15,7 +16,7 @@ export default function StaffConfiguration({ onSelect }: StaffConfigurationProps
           <b>Staffing not yet configured</b>
           <small>All role definitions are unassigned placeholders. No personnel, qualifications, licences, shifts or availability have been verified.</small>
         </div>
-        <span className="staff-readiness-icon" aria-hidden="true">♙</span>
+        <span className="staff-readiness-icon"><DfmIcon name="manager" size={26} /></span>
       </section>
 
       <section className="staff-summary-panel">
@@ -30,7 +31,7 @@ export default function StaffConfiguration({ onSelect }: StaffConfigurationProps
         <div className="staff-role-grid">
           {stadiumStaffRoles.map((role, index) => (
             <button type="button" className="staff-role-card" key={role.id} onClick={() => onSelect(role.title)}>
-              <span className="staff-role-icon">{role.icon}</span>
+              <span className="staff-role-icon"><DfmIcon name={role.icon as DfmIconName} size={24} /></span>
               <span className="staff-role-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="staff-role-department">{role.department}</span>
               <b>{role.title}</b>
@@ -50,7 +51,7 @@ export default function StaffConfiguration({ onSelect }: StaffConfigurationProps
         <div className="staff-register-list">
           {stadiumStaffRoles.map(role => (
             <button type="button" className="staff-register-row" key={role.id} onClick={() => onSelect(role.title)}>
-              <span className="staff-register-icon">{role.icon}</span>
+              <span className="staff-register-icon"><DfmIcon name={role.icon as DfmIconName} size={24} /></span>
               <span className="staff-register-copy"><b>{role.title}</b><small>{role.assignedPerson} · {role.rosterStatus}</small></span>
               <span className="staff-register-status">{role.qualificationEvidence === 'No qualification or experience evidence supplied.' ? 'Evidence not supplied' : 'Evidence not verified'}</span>
               <i>›</i>

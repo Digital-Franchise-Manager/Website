@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import DfmIcon, { type DfmIconName } from '../../../components/ui/DfmIcon';
 import { ASSET_CATEGORIES, stadiumAssets, type AssetCategory } from './assetModel';
 
 type AssetsConfigurationProps = {
@@ -20,7 +21,7 @@ export default function AssetsConfiguration({ onSelect }: AssetsConfigurationPro
           <b>Inventory not yet verified</b>
           <small>{stadiumAssets.length} asset classes are defined as a starting register. Individual asset tags, quantities, ownership, condition and financial values remain unrecorded.</small>
         </div>
-        <span className="assets-readiness-icon" aria-hidden="true">▣</span>
+        <span className="assets-readiness-icon"><DfmIcon name="asset" size={26} /></span>
       </section>
 
       <div className="assets-metrics">
@@ -46,7 +47,7 @@ export default function AssetsConfiguration({ onSelect }: AssetsConfigurationPro
         <div className="assets-card-grid">
           {visibleAssets.map((asset, index) => (
             <button type="button" className="assets-card" key={asset.id} onClick={() => onSelect(asset.name)}>
-              <span className="assets-card-icon">{asset.icon}</span>
+              <span className="assets-card-icon"><DfmIcon name={resolveAssetIcon(asset.id, asset.category, asset.icon)} size={24} /></span>
               <span className="assets-card-index">{String(index + 1).padStart(2, '0')}</span>
               <span className="assets-card-category">{asset.category}</span>
               <b>{asset.name}</b>
@@ -81,6 +82,21 @@ export default function AssetsConfiguration({ onSelect }: AssetsConfigurationPro
       </div>
     </div>
   );
+}
+
+function resolveAssetIcon(id: string, category: string, modelIcon: string): DfmIconName {
+  if (category === 'Grandstand') return 'grandstand';
+  if (category === 'Playing field') return id === 'field-goal-structures' ? 'goalposts' : 'rugby-field';
+  if (category === 'Facilities' || category === 'Equipment') return modelIcon as DfmIconName;
+  const key = id.toLowerCase();
+  if (key.includes('food') || key.includes('retail') || key.includes('shop')) return 'shopping-cart';
+  if (key.includes('parking')) return 'parking';
+  if (key.includes('transport') || key.includes('bus')) return 'public-transport';
+  if (key.includes('medical') || key.includes('first-aid')) return 'medical';
+  if (key.includes('stage') || key.includes('entertain')) return 'entertainment-stage';
+  if (key.includes('sound') || key.includes('audio')) return 'sound';
+  if (key.includes('light')) return 'lighting';
+  return 'amenity';
 }
 
 function Metric({ label, value, note }: { label: string; value: string; note: string }) {

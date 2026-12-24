@@ -67,17 +67,17 @@ const emptyLifecycle = (evidence: string, location = 'Location not recorded'): A
 });
 
 const equipmentDefinitions = [
-  { id: 'field-lighting', name: 'Field lighting system', description: 'Sports lighting infrastructure, controls and associated electrical equipment.', icon: '☼' },
-  { id: 'scoreboard-system', name: 'Scoreboard and display system', description: 'Scoreboard, display panels, control hardware and supporting infrastructure.', icon: '▣' },
-  { id: 'public-address', name: 'Public address and sound system', description: 'Venue audio, public address equipment and control systems.', icon: '♫' },
-  { id: 'security-equipment', name: 'Security equipment', description: 'Installed venue security hardware and supporting systems.', icon: '◇' },
-  { id: 'maintenance-equipment', name: 'Grounds and maintenance equipment', description: 'Plant, tools and equipment used for groundskeeping and venue maintenance.', icon: '⚒' },
+  { id: 'field-lighting', name: 'Field lighting system', description: 'Sports lighting infrastructure, controls and associated electrical equipment.', icon: 'lighting' },
+  { id: 'scoreboard-system', name: 'Scoreboard and display system', description: 'Scoreboard, display panels, control hardware and supporting infrastructure.', icon: 'scoreboard' },
+  { id: 'public-address', name: 'Public address and sound system', description: 'Venue audio, public address equipment and control systems.', icon: 'sound' },
+  { id: 'security-equipment', name: 'Security equipment', description: 'Installed venue security hardware and supporting systems.', icon: 'security' },
+  { id: 'maintenance-equipment', name: 'Grounds and maintenance equipment', description: 'Plant, tools and equipment used for groundskeeping and venue maintenance.', icon: 'maintenance' },
 ] as const;
 
 const fieldDefinitions = [
-  { id: 'playing-surface', name: 'Playing surface', description: 'Turf or approved playing surface assembly and associated sub-base.', icon: '▧' },
-  { id: 'field-goal-structures', name: 'Goal structures and padding', description: 'Goal uprights, crossbars, foundations and protective padding.', icon: '⊥' },
-  { id: 'field-drainage-irrigation', name: 'Field drainage and irrigation', description: 'Surface and subsurface drainage, irrigation and water-control systems.', icon: '⌁' },
+  { id: 'playing-surface', name: 'Playing surface', description: 'Turf or approved playing surface assembly and associated sub-base.', icon: 'rugby-field' },
+  { id: 'field-goal-structures', name: 'Goal structures and padding', description: 'Goal uprights, crossbars, foundations and protective padding.', icon: 'goalposts' },
+  { id: 'field-drainage-irrigation', name: 'Field drainage and irrigation', description: 'Surface and subsurface drainage, irrigation and water-control systems.', icon: 'maintenance' },
 ] as const;
 
 export const stadiumAssets: StadiumAsset[] = [
@@ -91,7 +91,7 @@ export const stadiumAssets: StadiumAsset[] = [
     id: `grandstand-${stand.id}`,
     name: stand.name,
     description: `Grandstand structure, seating areas and associated circulation on the ${stand.id} side of the playing surface.`,
-    icon: '▥',
+    icon: 'grandstand',
     category: 'Grandstand' as const,
     lifecycleStatus: 'Not inventoried' as const,
     lifecycle: emptyLifecycle('Verified structural drawings, seating inventory, condition assessments and engineering evidence have not been supplied.', stand.orientation),

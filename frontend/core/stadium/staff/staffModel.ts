@@ -38,7 +38,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Position description, delegated authority, appointment and competency records have not been supplied.',
-    icon: '♙',
+    icon: 'manager',
   },
   {
     id: 'groundskeeping',
@@ -57,7 +57,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Groundskeeping plan, staff appointments, training and equipment procedures have not been supplied.',
-    icon: '♧',
+    icon: 'groundskeeper',
   },
   {
     id: 'facilities-maintenance',
@@ -76,7 +76,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Maintenance responsibilities, service agreements, competency evidence and work-order records have not been supplied.',
-    icon: '⚒',
+    icon: 'maintenance',
   },
   {
     id: 'event-operations',
@@ -95,7 +95,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Event plans, role allocations, briefing records and event schedules have not been supplied.',
-    icon: '◷',
+    icon: 'event',
   },
   {
     id: 'safety-coordination',
@@ -114,7 +114,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Safety management plan, role authority, training records and incident procedures have not been supplied.',
-    icon: '◇',
+    icon: 'safety',
   },
   {
     id: 'security-operations',
@@ -133,7 +133,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Security provider details, role allocations, applicable licences and approved operating plans have not been supplied.',
-    icon: '⬡',
+    icon: 'security',
   },
   {
     id: 'medical-event-support',
@@ -152,7 +152,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Medical provider agreements, coverage plans, credentials and equipment checks have not been supplied.',
-    icon: '+',
+    icon: 'medical',
   },
   {
     id: 'guest-services',
@@ -171,7 +171,7 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Guest-service procedures, role allocations and training records have not been supplied.',
-    icon: '⌖',
+    icon: 'guest-services',
   },
   {
     id: 'event-logistics',
@@ -190,6 +190,6 @@ export const stadiumStaffRoles: StadiumStaffRole[] = [
     nextTraining: 'Not scheduled',
     handoverStatus: 'No handover recorded',
     evidence: 'Contractor register, access approvals, work scopes and induction records have not been supplied.',
-    icon: '▣',
+    icon: 'logistics',
   },
 ];

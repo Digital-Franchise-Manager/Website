@@ -8,6 +8,22 @@ import {
   type FranchiseProgressionState, type PropertyId, type PubRedevelopment,
 } from "../../../backend/core/franchise/progression/franchise-progression.engine";
 import "./franchise-progression.css";
+import DfmIcon, { type DfmIconName } from "../../components/ui/DfmIcon";
+
+const propertyIconNames: Record<PropertyId, DfmIconName> = {
+  headquarters: "clubhouse",
+  field: "rugby-field",
+  "car-park": "parking",
+  gym: "centre-excellence",
+  pub: "leagues-club",
+  motel: "hotel",
+  stadium: "stadium",
+  "medical-centre": "medical",
+  "merchandise-store": "shopping-cart",
+  restaurant: "amenity",
+  apartments: "clubhouse",
+  "physiotherapy-centre": "medical",
+};
 
 const propertyDescriptions: Record<PropertyId, string> = {
   headquarters: "Your headquarters progresses from Clubhouse to Franchise Office at Rank 3 and Franchise HQ at Rank 5, with seven building stages overall.",
@@ -60,6 +76,7 @@ export default function FranchiseProgression() {
       <div className="progression-property-grid">
         {owned.filter((p) => ["headquarters", "field", "car-park"].includes(p.id)).map((p) => (
           <article className="progression-property-card" key={p.id}>
+            <div className="property-card-icon"><DfmIcon name={propertyIconNames[p.id]} size={25} /></div>
             <div className="property-card-top"><span className="property-pin">OWNED · PINNED</span><span className="property-level">LVL {p.level}{p.maxLevel ? ` / ${p.maxLevel}` : ""}</span></div>
             <h4>{p.name}</h4><p>{propertyDescriptions[p.id]}</p>
             <button type="button" disabled={p.id === "headquarters" && (p.level >= 7 || (p.level === 3 && !state.officeHqPurchased) || (p.level === 5 && !state.franchiseHqPurchased))} onClick={() => run(() => upgradeProperty(state, p.id))}>Upgrade {p.id === "headquarters" ? "HQ" : p.name}</button>
@@ -70,6 +87,7 @@ export default function FranchiseProgression() {
       <div className="progression-property-grid">
         {view.properties.filter((p) => !["headquarters", "field", "car-park"].includes(p.id)).map((p) => (
           <article className={p.status === "locked" && !isProgressionActionAvailable(view, p.id as never) ? "progression-property-card progression-locked" : "progression-property-card"} key={p.id}>
+            <div className="property-card-icon"><DfmIcon name={propertyIconNames[p.id]} size={25} /></div>
             <div className="property-card-top"><span className="property-pin">{p.locationPin ? "OWNED · PINNED" : "NOT OWNED"}</span><span className="property-level">LVL {p.level}</span></div>
             <h4>{p.name}</h4><p>{propertyDescriptions[p.id]}</p>
             {actionLabels[p.id] ? (p.status === "owned"
