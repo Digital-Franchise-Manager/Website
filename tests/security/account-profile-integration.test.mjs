@@ -7,11 +7,13 @@ const browserForm = read("../../frontend/core/identity/AccountProfileForm.tsx");
 const functionSource = read("../../supabase/functions/account-profile-provisioning/index.ts");
 const appSource = read("../../frontend/core/app/App.tsx");
 
-test("browser profile form invokes the deployed function with the agreed profile fields", () => {
+test("browser profile form invokes the provisioning function with all private profile fields", () => {
   assert.match(browserForm, /functions\.invoke\("account-profile-provisioning"/);
   assert.match(browserForm, /first_name:\s*validation\.value\.firstName/);
   assert.match(browserForm, /last_name:\s*validation\.value\.lastName/);
   assert.match(browserForm, /postcode:\s*validation\.value\.postcode/);
+  assert.match(browserForm, /date_of_birth:\s*dateOfBirth/);
+  assert.match(browserForm, /min="1900-01-01"/);
   assert.doesNotMatch(browserForm, /user_id\s*:/);
 });
 

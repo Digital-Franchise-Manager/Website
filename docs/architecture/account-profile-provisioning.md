@@ -2,72 +2,77 @@
 
 ## Status and scope
 
-M2.2 source implementation only, committed to the repository's `main` branch. JARVIS production remains read-only: no SQL was executed, no migration was applied, no database object or grant was changed, and no Edge Function was deployed. Cloudflare was not changed.
+**Assessment date:** 2026-12-25  
+**Repository source:** current `main` implementation, reviewed read-only.  
+**Production status:** the live schema and deployed Edge Function are behind the repository source for date-of-birth persistence.  
+**Changes made by this reconciliation:** repository documentation and client-side validation only. No production SQL, Edge Function deployment, Supabase configuration, Cloudflare configuration, user transaction or account data was changed.
 
-## Existing production schema constraints
+## Confirmed production state
 
-The read-only catalog inspection confirmed that public.dfm_account_profiles requires:
-- user_id (UUID, NOT NULL)
-- first_name (text, NOT NULL)
-- last_name (text, NOT NULL)
-- postcode (text, NOT NULL)
-- completed_at (timestamp with time zone, default now())
+The live `public.dfm_account_profiles` table currently contains:
+- `user_id` (UUID primary key and Auth user foreign key)
+- `first_name` (text, NOT NULL)
+- `last_name` (text, NOT NULL)
+- `postcode` (text, NOT NULL)
+- `completed_at` (timestamp with time zone)
 
-The table has RLS enabled and owner-scoped SELECT and INSERT policies. The authenticated role has SELECT only; it has no INSERT grant. Therefore the browser must not attempt a direct insert. No auth.users trigger or profile provisioning RPC was found in the inspected production catalog.
+The live table does **not** contain `date_of_birth`. The current hosted migration ledger contains 20 entries and does **not** contain the repository file `20261222020000_dfm_account_profile_date_of_birth.sql`.
 
-## Source implementation
+The deployed `account-profile-provisioning` Edge Function is ACTIVE at version 3 with gateway JWT verification disabled. Its deployed source performs its own bearer-token validation, but its request validator permits only `first_name`, `last_name` and `postcode`, and its insert payload does not write `date_of_birth`.
 
-The new account-profile-provisioning Edge Function:
-1. Accepts POST only, enforces a bounded JSON body and exact configured browser origin.
-2. Requires a bearer access token and independently validates it with Supabase Auth getUser().
-3. Rejects anonymous accounts and accounts whose email is not confirmed.
-4. Inspects MFA assurance and verified factors; if a verified factor exists, AAL2 is required. The current browser challenge supports verified TOTP authenticator-app factors only. A verified phone/SMS factor without a usable TOTP factor remains blocked; the UI explains this rather than silently bypassing MFA.
-5. Validates only first_name, last_name and postcode. It rejects unknown fields, including any caller-supplied user_id.
-6. Derives user_id exclusively from the verified Auth user.
-7. Uses SUPABASE_SERVICE_ROLE_KEY only inside the Edge Function runtime to insert the profile row. It never returns the key or accepts it from the browser.
-8. Never updates an existing profile through this endpoint. Duplicate submission is handled idempotently by confirming that the authenticated user's profile already exists.
-9. Returns only a small status projection, not the profile row or database error details.
+No live user request was made to test the failure mode. The code-level incompatibility is confirmed: the current browser sends `date_of_birth`, while the deployed function rejects unsupported request fields; the live table also has no column to store DOB. Therefore the current profile-completion request is expected to fail for the repository's DOB-enabled browser flow until both production dependencies are updated.
 
-The service-role key bypasses RLS and is a privileged credential. It must be configured only as a server-side Supabase Function secret. It must never be added to frontend environment variables, GitHub source, browser bundles, client requests, logs or response bodies.
+## Current repository source state
 
-## Browser flow
+The current repository source is ahead of production:
+- `SignUp.tsx` collects full name, postcode, date of birth, email, password and password confirmation. Password minimum remains eight characters.
+- `AuthProvider.tsx` transports DOB in Auth user metadata for onboarding only. User-editable metadata is not an authorization source.
+- `AccountProfileForm.tsx` sends `first_name`, `last_name`, `postcode` and `date_of_birth` to the provisioning function.
+- `_shared/account-profile-validation.mjs` requires a real calendar date in YYYY-MM-DD format, on or after 1900-01-01 and not in the future.
+- `account-profile-provisioning/index.ts` derives `user_id` from the verified Auth user and includes DOB in its server-side insert payload.
+- `20261222020000_dfm_account_profile_date_of_birth.sql` adds a nullable PostgreSQL `DATE` column and a lower-bound check constraint. Existing profiles would remain NULL until their owners complete the updated profile flow.
 
-The Account page displays the profile completion form only for a signed-in, email-confirmed user whose current session satisfies any verified MFA requirement. The form sends first name, last name and a four-digit Australian postcode to the trusted Edge Function. It does not send a user ID. The backend determines ownership from the validated access token.
+The DOB field is private account-profile data. It must not be copied into franchise, competition, public profile, leaderboard or other public-facing records.
 
-Franchise HQ independently checks that the authenticated account has a profile row before rendering the workspace.
+## Provisioning security boundary
 
-## MFA support and zero-cost constraint
+The Edge Function must continue to:
+1. Accept POST only and enforce a bounded JSON request body.
+2. Validate the bearer token independently with Supabase Auth `getUser()`.
+3. Reject anonymous accounts and accounts without confirmed email.
+4. Enforce AAL2 when the account has a verified MFA factor.
+5. Reject unknown request fields, including caller-supplied `user_id`.
+6. Derive `user_id` only from the verified Auth user.
+7. Use the server-side secret key only within the Edge Function runtime.
+8. Keep provisioning insert-only; duplicate requests must not overwrite an existing profile.
+9. Return only a narrow status projection and safe error codes.
 
-The current DFM sign-in challenge supports verified TOTP authenticator-app factors. Phone/SMS MFA is not implemented in the browser flow because messaging delivery can introduce provider charges and the project has a strict $0 AUD operating budget. If an account has only a verified phone factor, the protected route fails closed and instructs the user that the factor is unsupported. Do not enable paid SMS/WhatsApp MFA delivery without a separate project-owner decision and a verified $0-cost delivery arrangement.
+The gateway currently has `verify_jwt=false`; the function body independently validates the bearer token. Preserve that exact security design unless a separately reviewed change demonstrates compatibility with the current browser flow. Never expose secret keys, tokens, project identifiers or internal API endpoints in frontend code, logs or public documentation.
 
-## Validation
+## Migration-history constraint
 
-Names accept Unicode letters and combining marks, spaces, apostrophes and hyphens; each is limited to 60 characters. Postcode is restricted to four digits. This is a client-side usability check and is repeated by the server before the database insert.
+The DOB migration is present in GitHub but absent from the hosted ledger. Its filename timestamp is earlier than the latest hosted migration version. The hosted migration history also has nine unrecovered original SQL files and eleven unverified repository candidates. Consequently:
+- Do not apply the DOB migration directly.
+- Do not rename or replay historical migrations to force ledger alignment.
+- Do not run a bulk migration push while unresolved pending migration files remain.
+- Do not edit the hosted migration ledger or fabricate a baseline.
+- First complete the documented migration reconciliation and prove which repository migrations are genuinely pending, already applied or unverified.
 
-## Deployment prerequisites (not performed)
+A safe future migration must be created with a new version greater than the latest verified hosted migration only after the migration inventory is reconciled. It should add the nullable DOB column and check constraint in a forward-only, additive change. The existing repository DOB migration should be treated as an un-applied candidate until its disposition is formally recorded; it is not evidence of production deployment.
 
-Before this source can operate:
-- Recover and reconcile the original hosted migration SQL before establishing any new database migration history.
-- Confirm the existing table constraints and grants remain as inspected.
-- Configure the function's SUPABASE_SERVICE_ROLE_KEY secret in the Supabase Function environment.
-- Configure DFM_ALLOWED_ORIGIN to the exact approved DFM web origin.
-- Keep the Supabase function gateway JWT verification enabled.
-- Deploy the function only after a separate explicit approval.
-- Test registration, email confirmation, existing-account profile completion, MFA-required and non-MFA accounts, duplicate submissions and cross-account attempts in a non-production environment.
+## Required deployment sequence — not authorised or performed
 
-## Security boundary
+After migration-history reconciliation and a separate Project Owner approval:
 
-No direct browser INSERT privilege is added. No SECURITY DEFINER function or new database grant is introduced. The privileged insert is isolated behind a server-side function that verifies the caller and derives ownership from Auth. This design still requires a separate deployment approval and production configuration review before use.
+1. **Preflight:** capture the current hosted ledger, table definition, constraints, grants, RLS policies and deployed function version again.
+2. **Migration:** apply only the approved additive DOB migration using a verified migration version and an approved deployment route. Confirm the column and constraint exist, RLS and grants are unchanged, and existing rows remain intact.
+3. **Function:** deploy the repository function source and its required shared files. Keep gateway JWT setting and server-side secrets unchanged. Confirm the deployed function's validator accepts the four expected profile fields and writes DOB.
+4. **Verification:** use disposable non-production accounts first. Test confirmed-email and unconfirmed-email accounts, accounts with and without verified MFA, valid and invalid DOB values, duplicate submission, missing DOB, unsupported fields, and cross-account attempts.
+5. **Production smoke test:** only after explicit approval, verify a test account's profile completion and confirm that DOB is stored as a DATE while not appearing in public-facing data.
+6. **Rollback/containment:** if function deployment fails after the additive migration, the nullable column is backward-compatible with the old function. If function behaviour fails, restore the previous function version while leaving the additive nullable column in place; do not drop data or reverse the column during incident response.
 
+No step above has been executed.
 
-## Date of birth persistence update
+## Zero-cost and mobile requirements
 
-The signup source flow collects full name, Australian postcode, date of birth, email address and password. The canonical DOB field is `public.dfm_account_profiles.date_of_birth` with PostgreSQL `DATE` type. Existing rows remain NULL until their owners complete the updated profile flow. New profile provisioning requires a valid DOB.
-
-DOB must be an exact YYYY-MM-DD calendar date, must not be in the future and must be on or after 1900-01-01. Client validation is for usability; the Edge Function and database constraint enforce the rule server-side.
-
-The browser passes DOB to the trusted provisioning Edge Function after email confirmation. The function derives `user_id` from the verified Auth user and writes DOB only to that user's profile. Auth user metadata is user-editable and is onboarding transport only; it must never be used for authorization. The profile row is the canonical stored record.
-
-The existing table has RLS enabled with authenticated owner-scoped SELECT and INSERT policies. The additive migration adds no public read policy or client grant. DOB must not be copied into franchise, competition, public profile, leaderboard or other public-facing records.
-
-The migration and Edge Function remain source-only until separately approved deployment. Production migration history includes original SQL that has not been recovered; do not replay, replace or fabricate that missing baseline. Apply only the additive migration after confirming the live schema and hosted ledger remain compatible.
+The implementation must remain within the project's $0 AUD budget. Do not add paid SMS/WhatsApp delivery or paid services. The signup and profile forms must remain responsive and usable on Android and Apple devices. The current browser challenge supports verified TOTP authenticator-app factors; a verified phone/SMS factor without a supported TOTP path must fail closed rather than bypass MFA.

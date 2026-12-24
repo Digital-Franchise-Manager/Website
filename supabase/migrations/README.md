@@ -16,10 +16,17 @@ The hosted ledger contains 20 entries:
 
 Do not treat a filename match, migration name, or nearby Git timestamp as proof of SQL equivalence. Do not synthesize historical SQL from the current schema or rename candidates to force migration-ledger alignment.
 
+## DOB migration hold — 2026-12-25
+
+The repository contains `20261222020000_dfm_account_profile_date_of_birth.sql`, but the live hosted migration ledger does not contain version `20261222020000`. The live account-profile table also does not contain `date_of_birth`. The file is therefore an un-applied repository candidate, not a deployed migration.
+
+Its timestamp sorts before the latest hosted migration version (`20261222183959`). Do not apply it or run a bulk migration push while the existing hosted/repository migration inventory remains unresolved. Do not rename the file or alter the hosted ledger to make it appear applied. See [account-profile-provisioning.md](../../docs/architecture/account-profile-provisioning.md) for the current source/production mismatch and the gated deployment sequence.
+
 ## Evidence documents
 
 - Detailed per-entry evidence: [migration-reconciliation-matrix.md](../../docs/architecture/migration-reconciliation-matrix.md)
 - Recovery and validation controls: [migration-validation-procedure.md](../../docs/architecture/migration-validation-procedure.md)
+- Account-profile DOB deployment gate: [account-profile-provisioning.md](../../docs/architecture/account-profile-provisioning.md)
 - Machine-readable hosted ledger and evidence counts: [hosted-manifest.json](./hosted-manifest.json)
 
 ## Evidence categories

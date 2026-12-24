@@ -35,6 +35,6 @@ export function validateRegistrationCredentials(email: unknown, password: unknow
   const date = new Date(dateOfBirth + "T00:00:00.000Z");
   const now = new Date();
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateOfBirth || date.getTime() > today) return { ...empty, email: normalisedEmail, fullName: name, valid: false, issue: "invalid_date_of_birth" };
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== dateOfBirth || date.getTime() > today || date.getTime() < Date.UTC(1900, 0, 1)) return { ...empty, email: normalisedEmail, fullName: name, valid: false, issue: "invalid_date_of_birth" };
   return { valid: true, email: normalisedEmail, fullName: name, postcode: postcode.trim(), dateOfBirth, issue: null };
 }
