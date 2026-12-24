@@ -32,5 +32,5 @@
 @media(max-width:640px) { .progression-hero { align-items:flex-start; flex-direction:column; } .progression-property-grid,.progression-check-list { grid-template-columns:1fr; } .progression-section-title { align-items:flex-start; flex-direction:column; gap:5px; } }
 
 /* DFM icon standard */
-.property-card-icon { display:grid; place-items:center; width:42px; height:42px; margin-bottom:10px; border:1px solid rgba(255,255,255,.82); border-radius:8px; background:#050705; color:var(--lime); }
+.property-card-icon { display:grid; place-items:center; width:38px; height:38px; flex:0 0 38px; margin-bottom:10px; border:1px solid rgba(255,255,255,.82); border-radius:8px; background:#050705; color:var(--lime); }
 .dfm-icon { display:block; flex:0 0 auto; color:inherit; }
