@@ -1,6 +1,6 @@
 import type { SectionId } from "./navigation.types";
 
-type Props = { active: SectionId | null; onNavigate: (section: SectionId) => void; };
+type Props = { active: SectionId | "workforce" | null; onNavigate: (section: SectionId) => void; };
 const items: { id: SectionId; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "⌂" },
   { id: "franchise", label: "Franchise HQ", icon: "▦" },
