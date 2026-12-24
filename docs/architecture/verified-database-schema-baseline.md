@@ -73,3 +73,16 @@ Do not:
 ## 6. Evidence boundary
 
 All findings above came from read-only migration-ledger, catalog, table-inventory and advisor queries. No SQL writes, migrations, Auth-user creation, row mutations, RLS/policy/grant changes, Edge Function deployments, Storage changes, Cloudflare changes or production tests were performed.
+
+
+## 7. Additional repository-history recovery check (2026-12-25)
+
+After the baseline PR was merged, a further read-only search was performed against the current repository:
+
+- GitHub code search was run separately for each of the nine missing hosted migration version identifiers. Each returned only the reconciliation matrix and hosted manifest; no SQL source file was returned.
+- The repository migration-path commit history was inspected. The oldest relevant migration-history commit available in the inspected result was `23dd2e9dcca1799e2dec4de90519977a649dfd79`; its recursive tree contained no historical SQL migration files, only the audit SQL and migration documentation/manifest paths.
+- The current main branch tree confirms the known repository migration files, but no original SQL source for the first nine hosted entries was located.
+
+This search strengthens the conclusion that the original sources are not present in the currently indexed repository history. It does not prove that no external backup, local authoring workspace, archived branch, or separate repository contains them.
+
+**Recovery result:** no additional original SQL was recovered. Do not infer that a migration was never authored or that the production schema can be safely rebuilt from this repository alone.
