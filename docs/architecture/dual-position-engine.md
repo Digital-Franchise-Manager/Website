@@ -70,9 +70,9 @@ Classic and Draft roster validators resolve each player's active profile at the 
 
 ## Data and security boundaries
 
-The domain engine remains provider-independent. Stage 5 adds a repository contract and service layer for pending assessment intake and reviewer decisions. The migration adds assessment, evidence and event-history tables, with no direct anon/authenticated table access. The database decision function is restricted to service_role and atomically records the decision and publishes effective-dated eligibility for approved assessments. The application must still configure its approved source and reviewer allow-lists; this change does not create an external provider integration or public approval endpoint.
+The domain engine remains provider-independent. Stage 5 adds a repository contract and service layer for pending assessment intake and reviewer decisions. The migration adds assessment, evidence and event-history tables, with no direct anon/authenticated table access. The database decision function is restricted to service_role and atomically records the decision and publishes effective-dated eligibility for approved assessments. Stage 6 adds a database-managed reviewer allow-list and a trigger that rejects approval/rejection updates unless the reviewer is active in that allow-list. Trusted backend administration must provision and revoke reviewer UUIDs in this table; the TypeScript reviewer policy remains an additional application-layer check. The service-role Supabase adapter is deliberately not exported from the shared dual-position barrel and must be imported only by trusted backend composition code. This does not create an external provider integration or public approval endpoint.
 
-All authoritative roster validation must occur server-side. Client-supplied position labels or DPP flags must not override the server-resolved eligibility profile.
+All authoritative roster validation must occur server-side. Client-supplied position labels or DPP flags must not override the server-resolved eligibility profile. The current frontend roster draft validator is a completeness/composition check only; it is not the DPP authority and must not be treated as proof of positional eligibility. The player catalogue's displayed positions are informational until a trusted server eligibility response is wired into selection UX.
 
 ## Tests
 
