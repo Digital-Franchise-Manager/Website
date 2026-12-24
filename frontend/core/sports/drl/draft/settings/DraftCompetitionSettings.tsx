@@ -1,0 +1,2 @@
+import {DrlUnavailableWorkspace} from "../../DrlCompetitionNavigation";
+export default function DraftCompetitionSettings(){return <DrlUnavailableWorkspace mode="draft" section="settings"><div className="drl-module-empty" role="status"><strong>Draft settings are awaiting an authorised league scope.</strong><p>Waiver priority direction, processing cadence, roster limits and trade policy must be explicitly configured. No settings are changed in this preview.</p></div></DrlUnavailableWorkspace>;}
