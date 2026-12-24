@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getPlayerPositionProfile, isDualPositionPlayer } from "../../backend/dist/core/sports/drl/shared/dual-positions/dual-position.engine.js";
-import { classifyDppAssessment, createApprovedPositionEligibility, isDppReviewRound } from "../../backend/dist/core/sports/drl/shared/dual-positions/dual-position.assessment.js";
+import {
+  getPlayerPositionProfile,
+  isDualPositionPlayer,
+  classifyDppAssessment,
+  createApprovedPositionEligibility,
+  isDppReviewRound,
+} from "../../backend/dist/core/sports/drl/shared/dual-positions/index.js";
 import { createDrlPositionConfig } from "../../backend/dist/core/sports/drl/shared/positions/position.config.js";
 
 const config = createDrlPositionConfig("drl", "1");

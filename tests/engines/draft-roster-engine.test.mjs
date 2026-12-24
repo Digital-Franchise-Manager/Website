@@ -26,6 +26,31 @@ const players = [
   })),
 );
 
+const eligibilityRecords = players.flatMap((player) => [
+  {
+    playerId: player.playerId,
+    positionCode: player.position,
+    effectiveFrom: "2026-01-01T00:00:00Z",
+    source: "test",
+    revision: 1,
+  },
+  ...(player.playerId === "CTR0"
+    ? [{
+        playerId: player.playerId,
+        positionCode: "WFB",
+        effectiveFrom: "2026-01-01T00:00:00Z",
+        source: "test",
+        revision: 1,
+      }]
+    : []),
+]);
+
+const positionContext = {
+  asOf: "2026-06-01T00:00:00Z",
+  eligibilityRecords,
+  config: createDrlPositionConfig("drl", "1"),
+};
+
 test("uses four INT players as optional emergencies without extra EMG slots", () => {
   const result = validateDraftRoster({ leagueId: "league", teamId: "team", players }, config);
   assert.equal(result.playerCount, 17);
@@ -33,47 +58,37 @@ test("uses four INT players as optional emergencies without extra EMG slots", ()
 });
 
 test("rejects an invalid Draft starter/interchange composition", () => {
-  assert.throws(
-    () => validateDraftRoster({ leagueId: "league", teamId: "team", players: players.slice(0, 13) }, config),
-  );
+  assert.throws(() => validateDraftRoster({ leagueId: "league", teamId: "team", players: players.slice(0, 13) }, config));
 });
 
 test("resolves dual-position eligibility during Draft roster validation", () => {
-  const eligibilityRecords = players.flatMap((player) => [
-    {
-      playerId: player.playerId,
-      positionCode: player.position,
-      effectiveFrom: "2026-01-01T00:00:00Z",
-      source: "test",
-      revision: 1,
-    },
-    ...(player.playerId === "CTR0"
-      ? [{
-          playerId: player.playerId,
-          positionCode: "WFB",
-          effectiveFrom: "2026-01-01T00:00:00Z",
-          source: "test",
-          revision: 1,
-        }]
-      : []),
-  ]);
+  const result = validateDraftRoster({ leagueId: "league", teamId: "team", players }, config, positionContext);
+  assert.equal(result.playerCount, 17);
+});
+
+test("passes the approved primary position into Draft DPP resolution", () => {
   const result = validateDraftRoster(
     { leagueId: "league", teamId: "team", players },
     config,
-    {
-      asOf: "2026-06-01T00:00:00Z",
-      eligibilityRecords,
-      config: createDrlPositionConfig("drl", "1"),
-    },
+    { ...positionContext, primaryPositionByPlayerId: { CTR0: "WFB" } },
   );
   assert.equal(result.playerCount, 17);
 });
 
+test("rejects a primary position that is not eligible in Draft DPP context", () => {
+  assert.throws(
+    () => validateDraftRoster(
+      { leagueId: "league", teamId: "team", players },
+      config,
+      { ...positionContext, primaryPositionByPlayerId: { CTR0: "HLF" } },
+    ),
+    /Primary position/,
+  );
+});
+
 test("rejects a selected position outside the eligibility set", () => {
   const invalid = players.map((player) =>
-    player.playerId === "CTR0"
-      ? { ...player, eligiblePositions: ["CTR", "WFB"], position: "MID" }
-      : player,
+    player.playerId === "CTR0" ? { ...player, eligiblePositions: ["CTR", "WFB"], position: "MID" } : player,
   );
   assert.throws(
     () => validateDraftRoster({ leagueId: "league", teamId: "team", players: invalid }, config),
@@ -88,9 +103,7 @@ test("rejects malformed roster limits and position-limit configuration", () => {
     { ...config, positionLimits: { ...config.positionLimits, MID: 1.5 } },
     { ...config, positionLimits: { ...config.positionLimits, MID: Number.NaN } },
   ]) {
-    assert.throws(
-      () => validateDraftRoster({ leagueId: "league", teamId: "team", players }, invalidConfig),
-    );
+    assert.throws(() => validateDraftRoster({ leagueId: "league", teamId: "team", players }, invalidConfig));
   }
 });
 
