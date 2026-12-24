@@ -3,9 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": {
-    "node": ">=22.6.0"
-  },
+  "engines": {"node": ">=22.6.0"},
   "scripts": {
     "dev": "vite --config frontend/vite.config.ts",
     "build": "npm run typecheck && vite build --config frontend/vite.config.ts",
@@ -14,20 +12,10 @@
     "typecheck:contracts": "tsc --noEmit -p packages/contracts/tsconfig.json",
     "typecheck:backend": "tsc --noEmit -p backend/tsconfig.json",
     "test:contracts": "tsc -p packages/contracts/tsconfig.json && node --test tests/contracts/*.test.mjs",
-    "test:engines": "tsc -p backend/tsconfig.json && node -e \"require('node:fs').writeFileSync('backend/dist/package.json', JSON.stringify({type:'commonjs'}))\" && node --test tests/engines/dml.test.mjs tests/engines/franchise-progression-engine.test.mjs tests/engines/franchise-workforce-engine.test.mjs tests/engines/drl-recruitment-engine.test.mjs tests/engines/draft-trades-engine.test.mjs tests/engines/draft-pick-execution.test.mjs tests/engines/draft-roster-engine.test.mjs tests/engines/draft-roster-service.test.mjs tests/engines/drl-fantasy-match-score-import.test.mjs tests/engines/dual-position-engine.test.mjs tests/engines/drl-competition-read-models.test.mjs",
+    "test:engines": "tsc -p backend/tsconfig.json && node -e \"require('node:fs').writeFileSync('backend/dist/package.json', JSON.stringify({type:'commonjs'}))\" && node --test tests/engines/dml.test.mjs tests/engines/franchise-progression-engine.test.mjs tests/engines/franchise-workforce-engine.test.mjs tests/engines/drl-recruitment-engine.test.mjs tests/engines/draft-trades-engine.test.mjs tests/engines/draft-pick-execution.test.mjs tests/engines/draft-roster-engine.test.mjs tests/engines/draft-roster-service.test.mjs tests/engines/drl-fantasy-match-score-import.test.mjs tests/engines/dual-position-engine.test.mjs tests/engines/drl-competition-read-models.test.mjs tests/engines/classic-trades-engine.test.mjs tests/engines/draft-waiver-engine.test.mjs tests/engines/competition-permissions.test.mjs",
     "preview": "vite preview --config frontend/vite.config.ts",
     "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs"
   },
-  "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@supabase/supabase-js": "2.120.1"
-  },
-  "devDependencies": {
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.4"
-  }
+  "dependencies": {"react": "^19.0.0","react-dom": "^19.0.0","@supabase/supabase-js": "2.120.1"},
+  "devDependencies": {"@types/react": "^19.0.0","@types/react-dom": "^19.0.0","@vitejs/plugin-react": "^6.3.1","typescript": "^7.1.2","vite": "^8.4.4"}
 }

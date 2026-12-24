@@ -1,0 +1,2 @@
+import {DrlUnavailableWorkspace} from "../../DrlCompetitionNavigation";
+export default function ClassicTradesWorkspace(){return <DrlUnavailableWorkspace mode="classic" section="transactions"><div className="drl-module-empty" role="status"><strong>Classic trade validation foundation is implemented.</strong><p>Trade submission is not enabled: the repository does not yet contain a verified Classic trade persistence and server-authorised execution path. No local preview is presented as a completed transaction.</p></div></DrlUnavailableWorkspace>;}

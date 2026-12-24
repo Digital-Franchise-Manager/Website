@@ -1,0 +1,2 @@
+import {assertCompetitionAction,type CompetitionPermissionContext} from "../../shared/governance/competition-permissions.js";
+export function assertDraftCommissionerAction(context:CompetitionPermissionContext,action:"manage_settings"|"manage_members"|"process_waivers"|"review_trades"|"manage_schedule",competitionId:string,leagueId:string):void {assertCompetitionAction(context,action,{mode:"draft",competitionId,leagueId});}

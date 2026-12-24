@@ -1,0 +1,2 @@
+import {DrlUnavailableWorkspace} from "../../DrlCompetitionNavigation";
+export default function DraftWaiversWorkspace(){return <DrlUnavailableWorkspace mode="draft" section="transactions"><div className="drl-module-empty" role="status"><strong>Draft waiver priority processing foundation is implemented.</strong><p>Claims are not submitted or processed here because no authoritative waiver persistence and server-side processing workflow is currently connected.</p></div></DrlUnavailableWorkspace>;}

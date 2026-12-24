@@ -1,0 +1,2 @@
+import {DrlUnavailableWorkspace} from "../../DrlCompetitionNavigation";
+export default function DraftTradesWorkspace(){return <DrlUnavailableWorkspace mode="draft" section="transactions"><div className="drl-module-empty" role="status"><strong>Draft trade lifecycle service exists.</strong><p>Trade proposals require a verified league and active membership scope. This workspace will not submit or display transactions without that scope.</p></div></DrlUnavailableWorkspace>;}
