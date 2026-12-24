@@ -1,4 +1,4 @@
-import type { SectionId } from "./Navigation";
+import type { SectionId } from "./navigation.types";
 
 type Props = { active: SectionId | null; onNavigate: (section: SectionId) => void; };
 const items: { id: SectionId; label: string; icon: string }[] = [
@@ -8,7 +8,6 @@ const items: { id: SectionId; label: string; icon: string }[] = [
   { id: "drl", label: "DRL", icon: "◎" },
   { id: "account", label: "Account", icon: "◉" }
 ];
-
 export default function Navigation({ active, onNavigate }: Props) {
   return <nav className="primary-navigation" aria-label="Primary navigation">
     {items.map(item => <button key={item.id} className={active === item.id ? "nav-item nav-item-active" : "nav-item"} onClick={() => onNavigate(item.id)} type="button" aria-current={active === item.id ? "page" : undefined} title={item.label}>
