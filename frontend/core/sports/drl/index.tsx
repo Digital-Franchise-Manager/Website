@@ -6,7 +6,7 @@ import DraftTradesWorkspace from "./draft/trades/DraftTradesWorkspace";
 import DraftWaiversWorkspace from "./draft/waivers/DraftWaiversWorkspace";
 import ClassicCompetitionSettings from "./classic/settings/ClassicCompetitionSettings";
 import DraftCompetitionSettings from "./draft/settings/DraftCompetitionSettings";
-import {DrlCompetitionNavigation,DrlUnavailableWorkspace,type DrlCompetitionSection} from "./DrlCompetitionNavigation";
+import {DrlCompetitionNavigation,type DrlCompetitionSection} from "./DrlCompetitionNavigation";
 type CompetitionView="gateway"|"classic"|"draft"|"recruitment";
 export default function DrlGateway({onOpenCoachesLounge,onContextChange,competitionIds,competitionReadModels}:{onOpenCoachesLounge?:()=>void;onContextChange?:(view:CompetitionView)=>void;competitionIds?:Partial<Record<"classic"|"draft",string>>;competitionReadModels?:Partial<Record<"classic"|"draft",DrlCompetitionReadModels>>}){
  const[view,setView]=useState<CompetitionView>("gateway");const[competitionSection,setCompetitionSection]=useState<DrlCompetitionSection>("team");function changeView(next:CompetitionView){setView(next);onContextChange?.(next);}
