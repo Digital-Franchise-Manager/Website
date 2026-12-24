@@ -1,6 +1,11 @@
 import {useState} from "react";
 import ClassicRoster from "./classic/ClassicRoster";import DraftRoster from "./draft/DraftRoster";import RecruitmentCentre from "./recruitment/RecruitmentCentre";
 import CompetitionReadWorkspace,{type DrlCompetitionReadModels} from "./CompetitionReadWorkspace";
+import ClassicTradesWorkspace from "./classic/trades/ClassicTradesWorkspace";
+import DraftTradesWorkspace from "./draft/trades/DraftTradesWorkspace";
+import DraftWaiversWorkspace from "./draft/waivers/DraftWaiversWorkspace";
+import ClassicCompetitionSettings from "./classic/settings/ClassicCompetitionSettings";
+import DraftCompetitionSettings from "./draft/settings/DraftCompetitionSettings";
 import {DrlCompetitionNavigation,DrlUnavailableWorkspace,type DrlCompetitionSection} from "./DrlCompetitionNavigation";
 type CompetitionView="gateway"|"classic"|"draft"|"recruitment";
 export default function DrlGateway({onOpenCoachesLounge,onContextChange,competitionIds,competitionReadModels}:{onOpenCoachesLounge?:()=>void;onContextChange?:(view:CompetitionView)=>void;competitionIds?:Partial<Record<"classic"|"draft",string>>;competitionReadModels?:Partial<Record<"classic"|"draft",DrlCompetitionReadModels>>}){
