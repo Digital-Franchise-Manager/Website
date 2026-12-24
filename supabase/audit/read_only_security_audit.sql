@@ -17,16 +17,22 @@ where n.nspname = 'public' and c.relkind = 'r'
 group by n.nspname, c.relname, c.relrowsecurity, c.relforcerowsecurity
 order by c.relname;
 
--- 2. SECURITY DEFINER functions and effective execute grants.
+-- 2. SECURITY DEFINER functions, effective execute grants, and review signals.
+-- These signals are triage aids, not automatic vulnerability verdicts.
 select
   n.nspname as schema_name,
   p.proname as function_name,
   pg_get_function_identity_arguments(p.oid) as arguments,
+  pg_get_userbyid(p.proowner) as function_owner,
   p.prosecdef as security_definer,
+  p.provolatile as volatility,
   has_function_privilege('anon', p.oid, 'EXECUTE') as anon_can_execute,
   has_function_privilege('authenticated', p.oid, 'EXECUTE') as authenticated_can_execute,
   has_function_privilege('service_role', p.oid, 'EXECUTE') as service_role_can_execute,
-  coalesce(array_to_string(p.proconfig, ', '), '') as function_settings
+  coalesce(array_to_string(p.proconfig, ', '), '') as function_settings,
+  position('auth.uid' in pg_get_functiondef(p.oid)) > 0 as references_auth_uid,
+  position('auth.jwt' in pg_get_functiondef(p.oid)) > 0 as references_auth_jwt,
+  pg_get_functiondef(p.oid) as function_definition_for_manual_review
 from pg_proc p
 join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public' and p.prokind = 'f' and p.prosecdef
@@ -45,12 +51,19 @@ from pg_policies
 where schemaname = 'storage'
 order by tablename, policyname;
 
--- 5. Foreign-key definitions for index review. Compare each constraint's
--- ordered referencing columns with the leading columns of valid indexes.
+-- 5. Foreign-key definitions and referencing-side index candidates.
 select
   con.conrelid::regclass as referencing_table,
   con.conname as constraint_name,
-  pg_get_constraintdef(con.oid) as definition
+  pg_get_constraintdef(con.oid) as definition,
+  coalesce((
+    select string_agg(i.indexrelid::regclass::text, ', ' order by i.indexrelid::regclass::text)
+    from pg_index i
+    where i.indrelid = con.conrelid
+      and i.indisvalid
+      and i.indisready
+      and (i.indkey::smallint[])[0:cardinality(con.conkey)-1] = con.conkey
+  ), '') as matching_leading_column_indexes
 from pg_constraint con
 where con.contype = 'f'
   and con.connamespace = 'public'::regnamespace
