@@ -14,8 +14,8 @@ test("Classic membership has isolated persistence tables", () => {
 });
 
 test("membership uniqueness and one active owner are database enforced", () => {
-  assert.match(migration, /unique (league_id, user_id)/);
-  assert.match(migration, /unique (league_id, franchise_id)/);
+  assert.match(migration, /unique \\(league_id, user_id\\)/);
+  assert.match(migration, /unique \\(league_id, franchise_id\\)/);
   assert.match(migration, /where membership_role = 'owner' and status = 'active'/);
 });
 
@@ -35,4 +35,15 @@ test("repository persists only to Classic-owned tables", () => {
 test("service checks active membership using persisted league members", () => {
   assert.match(service, /hasActiveMembership/);
   assert.match(service, /member\.status === "active"/);
+});
+
+test("league creation is atomic and privileged", () => {
+  assert.match(migration, /dfm_create_classic_league_with_owner/);
+  assert.match(migration, /coalesce\(auth\.role\(\), ''\) <> 'service_role'/);
+  assert.match(repository, /rpc\("dfm_create_classic_league_with_owner"/);
+});
+
+test("RLS membership checks avoid recursive table policy evaluation", () => {
+  assert.match(migration, /security definer[\s\S]*dfm_is_active_classic_member/);
+  assert.match(migration, /dfm_is_active_classic_member\(dfm_drl_classic_memberships\.league_id/);
 });
