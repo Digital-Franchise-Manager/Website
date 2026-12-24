@@ -9,16 +9,17 @@ import DrlGateway from "../sports/drl";
 import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
 import PublicLanding from "./PublicLanding";
+import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import { useAuth } from "../identity/AuthProvider";
 
-type AppSection = SectionId | "coaches";
-const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox" };
+type AppSection = SectionId | "coaches" | "workforce";
+const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce" };
 function sectionFromPath(path: string): AppSection | null {
   const normalised = path.replace(/\/+$/, "") || "/";
   return (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0] ?? null;
 }
-const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge" };
-const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES" };
+const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management" };
+const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE" };
 
 function AuthenticatedWorkspace() {
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
@@ -47,7 +48,7 @@ function AuthenticatedWorkspace() {
       <button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button>
       <div className="sidebar-label">WORKSPACES</div>
       <Navigation active={activeSection === "coaches" ? null : activeSection} onNavigate={navigate} />
-      {activeSection === "franchise" || activeSection === "stadium" ? <FranchiseNavigation active={activeSection === "stadium" ? "stadium" : "overview"} onNavigate={item => navigate(item === "stadium" ? "stadium" : "franchise")} /> : null}
+      {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation active={activeSection === "stadium" ? "stadium" : activeSection === "workforce" ? "workforce" : "overview"} onNavigate={item => navigate(item)} /> : null}
       <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
     </aside>
     <main className="main-panel">
@@ -69,6 +70,7 @@ function AuthenticatedWorkspace() {
         <p className="landing-disclaimer">DFM is under development. Some areas are previews and may not yet be connected to live platform data or operational services.</p>
       </section> : null}
       {routeImplemented && activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
       {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}
       {routeImplemented && activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
