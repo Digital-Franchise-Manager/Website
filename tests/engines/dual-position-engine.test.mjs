@@ -112,3 +112,97 @@ test("uses the fixed review rounds while allowing future schedule configuration"
   assert.equal(isDppReviewRound(7), false);
   assert.equal(isDppReviewRound(7, [7, 14, 21]), true);
 });
+
+
+import { DppAssessmentService } from "../../backend/dist/core/sports/drl/shared/dual-positions/index.js";
+
+function repositoryStub() {
+  const records = new Map();
+  return {
+    records,
+    async createPending(input) {
+      const stored = { ...input, assessmentId: "assessment-1", reviewedBy: null, reviewedAt: null, reviewNote: null };
+      records.set(stored.assessmentId, stored);
+      return stored;
+    },
+    async getById(id) { return records.get(id) ?? null; },
+    async decideAndPublish(input) {
+      const current = records.get(input.assessmentId);
+      if (!current || current.revision !== input.expectedRevision || current.decision !== "PENDING") {
+        throw new Error("DPP assessment revision conflict");
+      }
+      const stored = { ...current, decision: input.decision, reviewedBy: input.reviewerId, reviewedAt: input.reviewedAt, reviewNote: input.reviewNote };
+      records.set(input.assessmentId, stored);
+      return stored;
+    }
+  };
+}
+
+test("assessment service stores a pending source-backed assessment and publishes only after authorised approval", async () => {
+  const repository = repositoryStub();
+  const service = new DppAssessmentService(repository, config, {
+    approvedSources: new Set(["nrl-fantasy-position-review"]),
+    reviewerIds: new Set(["reviewer-1"])
+  });
+  const pending = await service.submit({
+    playerId: "p", primaryPosition: "HLF", candidateSecondaryPosition: "CTR",
+    assessedAt: "2026-01-08T00:00:00Z", effectiveFrom: "2026-01-09T00:00:00Z",
+    source: "nrl-fantasy-position-review", revision: 2,
+    evidence: ["official assessment reference"], submittedBy: "submitter-1"
+  });
+  assert.equal(pending.decision, "PENDING");
+  assert.equal(pending.reviewedBy, null);
+  const approved = await service.decide({
+    assessmentId: pending.assessmentId, expectedRevision: 2, decision: "APPROVED",
+    reviewerId: "reviewer-1", reviewedAt: "2026-01-09T00:00:00Z"
+  });
+  assert.equal(approved.decision, "APPROVED");
+  assert.equal(approved.reviewedBy, "reviewer-1");
+});
+
+test("assessment service rejects unapproved sources and unauthorised reviewers", async () => {
+  const repository = repositoryStub();
+  const service = new DppAssessmentService(repository, config, {
+    approvedSources: new Set(["nrl-fantasy-position-review"]),
+    reviewerIds: new Set(["reviewer-1"])
+  });
+  await assert.rejects(() => service.submit({
+    playerId: "p", primaryPosition: "HLF", candidateSecondaryPosition: "CTR",
+    assessedAt: "2026-01-08T00:00:00Z", effectiveFrom: "2026-01-09T00:00:00Z",
+    source: "unapproved-source", revision: 2, evidence: ["reference"], submittedBy: "submitter-1"
+  }), /not approved/);
+  const pending = await service.submit({
+    playerId: "p", primaryPosition: "HLF", candidateSecondaryPosition: "CTR",
+    assessedAt: "2026-01-08T00:00:00Z", effectiveFrom: "2026-01-09T00:00:00Z",
+    source: "nrl-fantasy-position-review", revision: 2, evidence: ["reference"], submittedBy: "submitter-1"
+  });
+  await assert.rejects(() => service.decide({
+    assessmentId: pending.assessmentId, expectedRevision: 2, decision: "APPROVED",
+    reviewerId: "intruder", reviewedAt: "2026-01-09T00:00:00Z"
+  }), /not authorised/);
+});
+
+test("assessment service rejects stale revisions and repeated decisions", async () => {
+  const repository = repositoryStub();
+  const service = new DppAssessmentService(repository, config, {
+    approvedSources: new Set(["nrl-fantasy-position-review"]),
+    reviewerIds: new Set(["reviewer-1"])
+  });
+  const pending = await service.submit({
+    playerId: "p", primaryPosition: "HLF", candidateSecondaryPosition: "CTR",
+    assessedAt: "2026-01-08T00:00:00Z", effectiveFrom: "2026-01-09T00:00:00Z",
+    source: "nrl-fantasy-position-review", revision: 2, evidence: ["reference"], submittedBy: "submitter-1"
+  });
+  await assert.rejects(() => service.decide({
+    assessmentId: pending.assessmentId, expectedRevision: 1, decision: "APPROVED",
+    reviewerId: "reviewer-1", reviewedAt: "2026-01-09T00:00:00Z"
+  }), /revision conflict/);
+  await service.decide({
+    assessmentId: pending.assessmentId, expectedRevision: 2, decision: "REJECTED",
+    reviewerId: "reviewer-1", reviewedAt: "2026-01-09T00:00:00Z"
+  });
+  await assert.rejects(() => service.decide({
+    assessmentId: pending.assessmentId, expectedRevision: 2, decision: "APPROVED",
+    reviewerId: "reviewer-1", reviewedAt: "2026-01-10T00:00:00Z"
+  }), /already been decided/);
+});

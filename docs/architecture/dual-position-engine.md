@@ -33,7 +33,7 @@ The assessment record must identify:
 
 Only an APPROVED assessment can publish a secondary position as active eligibility. PENDING and REJECTED assessments do not grant DPP.
 
-The engine must not invent a numerical appearances threshold or infer a secondary position solely from a player's raw match statistics. NRL Fantasy position assignment uses club positional information and expert-panel assessment. The configured source/approval workflow must supply an authoritative, traceable decision that the DPP Engine validates. The exact external data integration and administrator approval workflow are separate implementation concerns.
+The engine must not invent a numerical appearances threshold or infer a secondary position solely from a player's raw match statistics. NRL Fantasy position assignment uses club positional information and expert-panel assessment. The configured source/approval workflow must supply an authoritative, traceable decision that the DPP Engine validates. The Stage 5 service accepts only configured approved source codes and requires a separately authorised reviewer for approval or rejection. The repository contract requires decision, audit-event and eligibility publication to occur atomically; stale revisions and repeat decisions are rejected.
 
 ## Primary and secondary position order
 
@@ -70,10 +70,10 @@ Classic and Draft roster validators resolve each player's active profile at the 
 
 ## Data and security boundaries
 
-This engine is a pure domain layer. It validates and resolves supplied assessment and eligibility data; it does not persist records, call providers, schedule jobs, or authorise users. Persistence, trusted source ingestion, approval permissions and scheduled execution belong to their respective adapters and services.
+The domain engine remains provider-independent. Stage 5 adds a repository contract and service layer for pending assessment intake and reviewer decisions. The migration adds assessment, evidence and event-history tables, with no direct anon/authenticated table access. The database decision function is restricted to service_role and atomically records the decision and publishes effective-dated eligibility for approved assessments. The application must still configure its approved source and reviewer allow-lists; this change does not create an external provider integration or public approval endpoint.
 
 All authoritative roster validation must occur server-side. Client-supplied position labels or DPP flags must not override the server-resolved eligibility profile.
 
 ## Tests
 
-The engine tests cover single and dual profiles, explicit primary/secondary ordering, invalid primary positions, historical effective dates, overlapping three-position eligibility, assessment provenance, approval states, and configurable review rounds.
+The tests cover single and dual profiles, explicit primary/secondary ordering, invalid primary positions, historical effective dates, overlapping three-position eligibility, assessment provenance, approval states, configurable review rounds, approved-source enforcement, reviewer authorisation, stale revisions and repeated decisions.
