@@ -429,3 +429,59 @@
   .finance-period-row { grid-template-columns: 1fr 1fr; }
   .finance-state { grid-column: 1 / 3; text-align: left; }
 }
+
+/* DFM icon system — consistent black square, white outline and lime artwork */
+.stadium-nav-icon,
+.stadium-asset-icon,
+.facilities-readiness-icon,
+.facilities-card-icon,
+.facilities-inspection-icon,
+.staff-readiness-icon,
+.staff-role-icon,
+.staff-register-icon,
+.assets-readiness-icon,
+.assets-card-icon,
+.finance-readiness-icon,
+.finance-domain-icon,
+.finance-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  flex: 0 0 38px;
+  padding: 6px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 8px;
+  background: #050705;
+  color: var(--lime);
+  font-size: 0;
+}
+.stadium-nav-icon .dfm-icon,
+.stadium-asset-icon .dfm-icon,
+.facilities-readiness-icon .dfm-icon,
+.facilities-card-icon .dfm-icon,
+.facilities-inspection-icon .dfm-icon,
+.staff-readiness-icon .dfm-icon,
+.staff-role-icon .dfm-icon,
+.staff-register-icon .dfm-icon,
+.assets-readiness-icon .dfm-icon,
+.assets-card-icon .dfm-icon,
+.finance-readiness-icon .dfm-icon,
+.finance-domain-icon .dfm-icon,
+.finance-empty-icon .dfm-icon { width: 100%; height: 100%; }
+.facilities-card,
+.staff-role-card,
+.assets-card { grid-template-columns: 40px minmax(0,1fr) auto; }
+.finance-domain-card { grid-template-columns: 40px minmax(0,1fr) auto; }
+.finance-domain-icon { grid-row: span 3; }
+.finance-domain-card > b,
+.finance-domain-card > small,
+.finance-domain-card > i { grid-column: 2 / 4; }
+.facilities-card-icon,
+.staff-role-icon,
+.assets-card-icon { grid-row: span 4; }
+@media (max-width: 520px) {
+  .facilities-card-grid { grid-template-columns: 1fr; }
+  .staff-role-grid { grid-template-columns: 1fr; }
+}
