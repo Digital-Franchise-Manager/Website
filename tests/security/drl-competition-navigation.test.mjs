@@ -19,7 +19,7 @@ test("DRL navigation defines all requested competition workspaces", () => {
     "Team View", "Matchups", "Fixture", "Live Match", "Results",
     "Standings", "Waivers / Trades", "Stats", "Match", "Venues", "Settings",
   ]) {
-    assert.ok(source.includes(\`label:"\${label}"\`), \`Missing navigation item: \${label}\`);
+    assert.ok(source.includes('label:"' + label + '"'), "Missing navigation item: " + label);
   }
   assert.ok(source.includes('id:"team",label:"Team View"'));
 });
