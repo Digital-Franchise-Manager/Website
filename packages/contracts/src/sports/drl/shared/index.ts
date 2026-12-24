@@ -49,3 +49,5 @@ export interface SharedPlayerMatchScore {
 }
 
 export * from "./recruitment/index.js";
+
+export * from "./competition-data.js";
