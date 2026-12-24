@@ -1,5 +1,6 @@
 import type { PositionEligibility } from "../../shared/positions/position.types.js";
 import type { PositionConfig } from "../../shared/positions/position.config.js";
+import type { PrimaryPositionByPlayerId } from "../../shared/dual-positions/dual-position.types.js";
 import { getPlayerPositionProfile } from "../../shared/dual-positions/dual-position.engine.js";
 
 export interface DraftRosterConfig {
@@ -8,6 +9,7 @@ export interface DraftRosterConfig {
   maxPlayers: number;
   positionLimits: Readonly<Record<string, number>>;
 }
+
 export interface DraftRoster {
   leagueId: string;
   teamId: string;
@@ -19,11 +21,14 @@ export interface DraftRoster {
     emergencySelected?: boolean;
   }[];
 }
+
 export interface DraftPositionContext {
   readonly asOf: string;
   readonly eligibilityRecords: readonly PositionEligibility[];
   readonly config: PositionConfig;
+  readonly primaryPositionByPlayerId?: PrimaryPositionByPlayerId;
 }
+
 const STARTERS = { HOK: 1, MID: 3, EDG: 2, HLF: 2, CTR: 2, WFB: 3 } as const;
 
 export function validateDraftRoster(
@@ -57,12 +62,14 @@ export function validateDraftRoster(
     if (!player.playerId?.trim() || ids.has(player.playerId) || !player.position?.trim()) {
       throw new TypeError("Invalid Draft roster player");
     }
+
     const eligible = positionContext
       ? getPlayerPositionProfile(
           player.playerId,
           positionContext.asOf,
           positionContext.eligibilityRecords,
           positionContext.config,
+          positionContext.primaryPositionByPlayerId?.[player.playerId],
         ).eligiblePositions
       : player.eligiblePositions;
 
