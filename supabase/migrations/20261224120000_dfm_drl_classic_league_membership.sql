@@ -16,7 +16,7 @@ create table public.dfm_drl_classic_memberships (
   id uuid primary key default gen_random_uuid(),
   league_id uuid not null references public.dfm_drl_classic_leagues(id) on delete restrict,
   user_id uuid not null references auth.users(id) on delete restrict,
-  franchise_id uuid not null references public.dfm_franchises(id) on delete restrict,
+  franchise_id uuid not null references public.dfm_franchises(user_id) on delete restrict,
   membership_role text not null default 'member' check (membership_role in ('owner', 'commissioner', 'admin', 'member')),
   status text not null default 'invited' check (status in ('invited', 'active', 'removed')),
   joined_at timestamptz,
@@ -57,16 +57,29 @@ alter table public.dfm_drl_classic_leagues enable row level security;
 alter table public.dfm_drl_classic_memberships enable row level security;
 alter table public.dfm_drl_classic_invitations enable row level security;
 
+create or replace function public.dfm_is_active_classic_member(target_league_id uuid, target_user_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1 from public.dfm_drl_classic_memberships m
+    where m.league_id = target_league_id
+      and m.user_id = target_user_id
+      and m.status = 'active'
+  );
+$;
+
+revoke all on function public.dfm_is_active_classic_member(uuid, uuid) from public, anon;
+grant execute on function public.dfm_is_active_classic_member(uuid, uuid) to authenticated, service_role;
+
 -- Members can read only leagues in which they hold active membership.
 create policy dfm_drl_classic_leagues_read_active_member
 on public.dfm_drl_classic_leagues for select to authenticated
 using (
-  exists (
-    select 1 from public.dfm_drl_classic_memberships m
-    where m.league_id = dfm_drl_classic_leagues.id
-      and m.user_id = (select auth.uid())
-      and m.status = 'active'
-  )
+  public.dfm_is_active_classic_member(dfm_drl_classic_leagues.id, (select auth.uid()))
 );
 
 -- A user may read their own membership record; active league members may
@@ -75,12 +88,7 @@ create policy dfm_drl_classic_memberships_read_scoped
 on public.dfm_drl_classic_memberships for select to authenticated
 using (
   user_id = (select auth.uid())
-  or exists (
-    select 1 from public.dfm_drl_classic_memberships self
-    where self.league_id = dfm_drl_classic_memberships.league_id
-      and self.user_id = (select auth.uid())
-      and self.status = 'active'
-  )
+  or public.dfm_is_active_classic_member(dfm_drl_classic_memberships.league_id, (select auth.uid()))
 );
 
 create policy dfm_drl_classic_invitations_read_recipient_or_creator
