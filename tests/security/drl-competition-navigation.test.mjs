@@ -21,7 +21,7 @@ test("DRL navigation defines all requested competition workspaces", () => {
 test("Classic and Draft use explicit independent navigation modes", () => {
   assert.match(gateway, /DrlCompetitionNavigation mode="classic"/);
   assert.match(gateway, /DrlCompetitionNavigation mode="draft"/);
-  assert.match(navigation, /mode: "classic" \| "draft"/);
+  assert.match(navigation, /DrlCompetitionMode = "classic" \\| "draft"/);
 });
 
 test("unconnected workspaces are labelled and do not fabricate competition data", () => {
