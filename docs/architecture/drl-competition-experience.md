@@ -30,8 +30,7 @@ The supplied NRL Fantasy Draft HAR is not proof of a supported public API contra
 - Add league/team settings with commissioner permission tests, audit history and idempotency.
 - Connect Live Match only after a documented and authorised source is verified; add event ordering, deduplication, corrections, freshness and reconnect behaviour.
 
-
-## Stage 4 transaction and governance foundations
+### Stage 4 transaction and governance foundations
 
 The Stage 4 source adds deterministic, configuration-driven foundations:
 - Classic trade validation checks bilateral consent, league/offer identity, player ownership, current trusted prices, per-franchise salary caps, trade locks and expiry. Its pure execution helper returns an immutable event and next ownership snapshot with an idempotency key. It does not post to Classic Bank or persist ownership.
@@ -42,16 +41,35 @@ The Stage 4 source adds deterministic, configuration-driven foundations:
 
 The new Classic and Draft transaction/settings workspaces are intentionally labelled as integration-pending. This is required because the repository does not yet provide a verified Classic trade persistence service, Draft waiver persistence/processing service, or complete competition settings persistence and commissioner command service. Existing Draft trade RPCs are not treated as proof that waiver or settings workflows exist. No frontend action reports a successful mutation.
 
-### Stage 4 remaining integration gates
+### Stage 5 trusted persistence contract foundation
 
-Before transactions or settings can be enabled:
-1. Define and review the missing owner-controlled rules (Classic trade allowance and policy; Draft waiver priority direction, cadence and tie-break policy; commissioner action matrix; lockout and review policy).
-2. Design source-only persistence migrations with RLS, immutable audit records, idempotency constraints, concurrency-safe ownership changes and rollback/forward-fix notes. These must not be applied to hosted Supabase without separate approval.
-3. Implement trusted server-side services and test them against an isolated free PostgreSQL-compatible environment.
-4. Wire the UI to authenticated service responses and add cross-account, cross-league and concurrent mutation tests.
-5. Verify every workflow job, including Worker dry-run and production approval gate; do not bypass deployment gates.
+Stage 5 adds `backend/dml/shared/persistence/competition-persistence-contracts.ts` as a typed, source-only boundary for future trusted persistence adapters. It defines:
+- A versioned command envelope carrying a verified actor, explicit Classic/Draft league and optional season scope, command identity, idempotency key, payload digest and optional expected aggregate version.
+- A persistence port whose implementation must re-check actor membership, role and competition scope inside the transaction; enforce idempotency; append immutable audit/event history in the same transaction as state changes; and return a committed receipt only after the database transaction succeeds.
+- Explicit committed, replayed, conflict and rejected result states. Replays must return the original receipt only when the payload digest matches; reusing a key for a different payload must conflict.
+- Mode-specific command validation, including mandatory optimistic versions for settings updates.
 
-No hosted Supabase changes, Cloudflare changes or production deployment are part of Stage 4.
+This is a contract, not a deployed server service or database implementation. The repository still has no verified backend request runtime for DRL transaction commands. Do not construct a browser-side adapter or accept actor/role/membership claims from client payloads. The trusted adapter must derive the actor from a verified Supabase session and independently authorise the current league membership and role.
+
+### Stage 5 verified persistence inventory
+
+A read-only inspection of the connected Supabase project confirmed:
+- Existing Draft league, membership, participation, season, player-ownership and trade-proposal tables.
+- Four authenticated Draft trade lifecycle routines: accept, cancel, counter and decline. The acceptance routine locks the proposal and season, verifies active registered participants and current player ownership, enforces the configured roster limit, then transfers ownership and marks the proposal accepted within one database transaction.
+- These existing routines do not provide the full immutable transaction-event/idempotency receipt contract defined above. The verified public catalog did not expose a Draft waiver claim/batch persistence model, Classic trade persistence model, or competition settings persistence model.
+- The current public catalog and migration ledger remain insufficient to reconstruct a trusted isolated test schema. Nine original hosted migration SQL sources remain unrecovered, eleven candidate sources remain unverified, and no free isolated Supabase Auth/PostgreSQL runtime is available.
+
+No production database writes, migrations, policy/grant changes, Auth changes, Edge Function deployments, Cloudflare changes or production deployments were performed. The catalog inspection is not a schema export and must not be used to manufacture migrations.
+
+### Stage 5 remaining integration gates
+
+1. Recover original migration sources or obtain an owner-approved, provenance-documented schema-only export.
+2. Establish a free isolated PostgreSQL/Supabase Auth runtime with synthetic identities and reset capability.
+3. Design and review source-only persistence migrations for missing Classic trades, Draft waivers, settings and immutable event/idempotency records. Define uniqueness, locking, RLS, grants, retention and forward-fix controls before implementation.
+4. Inspect and security-review the existing Draft trade security-definer routines and their effective grants before any client integration. Their current existence does not authorise new direct browser writes.
+5. Implement trusted server-side adapters that derive actor identity from verified authentication, perform in-transaction membership/role checks, and commit state plus audit event atomically.
+6. Run cross-account, cross-league, replay, payload-mismatch, optimistic-concurrency and concurrent ownership tests only in the isolated runtime.
+7. Wire the UI only after the trusted adapter and database verification gates pass.
 
 ## Acceptance criteria
 - Classic and Draft remain isolated in state, services, permissions and writes.
