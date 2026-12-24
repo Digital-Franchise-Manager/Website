@@ -67,7 +67,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $dfm$
 declare
   new_league_id uuid;
 begin
@@ -91,7 +91,7 @@ begin
 
   return new_league_id;
 end;
-$;
+$dfm$;
 
 revoke all on function public.dfm_create_classic_league_with_owner(text, text, text, text, text, uuid, uuid, uuid) from public, anon, authenticated;
 grant execute on function public.dfm_create_classic_league_with_owner(text, text, text, text, text, uuid, uuid, uuid) to service_role;
@@ -106,14 +106,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $dfm$
   select exists (
     select 1 from public.dfm_drl_classic_memberships m
     where m.league_id = target_league_id
       and m.user_id = target_user_id
       and m.status = 'active'
   );
-$;
+$dfm$;
 
 revoke all on function public.dfm_is_active_classic_member(uuid, uuid) from public, anon;
 grant execute on function public.dfm_is_active_classic_member(uuid, uuid) to authenticated, service_role;
