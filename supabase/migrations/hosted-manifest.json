@@ -4,7 +4,7 @@
   "source": "Supabase migration ledger, read-only inspection",
   "production_modified": false,
   "source_sql_recovered": false,
-  "reconciliation_status": "ledger_recorded_original_sql_not_recovered",
+  "reconciliation_status": "20_hosted_entries_recorded_9_original_sources_missing_8_version_mismatched_candidates_3_filename_version_matches_unverified",
   "recovery_assessment": {
     "original_authoring_environment_available": false,
     "original_backups_available": false,
@@ -140,5 +140,27 @@
       "applied_in_hosted_ledger": true,
       "source_file_status": "filename_version_match_content_unverified"
     }
-  ]
+  ],
+  "migration_count": 20,
+  "repository_only_migrations": [
+    {
+      "path": "supabase/migrations/20261219000100_drl_player_registry.sql",
+      "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261219000200_drl_roster_persistence.sql",
+      "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261221000100_drl_recruitment.sql",
+      "hosted_ledger_status": "not_present"
+    }
+  ],
+  "evidence_semantics": {
+    "hosted_ledger": "Historical version/name entries observed at captured_at; not a live status feed.",
+    "source_sql": "Nine original SQL sources were not recovered. Eleven repository candidates are unverified and are not represented as equivalent to deployed SQL.",
+    "repository_migrations": "Files present in source control do not by themselves prove application to any environment.",
+    "live_schema": "Not represented by this manifest.",
+    "deployment_status": "Not represented by this manifest."
+  }
 }
