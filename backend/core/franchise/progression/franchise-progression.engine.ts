@@ -11,7 +11,7 @@ export interface FranchiseProperty {
 export interface StadiumFacilityLevels { grandstands: number; corners: number; pitch: number; }
 export type StadiumRequestStatus = "not-requested" | "pending" | "approved" | "rejected" | "completed";
 export interface FranchiseProgressionState {
-  userRank: number; properties: FranchiseProperty[]; officeHqPurchased: boolean;
+  userRank: number; properties: FranchiseProperty[]; officeHqPurchased: boolean; franchiseHqPurchased: boolean;
   stadiumRequestStatus: StadiumRequestStatus;
   buildingDeveloperHired: boolean; clubPresidentPromoted: boolean;
   stadiumFacilities: StadiumFacilityLevels; pubRedevelopment?: PubRedevelopment;
@@ -52,7 +52,7 @@ export function createInitialFranchiseProgression(): FranchiseProgressionState {
       { id: "apartments", name: "Large Modern Apartments", level: 1, status: "locked", locationPin: false },
       { id: "physiotherapy-centre", name: "Physiotherapy Centre", level: 1, status: "locked", locationPin: false },
     ],
-    officeHqPurchased: false, stadiumRequestStatus: "not-requested", buildingDeveloperHired: false, clubPresidentPromoted: false,
+    officeHqPurchased: false, franchiseHqPurchased: false, stadiumRequestStatus: "not-requested", buildingDeveloperHired: false, clubPresidentPromoted: false,
     stadiumFacilities: { grandstands: 1, corners: 1, pitch: 1 },
     motelRedeveloped: false, restaurantAttachedToLeaguesClub: false,
     squadBusCount: 0, fanBusOwned: false, ledScoreboardsOwned: false,
@@ -93,6 +93,16 @@ export function purchaseOfficeHqUpgrade(state: FranchiseProgressionState): Franc
     ...hq, name: HEADQUARTERS_LEVELS[3], level: 4, status: "owned", development: "office-hq",
   });
 }
+export function purchaseFranchiseHqUpgrade(state: FranchiseProgressionState): FranchiseProgressionState {
+  if (state.userRank < 5) throw new Error("Franchise HQ upgrade requires User Rank 5.");
+  if (!state.officeHqPurchased) throw new Error("Franchise HQ requires an owned Franchise Office.");
+  if (state.franchiseHqPurchased) throw new Error("Franchise HQ has already been unlocked.");
+  const hq = property(state, "headquarters");
+  if (hq.level !== 5) throw new Error("The Office HQ must reach LVL 5 before the Franchise HQ upgrade.");
+  return replaceProperty({ ...state, franchiseHqPurchased: true }, {
+    ...hq, name: HEADQUARTERS_LEVELS[5], level: 6, status: "owned", development: "franchise-hq",
+  });
+}
 export function purchaseProperty(state: FranchiseProgressionState, id: PropertyId): FranchiseProgressionState {
   if (id === "stadium") throw new Error("Stadium acquisition must follow the request, approval and completion process.");
   if (id === "headquarters" || id === "field" || id === "car-park") throw new Error("Starting properties cannot be purchased again.");
@@ -105,6 +115,7 @@ export function upgradeProperty(state: FranchiseProgressionState, id: PropertyId
   if (id === "headquarters") {
     if (current.level >= 7) throw new Error("Franchise HQ is already at maximum level 7.");
     if (current.level === 3 && !state.officeHqPurchased) throw new Error("The Office HQ upgrade must be purchased at User Rank 3 before progressing beyond the Modern Clubhouse.");
+    if (current.level === 5 && !state.franchiseHqPurchased) throw new Error("The Franchise HQ upgrade must be unlocked at User Rank 5 before progressing beyond the Large Office HQ.");
     const nextLevel = current.level + 1;
     return replaceProperty(state, { ...current, level: nextLevel, name: HEADQUARTERS_LEVELS[nextLevel - 1] });
   }

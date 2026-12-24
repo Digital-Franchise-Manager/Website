@@ -4,6 +4,7 @@ import {
   createInitialFranchiseProgression,
   isProgressionActionAvailable,
   purchaseOfficeHqUpgrade,
+  purchaseFranchiseHqUpgrade,
   purchaseProperty,
   upgradeProperty,
   hireBuildingDeveloper,
@@ -34,11 +35,23 @@ test("Office HQ is a Rank 3 upgrade and becomes HQ level four", () => {
   assert.equal(upgraded.properties.find((p) => p.id === "headquarters").name, "Small Office HQ");
   assert.equal(upgraded.properties.find((p) => p.id === "headquarters").level, 4);
 });
+test("Franchise HQ is locked until Rank 5 and requires the Large Office HQ stage", () => {
+  let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
+  state = upgradeProperty(state, "headquarters");
+  assert.equal(state.properties.find((p) => p.id === "headquarters").name, "Large Office HQ");
+  assert.throws(() => upgradeProperty(state, "headquarters"), /Rank 5/);
+  assert.throws(() => purchaseFranchiseHqUpgrade({ ...state, userRank: 4 }), /Rank 5/);
+  state = purchaseFranchiseHqUpgrade({ ...state, userRank: 5 });
+  assert.equal(state.franchiseHqPurchased, true);
+  assert.equal(state.properties.find((p) => p.id === "headquarters").name, "Small Franchise HQ Tower");
+  assert.equal(state.properties.find((p) => p.id === "headquarters").level, 6);
+});
 test("HQ levels advance independently and stop at level seven", () => {
   let state = purchaseOfficeHqUpgrade({ ...createInitialFranchiseProgression(), userRank: 3 });
   state = upgradeProperty(state, "headquarters");
   assert.equal(state.properties.find((p) => p.id === "headquarters").name, "Large Office HQ");
-  for (let i = 0; i < 2; i++) state = upgradeProperty(state, "headquarters");
+  state = purchaseFranchiseHqUpgrade({ ...state, userRank: 5 });
+  state = upgradeProperty(state, "headquarters");
   assert.equal(state.properties.find((p) => p.id === "headquarters").name, "Large Franchise HQ Tower");
   assert.throws(() => upgradeProperty(state, "headquarters"), /maximum level 7/);
 });

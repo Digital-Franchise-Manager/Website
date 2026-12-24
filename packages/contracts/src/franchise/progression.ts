@@ -13,6 +13,7 @@ export interface FranchisePropertyProgress {
 export interface FranchiseProgressionSummary {
   userRank: number;
   officeHqPurchased: boolean;
+  franchiseHqPurchased: boolean;
   buildingDeveloperHired: boolean;
   clubPresidentPromoted: boolean;
   properties: readonly FranchisePropertyProgress[];

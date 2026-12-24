@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  createInitialFranchiseProgression, isProgressionActionAvailable, purchaseOfficeHqUpgrade,
+  createInitialFranchiseProgression, isProgressionActionAvailable, purchaseOfficeHqUpgrade, purchaseFranchiseHqUpgrade,
   purchaseProperty, upgradeProperty, hireBuildingDeveloper, redevelopPub,
   redevelopMotelToHotel, promoteClubPresident, purchaseMatchdayAsset,
   updateStadiumFacilityLevel, canPurchaseStadiumUpgrade,
@@ -10,7 +10,7 @@ import {
 import "./franchise-progression.css";
 
 const propertyDescriptions: Record<PropertyId, string> = {
-  headquarters: "Your physical headquarters develops through seven distinct building stages.",
+  headquarters: "Your headquarters progresses from Clubhouse to Franchise Office at Rank 3 and Franchise HQ at Rank 5, with seven building stages overall.",
   field: "The original playing field has its own independent development level.",
   "car-park": "Parking capacity and presentation progress independently of other assets.",
   gym: "Unlocks at User Rank 2 and can then be acquired as a separate facility.",
@@ -54,7 +54,7 @@ export default function FranchiseProgression() {
       <div className="section-heading"><div><p className="eyebrow">FRANCHISE DEVELOPMENT</p><h2 id="progression-title">Assets & progression</h2></div><span className="state-label">Session preview</span></div>
       <div className="progression-hero">
         <div><p className="eyebrow">USER RANK PREVIEW</p><strong>RANK {previewRank}</strong><p>Rank unlocks are separate from each building's own level.</p></div>
-        <div className="rank-preview-controls" aria-label="Preview user rank">{[1, 2, 3].map((rank) => <button type="button" key={rank} className={previewRank === rank ? "rank-preview-active" : ""} onClick={() => setPreviewRank(rank)}>Rank {rank}</button>)}</div>
+        <div className="rank-preview-controls" aria-label="Preview user rank">{[1, 2, 3, 4, 5].map((rank) => <button type="button" key={rank} className={previewRank === rank ? "rank-preview-active" : ""} onClick={() => setPreviewRank(rank)}>Rank {rank}</button>)}</div>
       </div>
       <div className="progression-section-title"><h3>Starting properties</h3><span>Each property levels independently</span></div>
       <div className="progression-property-grid">
@@ -62,7 +62,7 @@ export default function FranchiseProgression() {
           <article className="progression-property-card" key={p.id}>
             <div className="property-card-top"><span className="property-pin">OWNED · PINNED</span><span className="property-level">LVL {p.level}{p.maxLevel ? ` / ${p.maxLevel}` : ""}</span></div>
             <h4>{p.name}</h4><p>{propertyDescriptions[p.id]}</p>
-            <button type="button" disabled={p.id === "headquarters" && (p.level >= 7 || (p.level === 3 && !state.officeHqPurchased))} onClick={() => run(() => upgradeProperty(state, p.id))}>Upgrade {p.id === "headquarters" ? "HQ" : p.name}</button>
+            <button type="button" disabled={p.id === "headquarters" && (p.level >= 7 || (p.level === 3 && !state.officeHqPurchased) || (p.level === 5 && !state.franchiseHqPurchased))} onClick={() => run(() => upgradeProperty(state, p.id))}>Upgrade {p.id === "headquarters" ? "HQ" : p.name}</button>
           </article>
         ))}
       </div>
@@ -84,6 +84,13 @@ export default function FranchiseProgression() {
         <button type="button" disabled={!isProgressionActionAvailable(view, "office-hq")} onClick={() => run(() => purchaseOfficeHqUpgrade(view))}>{state.officeHqPurchased ? "Office HQ purchased" : "Purchase Office HQ upgrade"}</button>
         <button type="button" disabled={!isProgressionActionAvailable(view, "building-developer")} onClick={() => run(() => hireBuildingDeveloper(view))}>{state.buildingDeveloperHired ? "Building Developer hired" : "Hire Building Developer"}</button>
         <button type="button" disabled={!isProgressionActionAvailable(view, "club-president")} onClick={() => run(() => promoteClubPresident(view))}>{state.clubPresidentPromoted ? "Club President appointed" : "Promote Club Administrator"}</button>
+      </div>
+      <div className="progression-panel">
+        <h3>Rank 5 — Franchise HQ milestone</h3>
+        <p>Franchise HQ becomes available at Development Rank 5, after the Office HQ has been upgraded to LVL 5. Purchasing this upgrade replaces the Large Office HQ with the Small Franchise HQ Tower.</p>
+        <div className="progression-actions">
+          <button type="button" disabled={previewRank < 5 || !state.officeHqPurchased || state.properties.find((item) => item.id === "headquarters")?.level !== 5 || state.franchiseHqPurchased} onClick={() => run(() => purchaseFranchiseHqUpgrade(view))}>{state.franchiseHqPurchased ? "Franchise HQ unlocked" : "Unlock Franchise HQ (Rank 5)"}</button>
+        </div>
       </div>
       <div className="progression-panel">
         <h3>Building Designer — Pub redevelopment</h3>
