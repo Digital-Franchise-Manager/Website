@@ -30,6 +30,29 @@ The supplied NRL Fantasy Draft HAR is not proof of a supported public API contra
 - Add league/team settings with commissioner permission tests, audit history and idempotency.
 - Connect Live Match only after a documented and authorised source is verified; add event ordering, deduplication, corrections, freshness and reconnect behaviour.
 
+
+## Stage 4 transaction and governance foundations
+
+The Stage 4 source adds deterministic, configuration-driven foundations:
+- Classic trade validation checks bilateral consent, league/offer identity, player ownership, current trusted prices, per-franchise salary caps, trade locks and expiry. Its pure execution helper returns an immutable event and next ownership snapshot with an idempotency key. It does not post to Classic Bank or persist ownership.
+- Draft trade execution wraps the existing Draft validator, preserves separate Draft ownership, emits an immutable event and supports replay detection. The existing authenticated Draft trade RPC lifecycle remains the persistence boundary.
+- Draft waiver batch resolution consumes an explicit league priority snapshot and roster policy. It returns claim outcomes only; it does not write ownership or create a persisted transaction.
+- Competition permissions are league- and mode-scoped presentation policy helpers. They are not server authorisation and must never replace trusted membership/role checks.
+- Settings transitions require exact competition scope, optimistic version matching and a supplied validation function. They are in-memory transitions, not persisted settings commands.
+
+The new Classic and Draft transaction/settings workspaces are intentionally labelled as integration-pending. This is required because the repository does not yet provide a verified Classic trade persistence service, Draft waiver persistence/processing service, or complete competition settings persistence and commissioner command service. Existing Draft trade RPCs are not treated as proof that waiver or settings workflows exist. No frontend action reports a successful mutation.
+
+### Stage 4 remaining integration gates
+
+Before transactions or settings can be enabled:
+1. Define and review the missing owner-controlled rules (Classic trade allowance and policy; Draft waiver priority direction, cadence and tie-break policy; commissioner action matrix; lockout and review policy).
+2. Design source-only persistence migrations with RLS, immutable audit records, idempotency constraints, concurrency-safe ownership changes and rollback/forward-fix notes. These must not be applied to hosted Supabase without separate approval.
+3. Implement trusted server-side services and test them against an isolated free PostgreSQL-compatible environment.
+4. Wire the UI to authenticated service responses and add cross-account, cross-league and concurrent mutation tests.
+5. Verify every workflow job, including Worker dry-run and production approval gate; do not bypass deployment gates.
+
+No hosted Supabase changes, Cloudflare changes or production deployment are part of Stage 4.
+
 ## Acceptance criteria
 - Classic and Draft remain isolated in state, services, permissions and writes.
 - No frontend bundle contains service credentials or privileged endpoint configuration.
