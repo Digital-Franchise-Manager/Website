@@ -1,0 +1,2 @@
+import{DrlUnavailableWorkspace}from"../../DrlCompetitionNavigation";
+export default function ClassicCompetitionSettings(){return <DrlUnavailableWorkspace mode="classic" section="settings"><div className="drl-module-empty" role="status"><strong>Classic settings policy validation is implemented.</strong><p>Settings remain read-only until an authorised, league-scoped persistence service and owner-approved rule values are available. No salary cap, trade allowance, lockout schedule or pricing rule is changed here.</p></div></DrlUnavailableWorkspace>;}

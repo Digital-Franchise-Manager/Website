@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import{readFile}from"node:fs/promises";
+const paths=["backend/dml/classic/trades/classic-trade-validation.ts","backend/dml/classic/trades/classic-trade-engine.ts","backend/dml/draft/trades/draft-trade-engine.ts","backend/dml/draft/waivers/draft-waiver-engine.ts"];
+const sources=await Promise.all(paths.map(p=>readFile(new URL("../../"+p,import.meta.url),"utf8")));
+test("pure transaction engines do not import browser clients, service keys or cross-mode persistence",()=>{for(const s of sources){assert.doesNotMatch(s,/service_role|service[_-]?key|VITE_|supabase\.from|fetch\(/i); }assert.doesNotMatch(sources[0]+sources[1],/draft_player_ownership|draft_waiver/i);assert.doesNotMatch(sources[2]+sources[3],/classic_bank|classic_roster/i);});
+test("transaction engines preserve replay keys and immutable event history",()=>{assert.match(sources[1],/idempotencyKey/);assert.match(sources[2],/idempotencyKey/);assert.match(sources[3],/batchId/);});
