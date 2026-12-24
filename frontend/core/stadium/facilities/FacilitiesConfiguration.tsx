@@ -1,4 +1,5 @@
 import { stadiumFacilities, type StadiumFacility } from './facilitiesModel';
+import DfmIcon, { type DfmIconName } from '../../../components/ui/DfmIcon';
 
 type Props = {
   onSelect: (name: string) => void;
@@ -15,7 +16,7 @@ export default function FacilitiesConfiguration({ onSelect }: Props) {
           <b>Not assessed</b>
           <small>Facility configuration, condition and service status remain unverified until venue plans, inspections and maintenance evidence are recorded.</small>
         </div>
-        <span className="facilities-readiness-icon" aria-hidden="true">⌂</span>
+        <span className="facilities-readiness-icon"><DfmIcon name="clubhouse" size={26} /></span>
       </div>
 
       <section className="facilities-summary-panel">
@@ -42,7 +43,7 @@ export default function FacilitiesConfiguration({ onSelect }: Props) {
         <div className="facilities-inspection-list">
           {stadiumFacilities.map(facility => (
             <button type="button" className="facilities-inspection-row" key={facility.id} onClick={() => onSelect(facility.name)}>
-              <span className="facilities-inspection-icon">{facility.icon}</span>
+              <span className="facilities-inspection-icon"><DfmIcon name={facility.icon as DfmIconName} size={24} /></span>
               <span className="facilities-inspection-copy"><b>{facility.name}</b><small>{facility.category} · {facility.location}</small></span>
               <span className="facilities-inspection-status">{facility.maintenanceStatus}</span>
               <i>›</i>
@@ -62,7 +63,7 @@ export default function FacilitiesConfiguration({ onSelect }: Props) {
 function FacilityCard({ facility, index, onSelect }: { facility: StadiumFacility; index: number; onSelect: (name: string) => void }) {
   return (
     <button type="button" className="facilities-card" onClick={() => onSelect(facility.name)}>
-      <span className="facilities-card-icon">{facility.icon}</span>
+      <span className="facilities-card-icon"><DfmIcon name={facility.icon as DfmIconName} size={24} /></span>
       <span className="facilities-card-index">{String(index + 1).padStart(2, '0')}</span>
       <span className="facilities-card-category">{facility.category}</span>
       <b>{facility.name}</b>
