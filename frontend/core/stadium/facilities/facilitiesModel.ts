@@ -98,7 +98,7 @@ export const stadiumFacilities: StadiumFacility[] = [
     nextInspection: 'Not scheduled',
     maintenanceStatus: 'No maintenance record',
     evidence: 'Broadcast position plan, equipment inventory and service requirements have not been supplied.',
-    icon: 'whistle',
+    icon: 'camera',
   },
   {
     id: 'public-concourse',
