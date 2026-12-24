@@ -1,0 +1,2 @@
+import {DrlUnavailableWorkspace} from "../../DrlCompetitionNavigation";
+export default function ClassicCompetitionSettings(){return <DrlUnavailableWorkspace mode="classic" section="settings"><div className="drl-module-empty" role="status"><strong>Classic settings are awaiting an authorised league scope.</strong><p>Salary cap, trade window, roster size and trade limits must come from an approved competition ruleset. No settings are changed in this preview.</p></div></DrlUnavailableWorkspace>;}
