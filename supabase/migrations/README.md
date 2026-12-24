@@ -35,6 +35,8 @@ The following entries were returned by the connected production project's migrat
 
 Machine-readable ledger: [hosted-manifest.json](./hosted-manifest.json).
 
+Detailed evidence and classification for every hosted entry: [migration reconciliation matrix](../../docs/architecture/migration-reconciliation-matrix.md).
+
 ## Reconciliation rules
 
 Do not create synthetic migration files using current schema definitions and label them as original migrations. Do not rename a candidate file to a hosted version merely to make the migration checker pass. A schema snapshot or similarly named file is not equivalent to the historical sequence: it can omit migration-time data transformations, grants, trigger ordering, extension assumptions, and intermediate states.
