@@ -10,6 +10,7 @@ import FinanceConfiguration from './finances/FinanceConfiguration';
 import { getFinanceDomain } from './finances/financeModel';
 import { getAssetRecord } from './assets/assetModel';
 import './stadium.css';
+import DfmIcon, { type DfmIconName } from '../../components/ui/DfmIcon';
 
 type StadiumSection = 'overview' | 'finances' | 'field' | 'stands' | 'amenities' | 'facilities' | 'assets' | 'staff';
 
@@ -17,18 +18,18 @@ type SectionDefinition = {
   id: StadiumSection;
   title: string;
   description: string;
-  icon: string;
+  icon: DfmIconName;
 };
 
 const sections: SectionDefinition[] = [
-  { id: 'overview', title: 'Overview', description: 'Stadium status and management summary.', icon: '⌂' },
-  { id: 'finances', title: 'Finances', description: 'Operating budget, income, expenditure and forecasts.', icon: '$' },
-  { id: 'field', title: 'Playing Field', description: 'Surface, markings, drainage and field compliance.', icon: '▧' },
-  { id: 'stands', title: 'Grandstand', description: 'Seating structures, capacity and spectator areas.', icon: '▥' },
-  { id: 'amenities', title: 'Amenities', description: 'Spectator amenities and match-day services.', icon: '◈' },
-  { id: 'facilities', title: 'Facilities', description: 'Team, operational, medical and public facilities.', icon: '⌂' },
-  { id: 'assets', title: 'Assets', description: 'Complete stadium infrastructure and equipment register.', icon: '▣' },
-  { id: 'staff', title: 'Staff', description: 'Stadium personnel, roles and operational assignments.', icon: '♙' },
+  { id: 'overview', title: 'Overview', description: 'Stadium status and management summary.', icon: 'stadium' },
+  { id: 'finances', title: 'Finances', description: 'Operating budget, income, expenditure and forecasts.', icon: 'finance' },
+  { id: 'field', title: 'Playing Field', description: 'Surface, markings, drainage and field compliance.', icon: 'rugby-field' },
+  { id: 'stands', title: 'Grandstand', description: 'Seating structures, capacity and spectator areas.', icon: 'grandstand' },
+  { id: 'amenities', title: 'Amenities', description: 'Spectator amenities and match-day services.', icon: 'amenity' },
+  { id: 'facilities', title: 'Facilities', description: 'Team, operational, medical and public facilities.', icon: 'clubhouse' },
+  { id: 'assets', title: 'Assets', description: 'Complete stadium infrastructure and equipment register.', icon: 'asset' },
+  { id: 'staff', title: 'Staff', description: 'Stadium personnel, roles and operational assignments.', icon: 'manager' },
 ];
 
 const sectionCopy: Record<StadiumSection, { eyebrow: string; title: string; intro: string }> = {
@@ -108,7 +109,7 @@ export default function StadiumPage() {
               onClick={() => { setActiveSection(section.id); setSelectedRecord(null); }}
               aria-current={activeSection === section.id ? 'page' : undefined}
             >
-              <span className="stadium-nav-icon">{section.icon}</span>
+              <span className="stadium-nav-icon"><DfmIcon name={section.icon} size={25} /></span>
               <span className="stadium-nav-copy"><b>{section.title}</b><small>{section.description}</small></span>
               <i>›</i>
             </button>
@@ -135,7 +136,7 @@ export default function StadiumPage() {
               <div className="stadium-asset-grid">
                 {sections.filter(section => section.id !== 'overview').map((section, index) => (
                   <button type="button" className="stadium-asset-card" key={section.id} onClick={() => setActiveSection(section.id)}>
-                    <span className="stadium-asset-icon">{section.icon}</span>
+                    <span className="stadium-asset-icon"><DfmIcon name={section.icon} size={25} /></span>
                     <span className="stadium-asset-index">0{index + 1}</span>
                     <b>{section.title}</b>
                     <small>{section.description}</small>
