@@ -72,3 +72,94 @@ grant usage, select on sequence public.drl_dpp_assessment_events_event_id_seq to
 comment on table public.drl_dpp_assessments is 'Source-backed DPP assessment decisions; published eligibility remains in drl_player_positions.';
 comment on table public.drl_dpp_assessment_evidence is 'Evidence references retained against each immutable assessment revision.';
 comment on table public.drl_dpp_assessment_events is 'Append-only DPP workflow audit events.';
+
+
+-- Atomically records a reviewer decision and publishes approved eligibility.
+-- Execute only from trusted server-side service-role code after its reviewer policy check.
+create or replace function public.drl_decide_dpp_assessment(
+  p_assessment_id uuid,
+  p_expected_revision integer,
+  p_decision text,
+  p_reviewer_id uuid,
+  p_reviewed_at timestamptz,
+  p_review_note text default null
+) returns public.drl_dpp_assessments
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  a public.drl_dpp_assessments%rowtype;
+  result_row public.drl_dpp_assessments%rowtype;
+  previous_position record;
+begin
+  if p_decision not in ('APPROVED','REJECTED')
+     or p_expected_revision < 1
+     or p_reviewer_id is null
+     or p_reviewed_at is null then
+    raise exception 'invalid_dpp_decision';
+  end if;
+
+  select * into a
+  from public.drl_dpp_assessments
+  where assessment_id = p_assessment_id
+  for update;
+
+  if not found then raise exception 'dpp_assessment_not_found'; end if;
+  if a.decision <> 'PENDING' then raise exception 'dpp_assessment_already_decided'; end if;
+  if a.revision <> p_expected_revision then raise exception 'dpp_revision_conflict'; end if;
+  if p_decision = 'APPROVED' and a.candidate_secondary_position is null then
+    raise exception 'approved_dpp_requires_secondary_position';
+  end if;
+
+  if p_decision = 'APPROVED' then
+    -- Preserve historical intervals while ending any prior active assignment.
+    update public.drl_player_positions
+       set effective_to = a.effective_from - interval '1 microsecond'
+     where player_id = a.player_id
+       and effective_from < a.effective_from
+       and (effective_to is null or effective_to >= a.effective_from);
+
+    -- Re-publication at an already-used boundary is rejected rather than
+    -- silently rewriting an existing historical classification.
+    if exists (
+      select 1 from public.drl_player_positions
+       where player_id = a.player_id and effective_from = a.effective_from
+    ) then
+      raise exception 'dpp_effective_boundary_already_published';
+    end if;
+
+    insert into public.drl_player_positions
+      (player_id, position_code, effective_from, effective_to, source_code, source_revision)
+    values
+      (a.player_id, a.primary_position, a.effective_from, null, a.source_code, a.source_revision),
+      (a.player_id, a.candidate_secondary_position, a.effective_from, null, a.source_code, a.source_revision);
+  end if;
+
+  update public.drl_dpp_assessments
+     set decision = p_decision,
+         reviewed_by = p_reviewer_id,
+         reviewed_at = p_reviewed_at,
+         review_note = nullif(trim(p_review_note), ''),
+         updated_at = now()
+   where assessment_id = p_assessment_id
+   returning * into result_row;
+
+  insert into public.drl_dpp_assessment_events
+    (assessment_id, event_type, actor_user_id, previous_decision, new_decision, event_note)
+  values
+    (p_assessment_id, p_decision, p_reviewer_id, 'PENDING', p_decision, nullif(trim(p_review_note), ''));
+
+  if p_decision = 'APPROVED' then
+    insert into public.drl_dpp_assessment_events
+      (assessment_id, event_type, actor_user_id, previous_decision, new_decision)
+    values
+      (p_assessment_id, 'PUBLISHED', p_reviewer_id, 'PENDING', 'APPROVED');
+  end if;
+
+  return result_row;
+end;
+$$;
+
+revoke all on function public.drl_decide_dpp_assessment(uuid, integer, text, uuid, timestamptz, text) from public, anon, authenticated;
+grant execute on function public.drl_decide_dpp_assessment(uuid, integer, text, uuid, timestamptz, text) to service_role;
