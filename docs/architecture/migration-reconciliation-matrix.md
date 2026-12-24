@@ -54,6 +54,10 @@ Its Git history includes commit `3566019a8e0d9c3c696dd32c73ef6ce58fdacdab` at 20
 
 This candidate must remain separate from the 20-entry ledger reconciliation. Do not mark it deployed or apply it as part of this work.
 
+## Validation procedure
+
+The evidence requirements, static SQL review, isolated replay protocol, live-catalog comparison limits and approval boundaries are defined in the [migration validation procedure](./migration-validation-procedure.md).
+
 ## Safe reconciliation sequence
 
 1. Obtain original SQL or trusted immutable deployment evidence for each missing/mismatched entry.
