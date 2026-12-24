@@ -2,14 +2,16 @@ import { useState } from "react";
 import ClassicRoster from "./classic/ClassicRoster";
 import DraftRoster from "./draft/DraftRoster";
 import RecruitmentCentre from "./recruitment/RecruitmentCentre";
+import { DrlCompetitionNavigation, DrlUnavailableWorkspace, type DrlCompetitionSection } from "./DrlCompetitionNavigation";
 
 type CompetitionView = "gateway" | "classic" | "draft" | "recruitment";
 
 export default function DrlGateway({ onOpenCoachesLounge, onContextChange }: { onOpenCoachesLounge?: () => void; onContextChange?: (view: CompetitionView) => void }) {
   const [view, setView] = useState<CompetitionView>("gateway");
+  const [competitionSection, setCompetitionSection] = useState<DrlCompetitionSection>("team");
   function changeView(next: CompetitionView) { setView(next); onContextChange?.(next); }
-  if (view === "classic") return <><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => changeView("gateway")}>← Competitions</button><button className="secondary-action" type="button" onClick={onOpenCoachesLounge}>Competition Inbox</button></div><ClassicRoster /></>;
-  if (view === "draft") return <><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => changeView("gateway")}>← Competitions</button><button className="secondary-action" type="button" onClick={onOpenCoachesLounge}>Competition Inbox</button></div><DraftRoster /></>;
+  if (view === "classic") return <><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => changeView("gateway")}>← Competitions</button><button className="secondary-action" type="button" onClick={onOpenCoachesLounge}>Competition Inbox</button></div><div className="drl-competition-layout"><DrlCompetitionNavigation mode="classic" active={competitionSection} onChange={setCompetitionSection} />{competitionSection === "team" ? <ClassicRoster /> : <DrlUnavailableWorkspace mode="classic" section={competitionSection} />}</div></>;
+  if (view === "draft") return <><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => changeView("gateway")}>← Competitions</button><button className="secondary-action" type="button" onClick={onOpenCoachesLounge}>Competition Inbox</button></div><div className="drl-competition-layout"><DrlCompetitionNavigation mode="draft" active={competitionSection} onChange={setCompetitionSection} />{competitionSection === "team" ? <DraftRoster /> : <DrlUnavailableWorkspace mode="draft" section={competitionSection} />}</div></>;
   if (view === "recruitment") return <><button className="back-link" type="button" onClick={() => changeView("gateway")}>← DRL overview</button><RecruitmentCentre /></>;
   return (
     <section className="page-content">
