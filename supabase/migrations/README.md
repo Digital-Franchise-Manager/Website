@@ -13,6 +13,7 @@ The hosted ledger contains 20 entries:
 - 8 entries have version-mismatched repository candidates;
 - 3 entries have filename-version-matched candidates, but their relevant Git commits are later than the hosted ledger timestamps;
 - 0 candidate files have been proven equivalent to the SQL originally applied in production.
+- 4 repository-only SQL candidates are explicitly recorded in the manifest; none is represented as applied.
 
 Do not treat a filename match, migration name, or nearby Git timestamp as proof of SQL equivalence. Do not synthesize historical SQL from the current schema or rename candidates to force migration-ledger alignment.
 
@@ -27,7 +28,7 @@ Its timestamp sorts before the latest hosted migration version (`20261222183959`
 - Detailed per-entry evidence: [migration-reconciliation-matrix.md](../../docs/architecture/migration-reconciliation-matrix.md)
 - Recovery and validation controls: [migration-validation-procedure.md](../../docs/architecture/migration-validation-procedure.md)
 - Account-profile DOB deployment gate: [account-profile-provisioning.md](../../docs/architecture/account-profile-provisioning.md)
-- Machine-readable hosted ledger and evidence counts: [hosted-manifest.json](./hosted-manifest.json)
+- Machine-readable hosted ledger and evidence counts: [hosted-manifest.json](./hosted-manifest.json). The manifest also records all four repository-only candidates, including the date-of-birth candidate.
 
 ## Evidence categories
 
