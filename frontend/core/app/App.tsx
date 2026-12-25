@@ -80,8 +80,7 @@ function AuthenticatedWorkspace() {
 }
 export default function App() {
   const { session, isLoading } = useAuth();
-  const [accessRequested, setAccessRequested] = useState(false);
   if (isLoading) return <div className="public-loading" role="status">Preparing your DFM experience…</div>;
-  if (!session && !accessRequested) return <PublicLanding onAccess={() => setAccessRequested(true)} />;
+  if (!session) return <PublicLanding />;
   return <ProtectedRoute><AuthenticatedWorkspace /></ProtectedRoute>;
 }
