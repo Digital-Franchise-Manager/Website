@@ -154,12 +154,17 @@
     {
       "path": "supabase/migrations/20261221000100_drl_recruitment.sql",
       "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261222020000_dfm_account_profile_date_of_birth.sql",
+      "hosted_ledger_status": "not_present",
+      "assessment": "repository_only_candidate_unapplied_in_observed_ledger"
     }
   ],
   "evidence_semantics": {
     "hosted_ledger": "Historical version/name entries observed at captured_at; not a live status feed.",
     "source_sql": "Nine original SQL sources were not recovered. Eleven repository candidates are unverified and are not represented as equivalent to deployed SQL.",
-    "repository_migrations": "Files present in source control do not by themselves prove application to any environment.",
+    "repository_migrations": "Files present in source control do not by themselves prove application to any environment. The separately documented date-of-birth candidate is also listed as repository-only and is not represented as applied.",
     "live_schema": "Not represented by this manifest.",
     "deployment_status": "Not represented by this manifest."
   }
