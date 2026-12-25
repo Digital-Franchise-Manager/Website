@@ -19,7 +19,7 @@ test("hosted migration versions and names are unique and well-formed", () => {
 
   assert.equal(new Set(versions).size, versions.length, "duplicate hosted migration version");
   assert.equal(new Set(names).size, names.length, "duplicate hosted migration name");
-  for (const version of versions) assert.match(version, /^\\d{14}$/);
+  for (const version of versions) assert.match(version, /^[0-9]{14}$/);
   for (const name of names) assert.match(name, /^[a-z0-9_]+$/);
 });
 
@@ -45,7 +45,8 @@ test("repository-only candidates are listed separately and never marked as hoste
   assert.equal(candidates.length, 4);
   assert.equal(new Set(candidates.map(({ path }) => path)).size, candidates.length);
   for (const candidate of candidates) {
-    assert.match(candidate.path, /^supabase\\/migrations\\/\\d{14}_[a-z0-9_]+\\.sql$/);
+    assert.ok(candidate.path.startsWith("supabase/migrations/"));
+    assert.match(candidate.path.slice("supabase/migrations/".length), /^[0-9]{14}_[a-z0-9_]+[.]sql$/);
     assert.equal(candidate.hosted_ledger_status, "not_present");
     assert.equal(hostedPaths.has(candidate.path), false);
   }
