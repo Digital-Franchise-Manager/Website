@@ -17,7 +17,8 @@
     "verified_content_equivalence_count": 0,
     "production_migrations_applied_or_repaired": 0,
     "reconciliation_matrix": "docs/architecture/migration-reconciliation-matrix.md",
-    "validation_procedure": "docs/architecture/migration-validation-procedure.md"
+    "validation_procedure": "docs/architecture/migration-validation-procedure.md",
+    "hosted_versions_without_exact_local_migration_source_count": 17
   },
   "migrations": [
     {
