@@ -63,3 +63,14 @@ Production application requires a separate, explicit Project Owner approval and 
 ## Branch integration
 
 This reconciliation is prepared on a fresh branch from the current `main` branch. It does not authorise production changes, deployment, Cloudflare changes, Supabase changes, or pull-request merging.
+
+
+## Supabase branch failure — root cause identified
+
+A read-only query of the Supabase `workflow_run_logs` stream returned the branch migration runner error:
+
+`Remote migration versions not found in local migrations directory.`
+
+The runner cloned the connected repository's `main` branch and skipped the non-migration `hosted-manifest.json` and `README.md` files as expected. The root cause is the missing exact local SQL filenames for 17 hosted ledger versions: nine original sources are unrecovered and eight available candidates use different version prefixes. The three filename-version matches remain content-unverified.
+
+This is a source-provenance mismatch, not a PostgreSQL DDL syntax error. Do not create placeholder/stub migrations, rename candidates, or mark hosted versions reverted to make the branch green. Those actions would misrepresent historical schema and could make later migration operations unsafe.
