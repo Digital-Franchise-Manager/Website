@@ -17,7 +17,8 @@
     "verified_content_equivalence_count": 0,
     "production_migrations_applied_or_repaired": 0,
     "reconciliation_matrix": "docs/architecture/migration-reconciliation-matrix.md",
-    "validation_procedure": "docs/architecture/migration-validation-procedure.md"
+    "validation_procedure": "docs/architecture/migration-validation-procedure.md",
+    "hosted_versions_without_exact_local_migration_source_count": 17
   },
   "migrations": [
     {
@@ -154,12 +155,17 @@
     {
       "path": "supabase/migrations/20261221000100_drl_recruitment.sql",
       "hosted_ledger_status": "not_present"
+    },
+    {
+      "path": "supabase/migrations/20261222020000_dfm_account_profile_date_of_birth.sql",
+      "hosted_ledger_status": "not_present",
+      "assessment": "repository_only_candidate_unapplied_in_observed_ledger"
     }
   ],
   "evidence_semantics": {
     "hosted_ledger": "Historical version/name entries observed at captured_at; not a live status feed.",
     "source_sql": "Nine original SQL sources were not recovered. Eleven repository candidates are unverified and are not represented as equivalent to deployed SQL.",
-    "repository_migrations": "Files present in source control do not by themselves prove application to any environment.",
+    "repository_migrations": "Files present in source control do not by themselves prove application to any environment. The separately documented date-of-birth candidate is also listed as repository-only and is not represented as applied.",
     "live_schema": "Not represented by this manifest.",
     "deployment_status": "Not represented by this manifest."
   }
