@@ -34,6 +34,7 @@ test("unverified source classifications remain explicit and correctly counted", 
   assert.equal(counts.filename_version_match_content_unverified, 3);
   assert.equal(manifest.recovery_assessment.verified_content_equivalence_count, 0);
   assert.equal(manifest.recovery_assessment.original_sql_files_found_for_first_nine, 0);
+  assert.equal(manifest.recovery_assessment.hosted_versions_without_exact_local_migration_source_count, 17);
 });
 
 test("repository-only candidates are listed separately and never marked as hosted", () => {
