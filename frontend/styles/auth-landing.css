@@ -201,3 +201,33 @@
  .auth-social-icons a{width:36px;height:36px}
  .auth-social-icons svg{width:20px;height:20px}
 }
+
+
+/* Keep the partner marks in one continuous horizontal row. */
+.auth-partners{width:100%;min-width:0}
+.auth-partner-list{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  width:100%;
+  gap:clamp(8px,1.8vw,24px)!important;
+}
+.auth-partner-list img{
+  flex:1 1 0;
+  width:0!important;
+  min-width:0;
+  max-width:112px!important;
+  height:clamp(30px,4vw,52px)!important;
+  max-height:52px!important;
+  object-fit:contain;
+}
+@media(max-width:900px){
+  .auth-partner-list{flex-wrap:nowrap!important;justify-content:space-between!important;gap:clamp(5px,2vw,14px)!important}
+  .auth-partner-list img{flex:1 1 0;width:0!important;max-width:88px!important;height:clamp(27px,6vw,42px)!important}
+}
+@media(max-width:480px){
+  .auth-partner-list{gap:5px!important}
+  .auth-partner-list img{max-width:64px!important;height:30px!important}
+}
