@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { validateDraftTradeCommand } from "../../supabase/functions/_shared/drl-draft-trade-command-validation.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
-const future = "2099-01-01T00:00:00.000Z";
+const future = "2027-01-15T00:00:00.000Z";
 const validCreate = {
   action: "create", leagueId: id, seasonId: id, recipientMembershipId: id,
   offeredPlayerIds: ["p1"], requestedPlayerIds: ["p2"], expiresAt: future
