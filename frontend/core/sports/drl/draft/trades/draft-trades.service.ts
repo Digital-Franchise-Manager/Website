@@ -29,9 +29,9 @@ async function submitTradeCommand(body: Record<string, unknown>): Promise<TradeC
   };
 }
 
-function validatePlayers(offered: readonly string[], requested: readonly string[]): void {
-  if (!offered.length || !requested.length) throw new TypeError("Both franchises must include at least one player.");
-  const ids = [...offered, ...requested];
+function validatePlayers(input: { offeredPlayerIds: readonly string[]; requestedPlayerIds: readonly string[] }): void {
+  if (!input.offeredPlayerIds.length || !input.requestedPlayerIds.length) throw new TypeError("Both franchises must include at least one player.");
+  const ids = [...input.offeredPlayerIds, ...input.requestedPlayerIds];
   if (ids.some((id) => !id.trim()) || new Set(ids).size !== ids.length) {
     throw new TypeError("Trade player selections must be unique and non-empty.");
   }
@@ -46,7 +46,7 @@ export async function createDraftTradeProposal(input: CreateDraftTradeInput): Pr
   if (![input.leagueId, input.seasonId, input.recipientMembershipId].every((id) => id.trim())) {
     throw new TypeError("A Draft league, season and recipient are required.");
   }
-  validatePlayers(input.offeredPlayerIds, input.requestedPlayerIds);
+  validatePlayers(input);
   validateExpiry(input.expiresAt);
   const result = await submitTradeCommand({
     action: "create", leagueId: input.leagueId, seasonId: input.seasonId,
