@@ -69,7 +69,7 @@ export async function counterDraftTrade(input: {
   tradeId: string; offeredPlayerIds: readonly string[]; requestedPlayerIds: readonly string[]; expiresAt: string;
 }): Promise<{ tradeId: string; counteredTradeId: string; status: "pending" }> {
   if (!input.tradeId.trim()) throw new TypeError("A Draft trade ID is required.");
-  validatePlayers(input.offeredPlayerIds, input.requestedPlayerIds);
+  validatePlayers(input);
   validateExpiry(input.expiresAt);
   const result = await submitTradeCommand({
     action: "counter", tradeId: input.tradeId, offeredPlayerIds: [...input.offeredPlayerIds],
