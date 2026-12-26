@@ -2,6 +2,12 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../identity/AuthProvider";
 import SignUp from "../identity/SignUp";
 import { supabase } from "../identity/supabase.client";
+import dfmLogo from "../../assets/images/identification/dfm_main_logo.png";
+import chatgptLogo from "../../assets/images/identification/chatgpt-logo.png";
+import githubLogo from "../../assets/images/identification/github-logo.png";
+import supabaseLogo from "../../assets/images/identification/supabase-logo.png";
+import cloudflareLogo from "../../assets/images/identification/cloudflare-logo.png";
+import resendLogo from "../../assets/images/identification/resend-logo.png";
 
 export default function PublicLanding() {
   const { signIn } = useAuth();
@@ -49,7 +55,7 @@ export default function PublicLanding() {
     <main className="auth-landing">
       <header className="auth-header">
         <a className="auth-brand" href="/" aria-label="Digital Franchise Manager home">
-          <img className="auth-brand-logo" src="/assets/images/identification/dfm_main_logo.png" alt="DFM" />
+          <img className="auth-brand-logo" src={dfmLogo} alt="Digital Franchise Manager logo" />
           <span className="auth-brand-words"><span>DIGITAL</span><span>FRANCHISE</span><strong>MANAGER</strong></span>
         </a>
         <a className="auth-language" href="https://digitalfranchisemanager.com" aria-label="Visit DFM website" title="DFM website"><span aria-hidden="true">◎</span></a>
@@ -82,16 +88,27 @@ export default function PublicLanding() {
               <button type="button" disabled aria-disabled="true" title="Apple sign-in is temporarily unavailable"><b className="auth-apple-mark" aria-hidden="true">●</b> Continue with Apple</button>
             </div>
             <p className="auth-provider-notice">Please be advised that Google and Apple sign-in services are currently unavailable. We apologise for any inconvenience this may cause and appreciate your patience and understanding.</p>
-            <p className="auth-create-prompt">Don't have an account? <button type="button" onClick={() => { setView("sign-up"); setError(null); setNotice(null); }}>Create an account</button></p>
           </> : <SignUp onBackToSignIn={() => { setView("sign-in"); setError(null); setNotice(null); }} />}
         </section>
+        {view === "sign-in" ? <p className="auth-create-prompt auth-create-outside">Don't have an account? <button type="button" onClick={() => { setView("sign-up"); setError(null); setNotice(null); }}>Create an account</button></p> : null}
       </section>
 
       <footer className="auth-footer">
         <div className="auth-footer-top">
-          <a className="auth-footer-brand" href="/" aria-label="Digital Franchise Manager home"><img src="/assets/images/identification/dfm_main_logo.png" alt="DFM" /></a>
-          <section className="auth-footer-column auth-partners" aria-label="Our partners"><h2>OUR PARTNERS</h2><div className="auth-partner-list">{[{name:"ChatGPT",file:"chatgpt-logo.png"},{name:"GitHub",file:"github-logo.png"},{name:"Supabase",file:"supabase-logo.png"},{name:"Cloudflare",file:"cloudflare-logo.png"},{name:"Resend",file:"resend-logo.png"}].map(partner => <div className="auth-partner" key={partner.name}><img src={`/assets/images/identification/${partner.file}`} alt="" /><span>{partner.name}</span></div>)}</div></section>
-          <section className="auth-footer-column"><h2>SOCIAL LINKS</h2><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><b>◎</b> Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noreferrer"><b>f</b> Facebook</a><a href="https://www.messenger.com/" target="_blank" rel="noreferrer"><b>◉</b> Messenger</a><a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer"><b>◔</b> WhatsApp</a></section>
+          <a className="auth-footer-brand" href="/" aria-label="Digital Franchise Manager home"><img src={dfmLogo} alt="Digital Franchise Manager" /></a>
+          <section className="auth-footer-column auth-partners" aria-label="Our partners"><h2>OUR PARTNERS</h2><div className="auth-partner-list">
+            <img src={chatgptLogo} alt="OpenAI / ChatGPT" title="OpenAI / ChatGPT" />
+            <img src={githubLogo} alt="GitHub" title="GitHub" />
+            <img src={supabaseLogo} alt="Supabase" title="Supabase" />
+            <img src={cloudflareLogo} alt="Cloudflare" title="Cloudflare" />
+            <img src={resendLogo} alt="Resend" title="Resend" />
+          </div></section>
+          <section className="auth-footer-column auth-social-column"><h2>SOCIAL LINKS</h2><div className="auth-social-icons">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="auth-icon-fill" cx="17.5" cy="6.8" r="1"/></svg></a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="auth-icon-fill" d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.8-.1-1.7-.2-2.6-.2-2.6 0-4.4 1.6-4.4 4.5V10H7.5v3h2.8v8z"/></svg></a>
+            <a href="https://www.messenger.com/" target="_blank" rel="noreferrer" aria-label="Messenger" title="Messenger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c-5.3 0-9.2 3.8-9.2 8.8 0 2.7 1.2 5 3.2 6.6v3l3-1.6c.9.3 1.9.5 3 .5 5.3 0 9.2-3.8 9.2-8.8S17.3 2.8 12 2.8Z"/><path className="auth-icon-fill" d="m6.8 14.2 4-4.3 2.7 2.1 3.7-2.1-4 4.3-2.7-2.1z"/></svg></a>
+            <a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 11.7a8.3 8.3 0 0 1-12.3 7.2L3 20l1.2-4.9a8.3 8.3 0 1 1 16.2-3.4Z"/><path d="M9 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.7.2-.9.6-.3.4-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.1-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1-1-.2-.2-.4-.2-.7-.1-.3.2-1.2.5-2.3-.6-.9-.8-1.5-1.9-1.7-2.2-.2-.3 0-.5.1-.7z"/></svg></a>
+          </div></section>
           <section className="auth-footer-column"><h2>HELP PAGES</h2><a href="mailto:support@digitalfranchisemanager.com">Support Center</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:support@digitalfranchisemanager.com">Contact Us</a></section>
         </div>
         <div className="auth-footer-competitions" aria-label="DFM competitions"><div><img src="/assets/images/identification/drl_main_logo.jpg" alt="Digital Rugby League" /><span>DRL</span></div><div><img src="/assets/images/identification/drlw_main_logo.webp" alt="Digital Rugby League Women" /><span>DRLW</span></div></div>
