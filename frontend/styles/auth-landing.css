@@ -65,3 +65,29 @@
     background-size:cover;
   }
 }
+
+
+/* Approved DFM login artwork and image-led reference layout */
+.auth-stage{display:flex;align-items:flex-start;justify-content:center;min-height:clamp(620px,74vw,980px);padding:clamp(46px,6vw,86px) 20px 110px;background-image:linear-gradient(180deg,rgba(2,9,15,.12),rgba(2,9,15,.03)),url("/assets/images/background/dfm_landscape_login_pages.png");background-position:center center;background-size:cover;background-repeat:no-repeat}
+.auth-stage:before{background:linear-gradient(180deg,rgba(2,8,13,.16),rgba(2,8,13,.02) 48%,rgba(2,8,13,.14))}
+.auth-card{width:min(490px,calc(100vw - 36px));margin:0 auto;padding:32px 34px 25px;color:#f4f7fa;background:rgba(12,28,43,.76);border:2px solid rgba(177,202,221,.43);border-radius:17px;box-shadow:0 18px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.auth-header{min-height:150px;height:auto;padding:18px clamp(22px,5vw,76px);background:linear-gradient(180deg,rgba(9,10,10,.98),rgba(9,10,10,.9));border-bottom:5px solid #aaa}
+.auth-brand{gap:22px}.auth-brand-logo{width:min(230px,28vw);max-height:105px;object-fit:contain}.auth-brand-words{display:flex;flex-direction:column;font-size:clamp(17px,2.3vw,31px);font-weight:950;line-height:1.02;letter-spacing:.015em;color:#fff}.auth-brand-words strong{color:#fff}
+.auth-card-heading{text-align:center;margin:0 0 22px}.auth-card-heading h2{margin:0;font-size:clamp(27px,3vw,35px);font-weight:800;letter-spacing:-.03em;color:#fff}
+.auth-login-form{gap:9px}.auth-login-form label,.auth-password-label label{color:#cbd7e2;font-size:15px;font-weight:500;letter-spacing:0}
+.auth-login-form input{height:48px;padding:0 13px;border:2px solid rgba(194,211,226,.38);border-radius:10px;background:rgba(190,207,221,.15);color:#fff;font-size:16px}
+.auth-login-form input::placeholder{color:#b9c8d4;opacity:.88}.auth-login-form input:focus{border-color:#b7f000;box-shadow:0 0 0 3px rgba(183,240,0,.13)}
+.auth-password-label{margin-top:9px}.auth-password-label button{color:#c4d0dc;font-size:14px}.auth-password-wrap input{padding-right:48px}.auth-show-password{color:#c6d4df;font-size:12px}
+.auth-submit{height:54px;margin-top:17px;border:0;border-radius:11px;background:#b7f000;color:#17210a;font-size:18px;letter-spacing:0}
+.auth-create-prompt{margin:25px 0 0;padding:0;border:0;text-align:center;color:#e2e7ed;font-size:17px}.auth-create-prompt button{padding:0 0 4px;border-bottom:1px solid #b7f000;color:#fff;font-size:inherit}
+.auth-provider-buttons button{border-radius:8px}.auth-provider-notice{font-size:10px}
+.auth-footer{padding:34px clamp(22px,5vw,76px) 20px;background:linear-gradient(rgba(12,13,13,.95),rgba(12,13,13,.98));border-top:5px solid #b9b9b9}
+.auth-footer-top{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(150px,1.2fr) minmax(120px,.9fr) minmax(120px,.9fr);gap:clamp(18px,3vw,45px);align-items:start}
+.auth-footer-brand{display:flex;align-items:center;min-height:140px}.auth-footer-brand img{width:min(230px,100%);max-height:125px;object-fit:contain}
+.auth-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.auth-footer-column h2{margin:3px 0 4px;color:#fff;font-size:14px;font-weight:850}.auth-footer-column a{display:flex;align-items:center;gap:9px;color:#d5d7d8;text-decoration:none;font-size:13px;line-height:1.25}.auth-footer-column a:hover{color:#b7f000}.auth-footer-column a b{display:inline-grid;place-items:center;width:16px;color:#b7f000;font-size:15px}
+.auth-partner-list{display:flex;flex-direction:column;gap:7px}.auth-partner{display:flex;align-items:center;gap:9px;min-height:20px;color:#d5d7d8;font-size:13px}.auth-partner img{width:19px;height:19px;object-fit:contain}
+.auth-footer-competitions{display:flex;justify-content:space-around;align-items:center;gap:20px;margin:26px 0 17px;padding-top:20px;border-top:1px solid #ffffff22}.auth-footer-competitions>div{display:flex;flex-direction:column;align-items:center;gap:5px;color:#d9dfe2;font-size:10px}.auth-footer-competitions img{width:58px;height:65px;object-fit:contain}
+.auth-footer-bottom{display:block;margin-top:0;padding-top:15px;border-top:1px solid #ffffff22;text-align:center;color:#c4c8ca;font-size:12px}
+@media(min-width:1100px){.auth-stage{min-height:clamp(680px,58vw,900px)}}
+@media(max-width:760px){.auth-header{min-height:104px;padding:12px 17px}.auth-brand{gap:10px}.auth-brand-logo{width:min(145px,34vw);max-height:75px}.auth-brand-words{font-size:clamp(12px,3.1vw,18px)}.auth-language{width:40px;height:40px;font-size:40px}.auth-stage{min-height:780px;padding:clamp(38px,8vw,70px) 16px 85px;background-image:linear-gradient(180deg,rgba(2,9,15,.08),rgba(2,9,15,.02)),url("/assets/images/background/dfm_portrait_login_pages.png");background-position:center top;background-size:cover}.auth-card{width:min(490px,100%);padding:27px 21px 23px;border-radius:15px}.auth-login-form input{height:45px;font-size:14px}.auth-create-prompt{font-size:15px}.auth-footer-top{grid-template-columns:1fr 1fr;gap:25px 18px}.auth-footer-brand{min-height:80px}.auth-footer-brand img{width:min(190px,100%);max-height:85px}}
+@media(max-width:390px){.auth-header{min-height:88px}.auth-brand-logo{width:112px}.auth-brand-words{font-size:11px}.auth-stage{min-height:740px}.auth-card{padding:23px 17px 20px}.auth-footer-column h2{font-size:12px}.auth-footer-column a,.auth-partner{font-size:11px}}
