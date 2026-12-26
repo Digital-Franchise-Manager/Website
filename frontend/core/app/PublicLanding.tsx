@@ -49,20 +49,13 @@ export default function PublicLanding() {
     <main className="auth-landing">
       <header className="auth-header">
         <a className="auth-brand" href="/" aria-label="Digital Franchise Manager home">
-          <span className="auth-brand-crest" aria-hidden="true"><span className="auth-brand-person">◆</span><b>DFM</b></span>
-          <span className="auth-brand-words">DIGITAL FRANCHISE<strong>MANAGER</strong></span>
+          <img className="auth-brand-logo" src="/assets/images/identification/dfm_main_logo.png" alt="DFM" />
+          <span className="auth-brand-words"><span>DIGITAL</span><span>FRANCHISE</span><strong>MANAGER</strong></span>
         </a>
-        <a className="auth-language" href="https://digitalfranchisemanager.com" aria-label="Visit DFM website" title="DFM website"><span aria-hidden="true">◎</span><span>WEB</span></a>
+        <a className="auth-language" href="https://digitalfranchisemanager.com" aria-label="Visit DFM website" title="DFM website"><span aria-hidden="true">◎</span></a>
       </header>
 
       <section className="auth-stage" aria-label="DFM account access">
-        <div className="auth-stadium-lines" aria-hidden="true"><span /><span /><span /><i /><b /></div>
-        <div className="auth-stage-copy">
-          <p className="auth-kicker"><span /> DIGITAL FRANCHISE MANAGEMENT</p>
-          <h1>YOUR CLUB.<br /><em>YOUR LEGACY.</em></h1>
-          <p>One platform to build your franchise, manage your organisation and compete across Digital Rugby League.</p>
-          <div className="auth-stage-rule"><span>BUILD</span><i /> <span>MANAGE</span><i /> <span>COMPETE</span></div>
-        </div>
 
         <section className="auth-card" aria-labelledby="auth-card-title">
           {view === "sign-in" ? <>
@@ -96,14 +89,13 @@ export default function PublicLanding() {
 
       <footer className="auth-footer">
         <div className="auth-footer-top">
-          <div className="auth-partners"><span className="auth-footer-label">PLATFORM PARTNERS</span><div><span>OpenAI</span><span>GitHub</span><span>Supabase</span><span>Cloudflare</span><span>Resend</span></div></div>
-          <div className="auth-leagues"><span className="auth-footer-label">COMPETITIONS</span><div><b>DRL</b><b>DRLW</b><b>DBL</b><b>D-LEAGUE</b></div></div>
+          <a className="auth-footer-brand" href="/" aria-label="Digital Franchise Manager home"><img src="/assets/images/identification/dfm_main_logo.png" alt="DFM" /></a>
+          <section className="auth-footer-column auth-partners" aria-label="Our partners"><h2>OUR PARTNERS</h2><div className="auth-partner-list">{[{name:"ChatGPT",file:"chatgpt-logo.png"},{name:"GitHub",file:"github-logo.png"},{name:"Supabase",file:"supabase-logo.png"},{name:"Cloudflare",file:"cloudflare-logo.png"},{name:"Resend",file:"resend-logo.png"}].map(partner => <div className="auth-partner" key={partner.name}><img src={`/assets/images/identification/${partner.file}`} alt="" /><span>{partner.name}</span></div>)}</div></section>
+          <section className="auth-footer-column"><h2>SOCIAL LINKS</h2><a href="https://www.instagram.com/" target="_blank" rel="noreferrer"><b>◎</b> Instagram</a><a href="https://www.facebook.com/" target="_blank" rel="noreferrer"><b>f</b> Facebook</a><a href="https://www.messenger.com/" target="_blank" rel="noreferrer"><b>◉</b> Messenger</a><a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer"><b>◔</b> WhatsApp</a></section>
+          <section className="auth-footer-column"><h2>HELP PAGES</h2><a href="mailto:support@digitalfranchisemanager.com">Support Center</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:support@digitalfranchisemanager.com">Contact Us</a></section>
         </div>
-        <div className="auth-footer-bottom">
-          <span>© {new Date().getFullYear()} DIGITAL FRANCHISE MANAGER</span>
-          <nav aria-label="Footer links"><a href="mailto:support@digitalfranchisemanager.com">Help &amp; Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-          <div className="auth-socials" aria-label="Social links"><span>FOLLOW DFM</span><a href="https://www.instagram.com/" aria-label="Instagram">IG</a><a href="https://www.facebook.com/" aria-label="Facebook">FB</a><a href="https://www.youtube.com/" aria-label="YouTube">YT</a></div>
-        </div>
+        <div className="auth-footer-competitions" aria-label="DFM competitions"><div><img src="/assets/images/identification/drl_main_logo.jpg" alt="Digital Rugby League" /><span>DRL</span></div><div><img src="/assets/images/identification/drlw_main_logo.webp" alt="Digital Rugby League Women" /><span>DRLW</span></div></div>
+        <div className="auth-footer-bottom">© {new Date().getFullYear()} Digital Franchise Manager. All rights reserved.</div>
       </footer>
     </main>
   );
