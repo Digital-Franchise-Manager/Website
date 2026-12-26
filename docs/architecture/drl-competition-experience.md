@@ -79,3 +79,17 @@ No production database writes, migrations, policy/grant changes, Auth changes, E
 - Mobile layouts support narrow Android/iOS viewports, safe areas, keyboard navigation and visible focus.
 - Relevant typechecks, unit, integration and security tests pass on the exact commit.
 - Supabase migrations, Cloudflare configuration and production deployment remain separately authorised operations.
+
+
+### Stage 6 authenticated Draft command boundary
+
+The source-only Stage 6 implementation adds a Draft-specific Supabase Edge Function command boundary:
+- `supabase/functions/drl-competition-command/index.ts` verifies the supplied bearer token with Supabase Auth and constructs only a caller-scoped client using the publishable/anon key. It does not use a service-role key.
+- Draft proposal creation checks active membership using the authenticated user's ID and relies on the existing database RLS insert policy for the final write.
+- Accept, decline, cancel and counter commands dispatch only to the existing authenticated Draft trade RPCs. The browser service now invokes this function rather than directly inserting trade proposals or calling trade RPCs.
+- Input validation bounds request size, action names, UUID scope, player lists, duplicate/cross-side player IDs and expiry timestamps. Responses use narrow safe error codes.
+- Classic trades, Draft waivers and competition settings are not accepted by this function. They remain unavailable until their own verified persistence contracts and database enforcement exist.
+
+**Important limitations:** this Edge Function is a transport/authentication boundary, not a new atomic persistence implementation. Existing database RLS and Draft trade routines remain authoritative. The current schema does not provide the complete command idempotency receipt and immutable transaction-event contract; this stage does not claim those guarantees or invent database objects. The proposal creation insert remains governed by its existing RLS policy. No hosted function was deployed, no migration was applied, and no production database or Cloudflare resource was changed.
+
+**Verification boundary:** source-level tests verify command validation, bearer-token verification, absence of service-role use, Draft-only dispatch and removal of direct browser table/RPC writes. They do not prove hosted Edge Function behaviour, live database RLS, trade concurrency, or durable audit/idempotency. Those remain blocked pending the verified isolated database/runtime gate described above.
