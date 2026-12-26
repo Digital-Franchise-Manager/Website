@@ -231,3 +231,99 @@
   .auth-partner-list{gap:5px!important}
   .auth-partner-list img{max-width:64px!important;height:30px!important}
 }
+
+
+/* DFM banner-skin pass: retain the existing header/footer layout and content. */
+.auth-header,
+.auth-footer{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background-color:#171817;
+  background-image:
+    radial-gradient(ellipse at 14% 28%,rgba(255,255,255,.075),transparent 27%),
+    radial-gradient(ellipse at 78% 72%,rgba(0,0,0,.58),transparent 42%),
+    repeating-linear-gradient(8deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.10) 0 2px,transparent 2px 7px),
+    linear-gradient(115deg,#242524 0%,#111312 48%,#202120 100%);
+  border:0;
+}
+.auth-header{
+  z-index:3;
+  border-bottom:0;
+  box-shadow:0 9px 22px rgba(0,0,0,.22);
+}
+.auth-header::before,
+.auth-footer::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  opacity:1;
+  background:
+    radial-gradient(circle at 9% 40%,rgba(183,240,0,.16) 0 1px,transparent 2px 100%),
+    radial-gradient(circle at 11% 48%,rgba(183,240,0,.10) 0 1px,transparent 2px 100%),
+    linear-gradient(112deg,transparent 0 9%,rgba(183,240,0,.09) 9.2% 9.5%,transparent 9.8% 100%),
+    linear-gradient(166deg,transparent 0 79%,rgba(183,240,0,.08) 79.2% 79.5%,transparent 79.8% 100%);
+  background-size:13px 13px,19px 19px,100% 100%,100% 100%;
+}
+.auth-header::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:-1%;
+  right:-1%;
+  bottom:-1px;
+  height:13px;
+  pointer-events:none;
+  background:linear-gradient(180deg,#e4e3dc 0%,#aaa9a3 42%,#666762 100%);
+  clip-path:polygon(0 18%,4% 35%,8% 12%,13% 46%,18% 20%,23% 38%,29% 11%,34% 42%,40% 16%,46% 39%,51% 12%,57% 40%,63% 18%,69% 44%,75% 13%,81% 39%,87% 16%,93% 42%,97% 14%,100% 28%,100% 100%,0 100%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));
+}
+.auth-footer{
+  border-top:0;
+  box-shadow:0 -8px 22px rgba(0,0,0,.20);
+}
+.auth-footer::before{
+  z-index:0;
+  opacity:1;
+  background:
+    radial-gradient(ellipse at 18% 35%,rgba(255,255,255,.055),transparent 26%),
+    radial-gradient(ellipse at 82% 68%,rgba(0,0,0,.48),transparent 38%),
+    repeating-linear-gradient(11deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(96deg,rgba(0,0,0,.10) 0 2px,transparent 2px 7px),
+    linear-gradient(115deg,#222322 0%,#111312 50%,#242524 100%);
+}
+.auth-footer::after{
+  content:"";
+  position:absolute;
+  z-index:1;
+  left:-1%;
+  right:-1%;
+  top:-1px;
+  height:14px;
+  pointer-events:none;
+  background:linear-gradient(180deg,#e7e5df 0%,#b8b7b0 45%,#696a65 100%);
+  clip-path:polygon(0 0,100% 0,100% 62%,96% 39%,91% 73%,86% 42%,81% 76%,75% 38%,70% 69%,64% 35%,58% 73%,52% 40%,46% 75%,40% 34%,34% 68%,28% 37%,22% 72%,16% 39%,10% 69%,5% 34%,0 62%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));
+}
+.auth-header > *,
+.auth-footer > *{
+  position:relative;
+  z-index:2;
+}
+.auth-footer-top,
+.auth-footer-competitions,
+.auth-footer-bottom{
+  position:relative;
+  z-index:2;
+}
+.auth-brand-logo,
+.auth-footer-brand img{
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.55));
+}
+@media(max-width:900px){
+  .auth-header::after{height:10px}
+  .auth-footer::after{height:11px}
+}
