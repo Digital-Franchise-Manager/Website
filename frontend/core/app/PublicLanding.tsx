@@ -2,12 +2,12 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../identity/AuthProvider";
 import SignUp from "../identity/SignUp";
 import { supabase } from "../identity/supabase.client";
-import dfmLogo from "../../assets/images/identification/dfm_main_logo.png";
-import chatgptLogo from "../../assets/images/identification/chatgpt-logo.png";
-import githubLogo from "../../assets/images/identification/github-logo.png";
-import supabaseLogo from "../../assets/images/identification/supabase-logo.png";
-import cloudflareLogo from "../../assets/images/identification/cloudflare-logo.png";
-import resendLogo from "../../assets/images/identification/resend-logo.png";
+import dfmLogo from "../../assets/images/identity/dfm_main_logo.png";
+import chatgptLogo from "../../assets/images/identity/chatgpt-logo.png";
+import githubLogo from "../../assets/images/identity/github-logo.png";
+import supabaseLogo from "../../assets/images/identity/supabase-logo.png";
+import cloudflareLogo from "../../assets/images/identity/cloudflare-logo.png";
+import resendLogo from "../../assets/images/identity/resend-logo.png";
 
 export default function PublicLanding() {
   const { signIn } = useAuth();
@@ -111,7 +111,7 @@ export default function PublicLanding() {
           </div></section>
           <section className="auth-footer-column"><h2>HELP PAGES</h2><a href="mailto:support@digitalfranchisemanager.com">Support Center</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:support@digitalfranchisemanager.com">Contact Us</a></section>
         </div>
-        <div className="auth-footer-competitions" aria-label="DFM competitions"><div><img src="/assets/images/identification/drl_main_logo.jpg" alt="Digital Rugby League" /><span>DRL</span></div><div><img src="/assets/images/identification/drlw_main_logo.webp" alt="Digital Rugby League Women" /><span>DRLW</span></div></div>
+        <div className="auth-footer-competitions" aria-label="DFM competitions"><div><img src="/assets/images/identity/drl_main_logo.jpg" alt="Digital Rugby League" /><span>DRL</span></div><div><img src="/assets/images/identity/drlw_main_logo.webp" alt="Digital Rugby League Women" /><span>DRLW</span></div></div>
         <div className="auth-footer-bottom">© {new Date().getFullYear()} Digital Franchise Manager. All rights reserved.</div>
       </footer>
     </main>
