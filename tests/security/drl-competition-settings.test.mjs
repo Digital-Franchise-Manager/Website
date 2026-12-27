@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import{readFile}from"node:fs/promises";
+const permission=await readFile(new URL("../../backend/dml/shared/governance/competition-permissions.ts",import.meta.url),"utf8");const settings=await readFile(new URL("../../backend/dml/shared/governance/competition-settings.ts",import.meta.url),"utf8");
+test("commissioner permissions are league-scoped and keep Classic/Draft actions distinct",()=>{assert.match(permission,/actorLeagueId!==c\.leagueId/);assert.match(permission,/classic:/);assert.match(permission,/draft:/);assert.match(permission,/process_waivers/);});
+test("settings updates require optimistic version and exact competition scope",()=>{assert.match(settings,/command\.mode!==current\.mode/);assert.match(settings,/command\.expectedVersion!==current\.version/);assert.match(settings,/validate\(values\)/);});

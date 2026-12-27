@@ -1,192 +1,118 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import { useAuth } from "../identity/AuthProvider";
+import SignUp from "../identity/SignUp";
+import { supabase } from "../identity/supabase.client";
+import dfmLogo from "../../assets/images/identification/dfm_main_logo.png";
+import chatgptLogo from "../../assets/images/identification/chatgpt-logo.png";
+import githubLogo from "../../assets/images/identification/github-logo.png";
+import supabaseLogo from "../../assets/images/identification/supabase-logo.png";
+import cloudflareLogo from "../../assets/images/identification/cloudflare-logo.png";
+import resendLogo from "../../assets/images/identification/resend-logo.png";
 
-type Props = { onAccess: () => void };
+export default function PublicLanding() {
+  const { signIn } = useAuth();
+  const [view, setView] = useState<"sign-in" | "sign-up">("sign-in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-const features = [
-  {
-    number: "01",
-    code: "ORGANISATION",
-    title: "Franchise HQ",
-    copy: "Build and manage the organisation behind your team — from people and identity to finance and long-term development.",
-    mark: "HQ",
-  },
-  {
-    number: "02",
-    code: "INFRASTRUCTURE",
-    title: "Stadium & facilities",
-    copy: "Shape your home ground, plan grandstands and amenities, and develop the facilities that support your franchise.",
-    mark: "ST",
-  },
-  {
-    number: "03",
-    code: "COMPETITION",
-    title: "Digital Rugby League",
-    copy: "Enter dedicated rugby league competitions with separate Classic and Draft systems, rules and operations.",
-    mark: "DRL",
-  },
-  {
-    number: "04",
-    code: "COMMUNICATION",
-    title: "Coaches Lounge",
-    copy: "Bring franchise and competition conversations into a dedicated place for messages, updates and requests.",
-    mark: "CL",
-  },
-];
-
-export default function PublicLanding({ onAccess }: Props) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function access() {
-    setMenuOpen(false);
-    onAccess();
+  async function handleSignIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(null); setNotice(null);
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Enter a valid email address."); return;
+    }
+    if (!password) { setError("Enter your password."); return; }
+    setBusy(true);
+    const result = await signIn(email.trim(), password);
+    setBusy(false);
+    if (result.error) setError(result.error);
   }
 
-  function closeMenu() {
-    setMenuOpen(false);
+  async function handlePasswordReset() {
+    setError(null); setNotice(null);
+    const address = email.trim();
+    if (!address || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError("Enter your registered email address above, then select Forgot password."); return;
+    }
+    if (!supabase) { setError("Password recovery is temporarily unavailable. Please try again later."); return; }
+    setBusy(true);
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: window.location.origin });
+      setBusy(false);
+      if (resetError) setError("We could not initiate password recovery. Please verify your email address and try again.");
+      else setNotice("If an account exists for that email address, password-reset instructions will be sent shortly.");
+    } catch {
+      setBusy(false);
+      setError("Password recovery is temporarily unavailable. Please try again later.");
+    }
   }
 
   return (
-    <main className="public-site">
-      <a className="public-skip-link" href="#main-content">Skip to content</a>
-      <header className="public-header">
-        <a className="public-brand" href="#home" aria-label="Digital Franchise Manager home" onClick={closeMenu}>
-          <span className="public-brand-mark" aria-hidden="true"><span>DFM</span></span>
-          <span className="public-brand-name">DIGITAL FRANCHISE<br />MANAGER</span>
+    <main className="auth-landing">
+      <header className="auth-header">
+        <a className="auth-brand" href="/" aria-label="Digital Franchise Manager home">
+          <img className="auth-brand-logo" src={dfmLogo} alt="Digital Franchise Manager logo" />
+          <span className="auth-brand-words"><span>DIGITAL</span><span>FRANCHISE</span><strong>MANAGER</strong></span>
         </a>
-
-        <button
-          className={menuOpen ? "public-menu-toggle is-open" : "public-menu-toggle"}
-          type="button"
-          aria-expanded={menuOpen}
-          aria-controls="public-navigation"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <span /><span /><span />
-        </button>
-
-        <nav id="public-navigation" className={menuOpen ? "public-navigation public-navigation-open" : "public-navigation"} aria-label="Main navigation">
-          <a href="#platform" onClick={closeMenu}>Platform</a>
-          <a href="#workspaces" onClick={closeMenu}>Workspaces</a>
-          <a href="#competitions" onClick={closeMenu}>Competitions</a>
-          <button className="public-signin" type="button" onClick={access}>Sign in <span aria-hidden="true">↗</span></button>
-        </nav>
+        <a className="auth-language" href="https://digitalfranchisemanager.com" aria-label="Visit DFM website" title="DFM website"><span aria-hidden="true">◎</span></a>
       </header>
 
-      <section className="public-hero" id="home" aria-labelledby="public-hero-title">
-        <div className="public-hero-grid" aria-hidden="true" />
-        <div className="public-hero-glow" aria-hidden="true" />
-        <div className="public-hero-inner" id="main-content">
-          <div className="public-hero-content">
-            <p className="public-eyebrow"><span className="public-eyebrow-line" /> THE DIGITAL FRANCHISE PLATFORM</p>
-            <h1 id="public-hero-title">Build your franchise.<br /><em>Own your future.</em></h1>
-            <p className="public-hero-copy">
-              One connected platform to develop your sporting organisation, manage your facilities and compete across digital sport.
-            </p>
-            <div className="public-hero-actions">
-              <button className="public-button-primary" type="button" onClick={access}>Enter DFM <span aria-hidden="true">↗</span></button>
-              <a className="public-button-secondary" href="#platform">Discover the platform <span aria-hidden="true">↓</span></a>
-            </div>
-            <div className="public-hero-meta" aria-label="Platform principles">
-              <span><b>01</b> BUILD</span>
-              <span><b>02</b> MANAGE</span>
-              <span><b>03</b> COMPETE</span>
-            </div>
-          </div>
+      <section className="auth-stage" aria-label="DFM account access">
 
-          <div className="public-hero-art" aria-hidden="true">
-            <div className="public-crest-frame">
-              <div className="public-crest">
-                <div className="public-crest-top">DIGITAL FRANCHISE</div>
-                <div className="public-crest-monogram">DFM</div>
-                <div className="public-crest-rule" />
-                <div className="public-crest-bottom">MANAGER</div>
+        <section className="auth-card" aria-labelledby="auth-card-title">
+          {view === "sign-in" ? <>
+            <div className="auth-card-heading">
+              <p className="auth-card-kicker">MEMBER ACCESS / DFM</p>
+              <h2 id="auth-card-title">Welcome back.</h2>
+              <p>Sign in to continue to your franchise workspace.</p>
+            </div>
+            <form className="auth-login-form" onSubmit={handleSignIn} noValidate>
+              <label htmlFor="dfm-email">EMAIL ADDRESS</label>
+              <input id="dfm-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} maxLength={254} required />
+              <div className="auth-password-label"><label htmlFor="dfm-password">PASSWORD</label><button type="button" onClick={handlePasswordReset} disabled={busy}>Forgot password?</button></div>
+              <div className="auth-password-wrap">
+                <input id="dfm-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} maxLength={128} required />
+                <button type="button" className="auth-show-password" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "HIDE" : "SHOW"}</button>
               </div>
+              {error ? <p className="auth-feedback auth-feedback-error" role="alert">{error}</p> : null}
+              {notice ? <p className="auth-feedback auth-feedback-success" role="status">{notice}</p> : null}
+              <button className="auth-submit" type="submit" disabled={busy}>{busy ? "AUTHENTICATING…" : "SIGN IN"} <span aria-hidden="true">↗</span></button>
+            </form>
+            <div className="auth-divider"><span /> <b>OR CONTINUE WITH</b> <span /></div>
+            <div className="auth-provider-buttons">
+              <button type="button" disabled aria-disabled="true" title="Google sign-in is temporarily unavailable"><b className="auth-google-mark">G</b> Continue with Google</button>
+              <button type="button" disabled aria-disabled="true" title="Apple sign-in is temporarily unavailable"><b className="auth-apple-mark" aria-hidden="true">●</b> Continue with Apple</button>
             </div>
-            <span className="public-art-note public-art-note-top">EST. / DIGITAL SPORT</span>
-            <span className="public-art-note public-art-note-bottom">BUILD WHAT COMES NEXT.</span>
-            <span className="public-art-cross public-art-cross-one">+</span>
-            <span className="public-art-cross public-art-cross-two">+</span>
-          </div>
-        </div>
-        <div className="public-hero-index"><span>DFM / 001</span><span>FRANCHISE MANAGEMENT SYSTEM</span></div>
+            <p className="auth-provider-notice">Please be advised that Google and Apple sign-in services are currently unavailable. We apologise for any inconvenience this may cause and appreciate your patience and understanding.</p>
+          </> : <SignUp onBackToSignIn={() => { setView("sign-in"); setError(null); setNotice(null); }} />}
+        </section>
+        {view === "sign-in" ? <p className="auth-create-prompt auth-create-outside">Don't have an account? <button type="button" onClick={() => { setView("sign-up"); setError(null); setNotice(null); }}>Create an account</button></p> : null}
       </section>
 
-      <section className="public-intro public-section" id="platform">
-        <div className="public-section-label"><span>01</span> THE PLATFORM</div>
-        <div className="public-intro-copy">
-          <h2>More than a team.<br /><em>An entire franchise.</em></h2>
-          <p>
-            Digital Franchise Manager connects the work that happens behind the scenes with the competition on the field. Establish your franchise, develop its facilities and manage its sporting operations through clearly defined workspaces.
-          </p>
-          <button className="public-text-link" type="button" onClick={access}>Explore your DFM workspace <span aria-hidden="true">↗</span></button>
+      <footer className="auth-footer">
+        <div className="auth-footer-top">
+          <a className="auth-footer-brand" href="/" aria-label="Digital Franchise Manager home"><img src={dfmLogo} alt="Digital Franchise Manager" /></a>
+          <section className="auth-footer-column auth-partners" aria-label="Our partners"><h2>OUR PARTNERS</h2><div className="auth-partner-list">
+            <img src={chatgptLogo} alt="OpenAI / ChatGPT" title="OpenAI / ChatGPT" />
+            <img src={githubLogo} alt="GitHub" title="GitHub" />
+            <img src={supabaseLogo} alt="Supabase" title="Supabase" />
+            <img src={cloudflareLogo} alt="Cloudflare" title="Cloudflare" />
+            <img src={resendLogo} alt="Resend" title="Resend" />
+          </div></section>
+          <section className="auth-footer-column auth-social-column"><h2>SOCIAL LINKS</h2><div className="auth-social-icons">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle className="auth-icon-fill" cx="17.5" cy="6.8" r="1"/></svg></a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="auth-icon-fill" d="M14 21v-8h2.7l.4-3H14V8.1c0-.9.3-1.5 1.6-1.5h1.7V3.9c-.8-.1-1.7-.2-2.6-.2-2.6 0-4.4 1.6-4.4 4.5V10H7.5v3h2.8v8z"/></svg></a>
+            <a href="https://www.messenger.com/" target="_blank" rel="noreferrer" aria-label="Messenger" title="Messenger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c-5.3 0-9.2 3.8-9.2 8.8 0 2.7 1.2 5 3.2 6.6v3l3-1.6c.9.3 1.9.5 3 .5 5.3 0 9.2-3.8 9.2-8.8S17.3 2.8 12 2.8Z"/><path className="auth-icon-fill" d="m6.8 14.2 4-4.3 2.7 2.1 3.7-2.1-4 4.3-2.7-2.1z"/></svg></a>
+            <a href="https://www.whatsapp.com/" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 11.7a8.3 8.3 0 0 1-12.3 7.2L3 20l1.2-4.9a8.3 8.3 0 1 1 16.2-3.4Z"/><path d="M9 7.8c-.3-.6-.6-.6-.9-.6h-.7c-.3 0-.7.2-.9.6-.3.4-1.1 1.1-1.1 2.7s1.1 3.1 1.3 3.3c.2.2 2.1 3.4 5.2 4.6 2.6 1 3.1.8 3.7.7.6-.1 1.9-.8 2.1-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4l-2.1-1c-.3-.1-.5-.2-.7.2-.2.3-.8 1-1-1-.2-.2-.4-.2-.7-.1-.3.2-1.2.5-2.3-.6-.9-.8-1.5-1.9-1.7-2.2-.2-.3 0-.5.1-.7z"/></svg></a>
+          </div></section>
+          <section className="auth-footer-column"><h2>HELP PAGES</h2><a href="mailto:support@digitalfranchisemanager.com">Support Center</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="mailto:support@digitalfranchisemanager.com">Contact Us</a></section>
         </div>
-        <div className="public-intro-stamp" aria-hidden="true"><span>DFM</span><small>ONE PLATFORM<br />CONNECTED OPERATIONS</small></div>
-      </section>
-
-      <section className="public-workspaces public-section" id="workspaces">
-        <div className="public-section-heading">
-          <div>
-            <p className="public-eyebrow"><span className="public-eyebrow-line" /> BUILT AROUND YOUR FRANCHISE</p>
-            <h2>Every part has<br /><em>its place.</em></h2>
-          </div>
-          <p>Purpose-built workspaces keep your organisation, facilities, competitions and communications clear and connected.</p>
-        </div>
-
-        <div className="public-feature-grid">
-          {features.map((feature) => (
-            <article className="public-feature-card" key={feature.number}>
-              <div className="public-feature-top"><span>{feature.number} / {feature.code}</span><span aria-hidden="true">↗</span></div>
-              <div className="public-feature-mark" aria-hidden="true">{feature.mark}</div>
-              <h3>{feature.title}</h3>
-              <p>{feature.copy}</p>
-              <button className="public-feature-link" type="button" onClick={access}>Explore workspace <span aria-hidden="true">↗</span></button>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="public-competitions public-section" id="competitions">
-        <div className="public-section-label"><span>02</span> DIGITAL RUGBY LEAGUE</div>
-        <div className="public-competition-heading">
-          <h2>Two formats.<br /><em>Independent by design.</em></h2>
-          <p>Classic and Draft are separate competition experiences. Each keeps its own rules, roster systems and league operations — never blended into one mode.</p>
-        </div>
-        <div className="public-mode-grid">
-          <article className="public-mode-card public-mode-classic">
-            <div className="public-mode-card-head"><span className="public-mode-tag">DRL / CLASSIC</span><span className="public-mode-number">01</span></div>
-            <div className="public-mode-mark" aria-hidden="true">C</div>
-            <h3>Classic Cup</h3>
-            <p>Classic scoring, Classic Bank, awards, newsroom, ladders and league operations.</p>
-            <span className="public-mode-footer">THE CLASSIC COMPETITION SYSTEM</span>
-          </article>
-          <article className="public-mode-card public-mode-draft">
-            <div className="public-mode-card-head"><span className="public-mode-tag">DRL / DRAFT</span><span className="public-mode-number">02</span></div>
-            <div className="public-mode-mark" aria-hidden="true">D</div>
-            <h3>Draft Premiership</h3>
-            <p>Draft scoring, draft order, waivers, awards, newsroom, ladders and league operations.</p>
-            <span className="public-mode-footer">THE DRAFT COMPETITION SYSTEM</span>
-          </article>
-        </div>
-        <p className="public-competition-note"><span aria-hidden="true">◆</span> Separate systems. Dedicated competition experiences.</p>
-      </section>
-
-      <section className="public-cta">
-        <div>
-          <p className="public-eyebrow"><span className="public-eyebrow-line" /> YOUR FRANCHISE STARTS HERE</p>
-          <h2>Make your next<br /><em>move count.</em></h2>
-          <p>Step into the platform and take control of your franchise journey.</p>
-        </div>
-        <button className="public-button-primary public-cta-button" type="button" onClick={access}>Access DFM <span aria-hidden="true">↗</span></button>
-      </section>
-
-      <footer className="public-footer">
-        <a className="public-brand" href="#home" aria-label="Digital Franchise Manager home">
-          <span className="public-brand-mark" aria-hidden="true"><span>DFM</span></span>
-          <span className="public-brand-name">DIGITAL FRANCHISE<br />MANAGER</span>
-        </a>
-        <span className="public-footer-copy">© {new Date().getFullYear()} Digital Franchise Manager</span>
-        <a className="public-back-top" href="#home">Back to top ↑</a>
+        <div className="auth-footer-competitions" aria-label="DFM competitions"><div><img src="/assets/images/identification/drl_main_logo.jpg" alt="Digital Rugby League" /><span>DRL</span></div><div><img src="/assets/images/identification/drlw_main_logo.webp" alt="Digital Rugby League Women" /><span>DRLW</span></div></div>
+        <div className="auth-footer-bottom">© {new Date().getFullYear()} Digital Franchise Manager. All rights reserved.</div>
       </footer>
     </main>
   );

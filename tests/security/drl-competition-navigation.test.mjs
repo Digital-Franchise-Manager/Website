@@ -2,15 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const navigation = await readFile(
-  new URL("../../frontend/core/sports/drl/DrlCompetitionNavigation.tsx", import.meta.url),
-  "utf8",
-);
-const gateway = await readFile(
-  new URL("../../frontend/core/sports/drl/index.tsx", import.meta.url),
-  "utf8",
-);
-
+const navigation = await readFile(new URL("../../frontend/core/sports/drl/DrlCompetitionNavigation.tsx", import.meta.url), "utf8");
+const gateway = await readFile(new URL("../../frontend/core/sports/drl/index.tsx", import.meta.url), "utf8");
 const compact = (source) => source.replace(/\s+/g, "");
 
 test("DRL navigation defines all requested competition workspaces", () => {
@@ -26,16 +19,16 @@ test("DRL navigation defines all requested competition workspaces", () => {
 test("Classic and Draft use explicit independent navigation modes", () => {
   const source = compact(gateway);
   assert.match(navigation, /DrlCompetitionMode\s*=\s*"classic"\s*\|\s*"draft"/);
-  assert.ok(source.includes('constmode=view==="classic"?"classic":"draft"'), "competition mode must derive from the selected gateway");
-  assert.ok(source.includes("DrlCompetitionNavigationmode={mode}"), "navigation must receive the active competition mode");
-  assert.ok(source.includes('mode==="classic"?<ClassicRoster/>:<DraftRoster/>'), "Team View must render the matching independent roster");
-  assert.ok(source.includes('onClick={()=>changeView("classic")}'), "Classic entry must select Classic mode");
-  assert.ok(source.includes('onClick={()=>changeView("draft")}'), "Draft entry must select Draft mode");
+  assert.ok(source.includes('constmode=view==="classic"?"classic":"draft"'));
+  assert.ok(source.includes("DrlCompetitionNavigationmode={mode}"));
+  assert.ok(source.includes('mode==="classic"?<ClassicRoster/>:<DraftRoster/>'));
+  assert.ok(source.includes('onClick={()=>changeView("classic")}'));
+  assert.ok(source.includes('onClick={()=>changeView("draft")}'));
 });
 
 test("Team View is the default section and remains selectable", () => {
   const source = compact(gateway);
-  const navSource = compact(navigation);
+  const navSource = navigation;
   assert.ok(source.includes('useState<DrlCompetitionSection>("team")'));
   assert.ok(navigation.includes('id:"team",label:"Team View"'));
   assert.ok(navSource.includes("onClick={()=>onChange(section.id)}"));
