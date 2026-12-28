@@ -13,13 +13,18 @@ import {
   acquireConstructionAsset,
 } from "../../backend/dist/core/construction/construction.engine.js";
 
-test("purchase catalogue covers all four departments with unique, valid, unpriced entries", () => {
+test("purchase catalogue separates facilities, commercial assets and infrastructure with unique valid entries", () => {
   assert.ok(DFM_CATALOGUE.length >= 75);
   const ids = DFM_CATALOGUE.map((item) => item.id);
   assert.equal(new Set(ids).size, ids.length);
-  for (const department of ["HOME", "FACILITY", "ASSETS", "INFRASTRUCTURE"]) {
+  for (const department of ["FACILITY", "ASSETS", "INFRASTRUCTURE"]) {
     assert.ok(DFM_CATALOGUE.some((item) => item.department === department), `Missing ${department} catalogue entries`);
   }
+  assert.equal(DFM_CATALOGUE.some((item) => item.department === "HOME"), false, "HOME is an owned-property register, not a purchase department.");
+  assert.deepEqual(
+    DFM_CATALOGUE.filter((item) => item.department === "ASSETS").map((item) => item.name).sort(),
+    ["Entertainment Precinct", "Hotel", "Kids Playground", "Leagues Club", "Merchandise Store", "Motel", "Pub", "Residential Apartments"].sort(),
+  );
   for (const item of DFM_CATALOGUE) {
     assert.ok(item.footprint.width > 0 && item.footprint.depth > 0 && item.footprint.height > 0, `Invalid footprint for ${item.id}`);
     assert.ok(item.constructionDays > 0, `Invalid construction duration for ${item.id}`);
@@ -29,7 +34,7 @@ test("purchase catalogue covers all four departments with unique, valid, unprice
   }
 });
 
-test("new franchise receives exactly the clubhouse, main field and small car park", () => {
+test("HOME ownership register is populated from every starter property asset", () => {
   const state = createInitialConstructionState("franchise-001", 100000);
   assert.deepEqual(state.assets.map((asset) => asset.id), [
     "starter-clubhouse", "starter-main-field", "starter-small-carpark",
@@ -37,7 +42,7 @@ test("new franchise receives exactly the clubhouse, main field and small car par
   assert.equal(state.assets[0].name, "Clubhouse · Change Rooms · Canteen");
   assert.equal(state.assets[1].footprint.width, 116);
   assert.equal(state.assets[1].footprint.depth, 68);
-  assert.equal(state.assets.every((asset) => asset.protectedStarterAsset), true);
+  assert.equal(state.assets.every((asset) => asset.protectedStarterAsset), true);\n  assert.deepEqual(state.assets.map((asset) => asset.department), ["HOME", "FACILITY", "INFRASTRUCTURE"]);
 });
 
 test("grid and free placement modes both work", () => {
