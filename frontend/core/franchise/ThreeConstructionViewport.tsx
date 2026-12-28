@@ -117,9 +117,15 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
     }
   }
 
-  const outline = new THREE.Box3().setFromObject(group);
-  const helper = new THREE.Box3Helper(outline, lime);
+  const outlineGeometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(
+    asset.footprint.width,
+    Math.max(asset.footprint.height, 0.2),
+    asset.footprint.depth
+  ));
+  const helper = new THREE.LineSegments(outlineGeometry, new THREE.LineBasicMaterial({ color: lime }));
+  helper.position.y = Math.max(asset.footprint.height, 0.2) / 2;
   helper.visible = false;
+  helper.name = "Selection outline";
   group.add(helper);
   return group;
 }
@@ -296,7 +302,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     for (const asset of state.assets) {
       if (asset.status === "DECOMMISSIONED") continue;
       const model = createAssetModel(asset);
-      const helper = model.children.find(child => child instanceof THREE.Box3Helper) as THREE.Box3Helper | undefined;
+      const helper = model.children.find(child => child.name === "Selection outline");
       if (helper) helper.visible = asset.id === selectedAssetId;
       layer.add(model);
     }
