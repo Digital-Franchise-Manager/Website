@@ -168,7 +168,6 @@ export function editConstructionAsset(state: ConstructionState, assetId: string,
   if (state.mode !== "EDIT") throw new Error("Switch to Edit mode before modifying an item.");
   const asset = state.assets.find((entry) => entry.id === assetId);
   if (!asset) throw new Error("Asset was not found.");
-  if (asset.protectedStarterAsset) throw new Error("Starter property assets cannot be moved or removed in this prototype.");
   const item = DFM_CATALOGUE.find((entry) => entry.id === asset.catalogueId);
   if (item && !item.movable && (asset.position.x !== position.x || asset.position.z !== position.z)) throw new Error("This infrastructure item cannot be moved after construction.");
   const validation = validateAssetPlacement(state, asset, position, assetId);
