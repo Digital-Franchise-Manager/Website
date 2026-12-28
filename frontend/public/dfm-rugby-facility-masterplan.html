@@ -473,7 +473,7 @@ for(const cz of [-58,58])for(const x of [-49,49])for(const z of [cz-40,cz+40])bu
 const landscape=new THREE.Group();root.add(landscape);groups.landscape=landscape;
 const treeSpecs=[];
 function addTreeSpec(x,z,scale=1){treeSpecs.push({x,z,scale});}
-for(let x=-185;x<=185;x+=22){addTreeSpec(x,178,.9);addTreeSpec(x,-225,.85);}
+for(let x=-185;x<=185;x+=22){addTreeSpec(x,178,.9);addTreeSpec(x,-198,.85);}
 for(let z=-160;z<=160;z+=25){addTreeSpec(-185,z,.85);addTreeSpec(185,z,.85);}
 for(let x=-165;x<=-45;x+=18)addTreeSpec(x,-185,.7);
 for(let x=50;x<=140;x+=18)addTreeSpec(x,160,.75);
@@ -497,12 +497,13 @@ for(const [x,z,w,d] of [[-55,-125,18,3],[-12,-125,18,3],[30,-125,18,3],[-52,-163
 const boundary=new THREE.Group();root.add(boundary);groups.boundary=boundary;
 const boundaryPosts=[];
 for(const side of [-1,1]){
- for(let z=-220;z<=190.001;z+=8)boundaryPosts.push({x:side*195,y:1.2,z});
- box(boundary,'Perimeter fence rail',side*195,2.3,-15,.12,.12,410,mats.dark);
+ for(let z=-210;z<=210.001;z+=8)boundaryPosts.push({x:side*255,y:1.2,z});
+ box(boundary,'Perimeter fence rail',side*255,2.3,0,.12,.12,420,mats.dark);
 }
-for(let x=-195;x<=195.001;x+=8)boundaryPosts.push({x,y:1.2,z:190});
+for(let x=-255;x<=255.001;x+=8){boundaryPosts.push({x,y:1.2,z:210});boundaryPosts.push({x,y:1.2,z:-210});}
 addInstances(boundary,'Site perimeter fence posts',cachedCylinderGeometry(.08,.1,2.4,8),mats.dark,boundaryPosts);
-box(boundary,'Perimeter fence rail',0,2.3,190,390,.12,.12,mats.dark);
+box(boundary,'Perimeter fence rail',0,2.3,210,510,.12,.12,mats.dark);
+box(boundary,'Perimeter fence rail',0,2.3,-210,510,.12,.12,mats.dark);
 box(boundary,'Main entry gate',-165,1.5,-205,15,3,.25,mats.dark,'Main vehicle entry gate from the public road.');
 
 // Label visibility toggles
@@ -512,9 +513,9 @@ sprite('SPECTATOR STAND',0,10,-105,3);sprite('30 SPACE CAR PARK',-102,2,-145,3);
 sprite('VEHICLE ENTRY',-145,3,-205,2.5);sprite('PLAYGROUND',-112,10,105,3);
 
 // Ground/site plane
-const ground=box(root,'Site ground',0,-.65,-12,410,.5,470,M(0x577b4e),'Overall landscaped site ground plane.',{cast:false});ground.receiveShadow=true;
-// Add grass peripheral ground plane behind objects via large plane under root
-const terrain=new THREE.Mesh(new THREE.PlaneGeometry(410,470),M(0x52794b));terrain.rotation.x=-Math.PI/2;terrain.position.set(0,-.92,-12);terrain.receiveShadow=true;root.add(terrain);
+const ground=box(root,'Site ground',0,-.65,0,520,.5,420,M(0x577b4e),'Overall landscaped site ground plane matching the 520m x 420m DFM construction property envelope.',{cast:false});ground.receiveShadow=true;
+// Grass terrain uses the same dimensions and origin as the DFM construction property.
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(520,420),M(0x52794b));terrain.rotation.x=-Math.PI/2;terrain.position.set(0,-.92,0);terrain.receiveShadow=true;root.add(terrain);
 
 // Camera views
 function focus(target,pos){controls.target.copy(target);camera.position.copy(pos);controls.update();}
@@ -638,7 +639,7 @@ resize();window.DFMFacilityModel=Object.freeze({
  version:'phase-7',
  units:'m',
  field:FIELD_SPEC,
- site:{conceptOnly:true,dimensionsRequireSurvey:true},
+ site:{width:520,depth:420,units:'m',conceptOnly:true,dimensionsRequireSurvey:true},
  capabilities:Object.freeze(['orbit','zoom','camera-presets','tap-inspection','asset-metadata','clubhouse-interior-cutaway','display-toggles','responsive-rendering'])
 });
 requestRender();
