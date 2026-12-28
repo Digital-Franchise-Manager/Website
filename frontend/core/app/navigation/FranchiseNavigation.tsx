@@ -1,19 +1,16 @@
-import type { FranchiseNavigationItem } from "./navigation.types";
+import { FRANCHISE_HQ_ROUTES, type FranchiseHqRoute } from "../../franchise/hqRoutes";
 
-const items: readonly FranchiseNavigationItem[] = [
-  { id: "overview", label: "Franchise overview", description: "Identity, rank and operations" },
-  { id: "stadium", label: "Stadium & facilities", description: "Home ground and precinct assets" },
-  { id: "workforce", label: "Workforce", description: "Recruitment, staff and payroll" }
-];
-
-export default function FranchiseNavigation({ active, onNavigate }: {
-  active: FranchiseNavigationItem["id"];
-  onNavigate: (item: FranchiseNavigationItem["id"]) => void;
+export default function FranchiseNavigation({ activePath, onNavigate }: {
+  activePath: string;
+  onNavigate: (path: string) => void;
 }) {
   return <nav className="franchise-subnavigation" aria-label="Franchise HQ navigation">
     <span className="franchise-subnavigation-title">FRANCHISE HQ</span>
-    {items.map(item => <button key={item.id} type="button" className={active === item.id ? "franchise-subnav-item active" : "franchise-subnav-item"} aria-current={active === item.id ? "page" : undefined} onClick={() => onNavigate(item.id)}>
-      <span>{item.label}</span><small>{item.description}</small>
-    </button>)}
+    {FRANCHISE_HQ_ROUTES.map((item: FranchiseHqRoute) => {
+      const active = item.pattern ? item.pattern.test(activePath) : item.path === activePath;
+      return <button key={item.id} type="button" className={active ? "franchise-subnav-item active" : "franchise-subnav-item"} aria-current={active ? "page" : undefined} onClick={() => onNavigate(item.path)}>
+        <span>{item.label}</span><small>{item.description}</small>
+      </button>;
+    })}
   </nav>;
 }
