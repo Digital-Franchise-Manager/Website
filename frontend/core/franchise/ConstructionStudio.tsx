@@ -27,6 +27,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [search, setSearch] = useState("");
   const [catalogueId, setCatalogueId] = useState<string | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [placementRotation, setPlacementRotation] = useState(0);
   const [method, setMethod] = useState<AcquisitionMethod>("PURCHASE");
   const [price, setPrice] = useState("0");
   const [deposit, setDeposit] = useState("0");
@@ -76,7 +77,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     if (!item) return;
     try {
       const assetId = crypto.randomUUID();
-      let next = placeConstructionAsset(state, itemId, { x, z, rotation: 0 }, assetId);
+      let next = placeConstructionAsset(state, itemId, { x, z, rotation: placementRotation }, assetId);
       next = acquireConstructionAsset(next, assetId, {
         method,
         amountAUD: Number(price),
@@ -104,7 +105,26 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     }
   }
 
-    function selectAsset(assetId: string) {
+    function rotateSelection() {
+    if (state.mode === "BUILD" && selectedItem) {
+      setPlacementRotation(current => current + Math.PI / 2);
+      setMessage(`${selectedItem.name} placement rotated 90 degrees.`);
+      return;
+    }
+    if (state.mode === "EDIT" && selectedAsset) {
+      try {
+        setState(current => editConstructionAsset(current, selectedAsset.id, {
+          ...selectedAsset.position,
+          rotation: selectedAsset.position.rotation + Math.PI / 2,
+        }));
+        setMessage(`${selectedAsset.name} rotated 90 degrees.`);
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Asset could not be rotated.");
+      }
+    }
+  }
+
+  function selectAsset(assetId: string) {
     setSelectedAssetId(assetId);
     const asset = state.assets.find(entry => entry.id === assetId);
     if (!asset) return;
@@ -138,6 +158,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             {mode === "BUILD" ? "＋" : mode === "EDIT" ? "↗" : "×"} {mode}
           </button>
         ))}
+        <button type="button" className="construction-mode construction-rotate" onClick={rotateSelection} disabled={!(state.mode === "BUILD" ? selectedItem : state.mode === "EDIT" ? selectedAsset : false)}>↻ ROTATE 90°</button>
         <div className="construction-placement">
           <label htmlFor="placement-mode">Placement</label>
           <select id="placement-mode" value={state.placementMode} onChange={event => setState(current => setPlacementMode(current, event.target.value as "GRID" | "FREE"))}>
@@ -170,6 +191,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             selectedAssetId={selectedAssetId}
             mode={state.mode}
             placementMode={state.placementMode}
+            placementRotation={placementRotation}
             onBuild={handleBuildAt}
             onMove={handleMoveAt}
             onSelect={selectAsset}
