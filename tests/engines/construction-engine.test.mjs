@@ -42,7 +42,8 @@ test("HOME ownership register is populated from every starter property asset", (
   assert.equal(state.assets[0].name, "Clubhouse · Change Rooms · Canteen");
   assert.equal(state.assets[1].footprint.width, 116);
   assert.equal(state.assets[1].footprint.depth, 68);
-  assert.equal(state.assets.every((asset) => asset.protectedStarterAsset), true);\n  assert.deepEqual(state.assets.map((asset) => asset.department), ["HOME", "FACILITY", "INFRASTRUCTURE"]);
+  assert.equal(state.assets.every((asset) => asset.protectedStarterAsset), true);
+  assert.deepEqual(state.assets.map((asset) => asset.department), ["HOME", "FACILITY", "INFRASTRUCTURE"]);
 });
 
 test("grid and free placement modes both work", () => {
