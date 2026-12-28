@@ -37,6 +37,17 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
     return mesh;
   };
 
+  const addCylinder = (name: string, x: number, y: number, z: number, radiusTop: number, radiusBottom: number, height: number, material: THREE.Material, segments = 12) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusTop, radiusBottom, height, segments), material);
+    mesh.name = name;
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.assetId = asset.id;
+    group.add(mesh);
+    return mesh;
+  };
+
   const grass = makeMaterial(0x397c3f);
   const line = makeMaterial(0xf0f3e8);
   const concrete = makeMaterial(0x929b9c);
