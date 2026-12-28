@@ -13,6 +13,7 @@ import {
   type ConstructionDepartment,
   type ConstructionState,
 } from "../../../backend/core/construction/construction.engine";
+import { decodeConstructionSnapshot, encodeConstructionSnapshot } from "../../../backend/core/construction/construction.persistence";
 import "./construction-studio.css";
 
 const departments: ConstructionDepartment[] = ["HOME", "FACILITY", "ASSETS", "INFRASTRUCTURE"];
@@ -36,6 +37,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [interest, setInterest] = useState("0");
   const [message, setMessage] = useState("Starter property loaded. Select a catalogue item to begin building.");
   const [hydrated, setHydrated] = useState(false);
+  const [storageWritable, setStorageWritable] = useState(true);
 
   useEffect(() => {
     setState(createInitialConstructionState(franchiseId));
@@ -44,20 +46,30 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
-        const saved = JSON.parse(raw) as ConstructionState;
-        if (saved.franchiseId === franchiseId && Array.isArray(saved.assets)) setState(saved);
+        const restored = decodeConstructionSnapshot(raw, franchiseId);
+        if (restored.ok) {
+          setState(restored.state);
+          if (restored.migratedLegacy) setMessage("Previous local construction save restored and upgraded to the current snapshot format.");
+        } else {
+          setStorageWritable(false);
+          setMessage(restored.reason);
+        }
       }
     } catch {
-      setMessage("Saved construction data could not be read. A fresh starter property is loaded.");
+      setStorageWritable(false);
+      setMessage("Saved construction data could not be accessed. The existing browser save has been preserved.");
     }
     setHydrated(true);
   }, [franchiseId, storageKey]);
 
   useEffect(() => {
-    if (!hydrated) return;
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); }
-    catch { setMessage("Browser storage is unavailable. Export or server persistence is not yet connected."); }
-  }, [hydrated, state, storageKey]);
+    if (!hydrated || !storageWritable) return;
+    try { localStorage.setItem(storageKey, encodeConstructionSnapshot(state)); }
+    catch {
+      setStorageWritable(false);
+      setMessage("Browser storage is unavailable. The current session remains editable but is not being saved.");
+    }
+  }, [hydrated, state, storageKey, storageWritable]);
 
   const activeAssets = state.assets.filter(asset => asset.status !== "DECOMMISSIONED");
   const ownedAssets = activeAssets.filter(asset => asset.ownership !== "LEASED");
@@ -208,7 +220,22 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             onMove={handleMoveAt}
             onSelect={selectAsset}
           />
-          <div className="construction-status" role="status">{message}</div>
+          <div className="construction-status" role="status">
+            {message}
+            {!storageWritable && <button type="button" className="construction-danger" onClick={() => {
+              if (!window.confirm("Reset this franchise's local construction save? The existing browser save will be deleted and replaced with the current starter layout.")) return;
+              try {
+                localStorage.removeItem(storageKey);
+                setStorageWritable(true);
+                setState(createInitialConstructionState(franchiseId));
+                setSelectedAssetId(null);
+                setCatalogueId(null);
+                setMessage("Local construction save reset to the starter property.");
+              } catch {
+                setMessage("The browser save could not be reset. The existing data remains untouched.");
+              }
+            }}>Reset invalid local save</button>}
+          </div>
           <div className="construction-site-legend"><span><i className="starter" /> Starter property</span><span><i className="built" /> New development</span><span><i className="selected" /> Selected object</span></div>
         </div>
 
