@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import {
   DFM_CATALOGUE,
   acquireConstructionAsset,
@@ -67,7 +67,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     setState(current => ({ ...current, [field]: amount }));
   }
 
-  function siteClick(event: React.MouseEvent<HTMLDivElement>) {
+  function siteClick(event: MouseEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width - 0.5) * state.property.width;
     const z = ((event.clientY - rect.top) / rect.height - 0.5) * state.property.depth;
@@ -164,7 +164,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
           <div className="construction-site-toolbar"><b>PROPERTY SITE PLAN</b><span>{state.property.width} m × {state.property.depth} m · {activeAssets.length} active assets</span></div>
           <div className="construction-site" onClick={siteClick} role="application" aria-label="Interactive franchise property plan">
             <div className="construction-site-grid" />
-            {activeAssets.map(asset => <button type="button" key={asset.id} title={asset.name} className={selectedAssetId === asset.id ? "construction-footprint selected" : "construction-footprint"} style={{ left: `${50 + asset.position.x / state.property.width * 100}%`, top: `${50 + asset.position.z / state.property.depth * 100}%`, width: `${asset.footprint.width / state.property.width * 100}%`, height: `${asset.footprint.depth / state.property.depth * 100}%`, transform: `translate(-50%, -50%) rotate(${asset.position.rotation}rad)` }} onClick={event => { event.stopPropagation(); selectAsset(asset.id); }}>
+            {activeAssets.map(asset => <button type="button" key={asset.id} title={asset.name} className={selectedAssetId === asset.id ? "construction-footprint selected" : "construction-footprint"} data-starter={asset.protectedStarterAsset ? "true" : "false"} style={{ left: `${50 + asset.position.x / state.property.width * 100}%`, top: `${50 + asset.position.z / state.property.depth * 100}%`, width: `${asset.footprint.width / state.property.width * 100}%`, height: `${asset.footprint.depth / state.property.depth * 100}%`, transform: `translate(-50%, -50%) rotate(${asset.position.rotation}rad)` }} onClick={event => { event.stopPropagation(); selectAsset(asset.id); }}>
               <span>{asset.name}</span>
             </button>)}
             {selectedItem && state.mode === "BUILD" && <div className="construction-placement-hint">Selected: {selectedItem.name} · tap open land to place</div>}
