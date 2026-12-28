@@ -16,6 +16,8 @@ import {
 import { decodeConstructionSnapshot, encodeConstructionSnapshot } from "../../../backend/core/construction/construction.persistence";
 import "./construction-studio.css";
 
+const MASTERPLAN_PREVIEW_URL = "/dfm-rugby-facility-masterplan.html";
+
 const departments: ConstructionDepartment[] = ["HOME", "FACILITY", "ASSETS", "INFRASTRUCTURE"];
 const money = (value: number) => new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 }).format(value);
 
@@ -38,6 +40,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [message, setMessage] = useState("Starter property loaded. Select a catalogue item to begin building.");
   const [hydrated, setHydrated] = useState(false);
   const [storageWritable, setStorageWritable] = useState(true);
+  const [sceneTab, setSceneTab] = useState<"construction" | "masterplan">("construction");
 
   useEffect(() => {
     setState(createInitialConstructionState(franchiseId));
@@ -170,6 +173,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
         <span className="construction-session-label">3D EDITOR · LOCAL PROTOTYPE</span>
       </div>
 
+      {sceneTab === "construction" && (
       <div className="construction-modebar" role="group" aria-label="Construction mode">
         {(["BUILD", "EDIT", "DEMOLISH"] as const).map(mode => (
           <button type="button" key={mode} className={state.mode === mode ? `construction-mode active mode-${mode.toLowerCase()}` : "construction-mode"} onClick={() => { setState(current => setConstructionMode(current, mode)); setSelectedAssetId(null); }}>
@@ -184,6 +188,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
           </select>
         </div>
       </div>
+      )}
 
       <div className="construction-layout">
         <aside className="construction-catalogue">
@@ -208,7 +213,15 @@ export default function ConstructionStudio({ franchiseId }: Props) {
         </aside>
 
         <div className="construction-site-column">
-          <div className="construction-site-toolbar"><b>3D PROPERTY CONSTRUCTION VIEW</b><span>{state.property.width} m × {state.property.depth} m · {activeAssets.length} active assets</span></div>
+          <div className="construction-scene-tabs" role="tablist" aria-label="3D property view">
+            <button type="button" role="tab" aria-selected={sceneTab === "construction"} className={sceneTab === "construction" ? "active" : ""} onClick={() => setSceneTab("construction")}>Construction editor</button>
+            <button type="button" role="tab" aria-selected={sceneTab === "masterplan"} className={sceneTab === "masterplan" ? "active" : ""} onClick={() => setSceneTab("masterplan")}>Detailed facility masterplan</button>
+          </div>
+          <div className="construction-site-toolbar">
+            <b>{sceneTab === "construction" ? "3D PROPERTY CONSTRUCTION VIEW" : "DFM DETAILED FACILITY MASTERPLAN"}</b>
+            <span>{sceneTab === "construction" ? `${state.property.width} m × ${state.property.depth} m · ${activeAssets.length} active assets` : "Read-only concept viewer · two matching rugby league fields"}</span>
+          </div>
+          {sceneTab === "construction" ? (
           <ThreeConstructionViewport
             state={state}
             selectedItem={selectedItem}
@@ -220,6 +233,18 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             onMove={handleMoveAt}
             onSelect={selectAsset}
           />
+          ) : (
+            <div className="construction-masterplan-wrap">
+              <iframe
+                className="construction-masterplan-frame"
+                src={MASTERPLAN_PREVIEW_URL}
+                title="DFM detailed interactive rugby league facility masterplan"
+                loading="lazy"
+                allow="fullscreen"
+              />
+              <p className="construction-masterplan-note">Concept masterplan viewer. Use the Construction editor tab for catalogue purchases, placement, editing and demolition; the masterplan is a separate read-only visual reference.</p>
+            </div>
+          )}
           <div className="construction-status" role="status">
             {message}
             {!storageWritable && <button type="button" className="construction-danger" onClick={() => {
@@ -258,7 +283,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
           <div className="construction-asset-register"><h4>Asset register</h4><p>{activeAssets.length} active · {state.assets.length - activeAssets.length} decommissioned</p><div>{activeAssets.map(asset => <button type="button" key={asset.id} onClick={() => selectAsset(asset.id)}>{asset.name}<small>{asset.ownership}</small></button>)}</div></div>
         </aside>
       </div>
-      <p className="construction-disclaimer">Prototype scope: the construction editor now uses a Three.js 3D property scene with procedural asset models, placement previews, snapping and rotation. Catalogue prices and some dimensions are provisional. Treasury and finance values are local simulation inputs; demolition costs, scheduled repayments, lease billing, high-detail GLB models and server-authoritative persistence remain future work.</p>
+      <p className="construction-disclaimer">Prototype scope: the construction editor remains the authoritative local build/edit/demolish workflow. The detailed masterplan is a read-only visual reference and does not overwrite construction state. Catalogue prices and some dimensions are provisional. Treasury and finance values are local simulation inputs; demolition costs, scheduled repayments, lease billing, high-detail GLB models and server-authoritative persistence remain future work.</p>
     </section>
   );
 }
