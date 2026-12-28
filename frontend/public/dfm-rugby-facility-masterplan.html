@@ -73,11 +73,11 @@ const DAY=0xa9cbd3,NIGHT=0x08121d;
 scene.background=new THREE.Color(DAY);scene.fog=new THREE.Fog(DAY,300,720);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,1600);
 camera.position.set(245,220,285);
-const isCompactScreen=innerWidth<700;
-const maxPixelRatio=isCompactScreen?1.25:1.6;
+const isCompactScreen=window.matchMedia('(max-width: 700px)').matches||window.matchMedia('(pointer: coarse)').matches;
+const maxPixelRatio=isCompactScreen?1.15:1.6;
 let renderer;
 try{
- renderer=new THREE.WebGLRenderer({antialias:!isCompactScreen,powerPreference:'high-performance'});
+ renderer=new THREE.WebGLRenderer({antialias:!isCompactScreen,powerPreference:isCompactScreen?'low-power':'high-performance'});
 }catch(error){
  const message=document.createElement('div');
  message.style.cssText='position:absolute;inset:20px;display:grid;place-content:center;text-align:center;padding:24px;background:#111614;color:#f3f7f4;font:14px Arial;line-height:1.6;border:1px solid #a8f23d;border-radius:14px';
@@ -86,14 +86,14 @@ try{
  throw error;
 }
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxPixelRatio));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!isCompactScreen;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 host.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(0,0,-15);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.485;controls.minDistance=28;controls.maxDistance=650;
 
 const hemi=new THREE.HemisphereLight(0xeaf7ff,0x42513d,2.0);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0d6,2.7);sun.position.set(-150,230,160);sun.castShadow=true;
+const sun=new THREE.DirectionalLight(0xfff0d6,2.7);sun.position.set(-150,230,160);sun.castShadow=!isCompactScreen;
 sun.shadow.mapSize.set(isCompactScreen?1024:1536,isCompactScreen?1024:1536);Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:650});sun.shadow.bias=-.00025;scene.add(sun);
 const nightFill=new THREE.AmbientLight(0x7da6c8,.0);scene.add(nightFill);
 
