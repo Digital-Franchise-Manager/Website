@@ -410,13 +410,13 @@ for(let z=-160;z<150;z+=12)box(roads,'Road centre dash',155,.09,z,.18,.035,5,mat
 
 // Parking: 30 bays in two rows, plus accessible bays and service/loading area
 const park=new THREE.Group();root.add(park);groups.parking=park;
-box(park,'Main car park hardstand',-102,.02,-145,100,.18,46,mats.asphalt,'Main car park with 30 standard spaces, accessible bays and central aisle.');
+box(park,'Main car park hardstand',-102,.02,-145,100,.18,46,mats.asphalt,'Main car park with 30 marked spaces total, including 3 accessible bays, plus a central aisle.');
 for(let row=0;row<2;row++)for(let i=0;i<15;i++){
  const x=-147+i*6.35,z=-160+row*29;
  box(park,'Parking bay divider',x,.14,z,5.8,.025,.14,mats.line,null,{cast:false});
  box(park,'Parking bay end line',x-2.85,.14,z+(row===0?5.2:-5.2),.14,.025,10.4,mats.line,null,{cast:false});
 }
-for(let i=0;i<3;i++){const x=-146+i*6.5;box(park,'Accessible parking bay',x,.15,-130,5.8,.03,.15,mats.lime,'Accessible parking space near the pedestrian route.');}
+for(let i=0;i<3;i++){const x=-146+i*6.5;box(park,'Accessible parking bay',x,.15,-130,5.8,.03,.15,mats.lime,'One of three accessible parking spaces included within the 30-space total.');}
 box(park,'Accessible parking symbol panel',-139,.2,-130,1.4,.04,1.4,mats.blue,'Accessible parking marking.');
 box(park,'Service loading zone',-35,.03,-143,22,.18,14,mats.concrete,'Clubhouse service and delivery loading area.');
 // Marked pedestrian crossing linking the parking aisle to the clubhouse forecourt.
@@ -539,7 +539,7 @@ const info={
  clubhouse:['V-shaped clubhouse','Two angled single-storey wings meet at a central glazed entry. Includes canteen service area, field-facing glazing, covered deck, rainwater tanks and visible downpipes. Use Clubhouse interior to inspect the conceptual kitchen, community, changeroom, officials, first-aid, reception and public toilet fit-outs. All building dimensions are concept assumptions.'],
  seating:['Spectator seating','Five stepped concrete viewing tiers, individual seat modules, rear concourse, side access stairs and pedestrian lighting.'],
  playground:['Junior playground','Rubber safety surface, play tower, slide, swings, seesaw, shade sail, picnic area and seating.'],
- parking:['Parking and vehicle entry','Indicative 30-space main parking area, accessible spaces, marked pedestrian crossing, service/loading area, curved access roads and landscaped roundabout.'],
+ parking:['Parking and vehicle entry','30 marked parking spaces total, including 3 accessible bays, a pedestrian crossing, service/loading area, curved access roads and landscaped roundabout.'],
 scoreboard:['Main field scoreboard','Electronic scoreboard concept with support frame, score display panels, header fascia and equipment cabinet. Final dimensions, visibility and structural engineering require design verification.']
 };
 document.querySelectorAll('button[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('button[data-view]').forEach(x=>x.classList.toggle('active',x===b));views[b.dataset.view]();showInfo(...info[b.dataset.view]);}));
