@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   PROPERTY_LAYOUT_VERSION,
   validatePropertyLayoutDocument,
-} from "../../backend/core/construction/construction.remote-contract.ts";
+} from "../../backend/dist/core/construction/construction.remote-contract.js";
 
 const inventoryId = "9e11a4d8-68ce-4f93-92ce-14c3d0f1a100";
 const valid = () => ({
