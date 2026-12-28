@@ -295,7 +295,7 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
       addBox("Infrastructure civil base", 0, Math.max(0.15, f.height * 0.25), 0, f.width, Math.max(0.3, f.height * 0.5), f.depth, concrete);
       addBox("Infrastructure marker", 0, Math.max(0.5, f.height * 0.6), 0, Math.min(1, f.width * 0.3), 0.25, Math.min(1, f.depth * 0.3), limeMat);
     }
-  } else if (asset.department === "FACILITY") {
+  } else if (asset.department === "FACILITY" && !["asset-coach-shelter", "asset-player-bench", "asset-grandstand-module", "asset-bbq", "asset-vending-machine", "asset-picnic-table", "asset-training-equipment", "asset-gym-equipment", "asset-shade-sail"].includes(asset.catalogueId)) {
     const f = asset.footprint;
     addBox("Facility shell", 0, f.height * 0.44, 0, f.width, f.height * 0.88, f.depth, wall);
     addBox("Facility roof", 0, f.height * 0.9, 0, f.width + 0.8, 0.4, f.depth + 0.8, roof);
@@ -335,6 +335,29 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
       addBox("Team shelter roof", 0, f.height * 0.9, 0, f.width + 0.4, 0.25, f.depth + 0.5, roof);
       for (const x of [-f.width * 0.45, f.width * 0.45]) addBox("Shelter support", x, f.height * 0.45, 0, 0.14, f.height * 0.9, 0.14, steel);
       addBox("Team bench seat", 0, 0.75, 0, f.width * 0.78, 0.35, f.depth * 0.3, makeMaterial(0x435e4e));
+    }
+
+  } else if (["asset-bbq", "asset-vending-machine", "asset-picnic-table", "asset-training-equipment", "asset-gym-equipment", "asset-shade-sail"].includes(asset.catalogueId)) {
+    const f = asset.footprint;
+    if (asset.catalogueId === "asset-bbq") {
+      addBox("BBQ base cabinet", 0, 0.55, 0, f.width, 1.1, f.depth, steel);
+      addBox("BBQ cooking plate", 0, 1.18, 0, f.width * 0.92, 0.16, f.depth * 0.92, makeMaterial(0x262b2a));
+      addBox("BBQ hood", 0, 2, -f.depth * 0.22, f.width * 0.82, 0.9, 0.3, roof);
+    } else if (asset.catalogueId === "asset-vending-machine") {
+      addBox("Vending cabinet", 0, f.height * 0.48, 0, f.width, f.height * 0.96, f.depth, makeMaterial(0x364b43));
+      addBox("Vending display", 0, f.height * 0.62, f.depth / 2 + 0.06, f.width * 0.7, f.height * 0.5, 0.12, glass);
+      addBox("Vending collection panel", 0, f.height * 0.18, f.depth / 2 + 0.08, f.width * 0.72, 0.3, 0.12, limeMat);
+    } else if (asset.catalogueId === "asset-picnic-table") {
+      addBox("Picnic table top", 0, 1.1, 0, f.width, 0.18, f.depth * 0.4, makeMaterial(0x76583c));
+      for (const x of [-f.width * 0.35, f.width * 0.35]) addBox("Picnic table support", x, 0.55, 0, 0.16, 1.1, 0.16, steel);
+      for (const z of [-f.depth * 0.36, f.depth * 0.36]) addBox("Picnic bench", 0, 0.58, z, f.width * 0.92, 0.16, 0.48, makeMaterial(0x76583c));
+    } else if (asset.catalogueId === "asset-shade-sail") {
+      for (const x of [-f.width * 0.42, f.width * 0.42]) for (const z of [-f.depth * 0.42, f.depth * 0.42]) addBox("Shade sail post", x, f.height * 0.5, z, 0.18, f.height, 0.18, steel);
+      addBox("Shade sail canopy", 0, f.height * 0.92, 0, f.width, 0.22, f.depth, makeMaterial(0x9ebd70, 0.7, true));
+    } else {
+      addBox("Training equipment mat", 0, 0.12, 0, f.width, 0.24, f.depth, makeMaterial(0x4d5f4f));
+      for (let i = 0; i < 4; i++) addCylinder("Training equipment bag", -f.width * 0.35 + i * f.width * 0.23, f.height * 0.34, 0, 0.45, 0.5, f.height * 0.65, makeMaterial(0x3d5148));
+      addBox("Gym equipment rack", 0, f.height * 0.65, -f.depth * 0.28, f.width * 0.82, 0.16, 0.16, steel);
     }
   } else {
     const f = asset.footprint;
