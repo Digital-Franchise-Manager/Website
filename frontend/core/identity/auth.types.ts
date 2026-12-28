@@ -17,5 +17,7 @@ export interface AuthContextValue {
   session: Session | null; user: User | null; assurance: AuthAssurance | null; isLoading: boolean;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
   signUp: (email: string, password: string, profile: RegistrationProfileMetadata) => Promise<AuthActionResult>;
+  verifyEmail: (email: string, token: string) => Promise<AuthActionResult>;
+  resendEmailCode: (email: string) => Promise<AuthActionResult>;
   signOut: () => Promise<AuthActionResult>; refreshAssurance: () => Promise<void>;
 }
