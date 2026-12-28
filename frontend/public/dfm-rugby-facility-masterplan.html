@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="description" content="DFM detailed interactive rugby league facility masterplan with two matching fields, clubhouse interior cutaway, spectator seating, playground and site infrastructure."/>
+<title>DFM Rugby League Facility — Detailed Interactive 3D Masterplan</title>
+<style>
+:root{--lime:#a8f23d;--mint:#64e6b0;--ink:#111614;--panel:rgba(15,23,20,.94);--muted:#b8c6bf}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101713;color:#f3f7f4;font-family:Inter,Arial,sans-serif}
+#view{position:absolute;inset:0}canvas{display:block;touch-action:none}
+header{position:absolute;z-index:4;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;pointer-events:none}
+.brand,.pill{background:rgba(13,20,17,.88);border:1px solid #a8f23d55;border-radius:12px;padding:10px 13px;backdrop-filter:blur(10px)}
+.brand b{letter-spacing:.1em;color:var(--lime);font-size:12px}.brand span{display:block;font-size:10px;color:#d5e1d9;margin-top:3px}.pill{font-size:10px;color:#e1eae4}
+.panel{position:absolute;z-index:5;left:12px;top:76px;bottom:12px;width:252px;overflow:auto;background:var(--panel);border:1px solid #ffffff22;border-radius:14px;padding:12px;backdrop-filter:blur(12px)}
+.panel h3{font-size:11px;letter-spacing:.14em;color:var(--lime);margin:3px 0 8px}.panel p{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 9px}
+button{min-height:36px;width:100%;text-align:left;background:#202c26;border:1px solid #ffffff20;color:#f3f7f4;padding:9px 10px;border-radius:8px;margin:3px 0;font-size:11px;cursor:pointer}
+button:hover,button.active{border-color:var(--lime);background:#293b30}button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}button small{display:block;color:#adbbb2;font-size:9px;margin-top:3px}
+.section{border-top:1px solid #ffffff1b;margin-top:10px;padding-top:9px}.toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:#e4eee7;margin:7px 1px}.toggle input{accent-color:var(--lime);width:16px;height:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.stat{background:#202b26;border-radius:8px;padding:8px}.stat b{display:block;color:var(--lime);font-size:13px}.stat span{font-size:8px;color:#bac8c0}
+#info{position:absolute;z-index:4;right:12px;bottom:12px;width:min(300px,calc(100% - 290px));background:var(--panel);border:1px solid #ffffff22;border-radius:12px;padding:12px;backdrop-filter:blur(12px)}
+#info strong{color:var(--lime);font-size:12px}#info div{font-size:10px;color:#c3d0c8;line-height:1.5;margin-top:5px}
+#hint{position:absolute;z-index:4;right:12px;top:76px;color:#d2ddd5;background:#111a16bb;border-radius:8px;padding:8px 10px;font-size:9px}
+#panelToggle{pointer-events:auto;width:auto;min-width:72px;margin:0;padding:9px 11px;text-align:center;border:1px solid #a8f23d77;background:rgba(13,20,17,.92);color:#f3f7f4;border-radius:10px;font-size:10px}
+.panel.collapsed{transform:translateX(calc(-100% - 24px));opacity:0;pointer-events:none}
+.panel{transition:transform .22s ease,opacity .22s ease}
+body.panel-collapsed #info{width:min(300px,calc(100% - 24px))}
+@media(max-width:700px){#panelToggle{font-size:9px;padding:8px 9px}.panel{max-width:calc(100% - 24px)}#info{max-height:28vh;overflow:auto}}
+@media(max-width:700px){.panel{width:184px;top:68px;padding:9px}.panel p{font-size:9px}.brand{padding:8px 10px}.brand b{font-size:10px}.pill{display:none}#hint{top:66px;max-width:150px;line-height:1.4}#info{width:calc(100% - 208px);font-size:9px}.stats{gap:4px}.stat{padding:6px}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<header><div class="brand"><b>DFM · FRANCHISE FACILITY</b><span>Detailed interactive 3D masterplan · concept design, dimensions in metres</span></div><button id="panelToggle" type="button" aria-expanded="true" aria-controls="sitePanel">Hide menu</button><div class="pill">DRAG TO ORBIT · PINCH / SCROLL TO ZOOM · TAP TO INSPECT</div></header>
+<aside class="panel" id="sitePanel">
+<h3>SITE EXPLORER</h3><p>Two matching full-size rugby league fields, clubhouse, spectator facilities, playground, parking and access infrastructure.</p>
+<button id="resetView" type="button">Reset camera <small>Return to the full facility overview</small></button>
+<button type="button" class="active" data-view="overview">Full site overview<small>Whole facility and site context</small></button>
+<button type="button" data-view="main">Main field<small>Playing surface, markings and match setup</small></button>
+<button type="button" data-view="training">Training field<small>Identical dimensions and markings</small></button>
+<button type="button" data-view="clubhouse">Clubhouse<small>V-shaped grassroots clubhouse concept</small></button>
+<button type="button" data-view="seating">Spectator seating<small>Five-tier viewing terrace and concourse</small></button>
+<button type="button" data-view="playground">Playground<small>Family and junior recreation zone</small></button>
+<button type="button" data-view="parking">Parking & entry<small>Car parks, roads and roundabout</small></button>
+<button type="button" data-view="scoreboard">Scoreboard<small>Main field match display</small></button>
+<div class="section"><h3>DISPLAY CONTROLS</h3>
+<label class="toggle">Home game setup <input id="matchToggle" type="checkbox" checked></label>
+<label class="toggle">Perimeter fencing <input id="fenceToggle" type="checkbox" checked></label>
+<label class="toggle">Floodlight towers <input id="towerToggle" type="checkbox" checked></label>
+<label class="toggle">Site labels <input id="labelToggle" type="checkbox" checked></label>
+<label class="toggle">Night lighting <input id="nightToggle" type="checkbox"></label>
+<label class="toggle">Trees & landscaping <input id="landToggle" type="checkbox" checked></label>
+<label class="toggle">Clubhouse interior <input id="interiorToggle" type="checkbox"></label>
+</div>
+<div class="stats">
+<div class="stat"><b>100 × 68m</b><span>Playing area between goal lines</span></div>
+<div class="stat"><b>8m</b><span>Each in-goal</span></div>
+<div class="stat"><b>116 × 68m</b><span>Overall field surface</span></div>
+<div class="stat"><b>2</b><span>Identical fields</span></div>
+</div>
+</aside>
+<div id="hint">Touch: drag to orbit · pinch to zoom · tap an object to inspect</div>
+<div id="info"><strong>DFM facility overview</strong><div>Detailed concept masterplan. Select a structure or use the site explorer. Building footprints, parking counts and non-field dimensions remain indicative and require survey and design verification.</div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const host=document.querySelector('#view');
+if(!host)throw new Error('DFM 3D viewport container #view was not found.');
+const scene=new THREE.Scene();
+const DAY=0xa9cbd3,NIGHT=0x08121d;
+scene.background=new THREE.Color(DAY);scene.fog=new THREE.Fog(DAY,300,720);
+const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,1600);
+camera.position.set(245,220,285);
+const isCompactScreen=innerWidth<700;
+const maxPixelRatio=isCompactScreen?1.25:1.6;
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:!isCompactScreen,powerPreference:'high-performance'});
+}catch(error){
+ const message=document.createElement('div');
+ message.style.cssText='position:absolute;inset:20px;display:grid;place-content:center;text-align:center;padding:24px;background:#111614;color:#f3f7f4;font:14px Arial;line-height:1.6;border:1px solid #a8f23d;border-radius:14px';
+ message.textContent='DFM 3D facility preview could not start because WebGL is unavailable or blocked on this device. Try an updated browser with hardware acceleration enabled.';
+ host.appendChild(message);
+ throw error;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxPixelRatio));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+host.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0,-15);controls.enableDamping=true;controls.dampingFactor=.065;controls.maxPolarAngle=Math.PI*.485;controls.minDistance=28;controls.maxDistance=650;
+
+const hemi=new THREE.HemisphereLight(0xeaf7ff,0x42513d,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff0d6,2.7);sun.position.set(-150,230,160);sun.castShadow=true;
+sun.shadow.mapSize.set(isCompactScreen?1024:1536,isCompactScreen?1024:1536);Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300,near:1,far:650});sun.shadow.bias=-.00025;scene.add(sun);
+const nightFill=new THREE.AmbientLight(0x7da6c8,.0);scene.add(nightFill);
+
+const materialCache=new Map(),ownedMaterials=new Set(),ownedTextures=new Set();
+function M(c,r=.85,metal=0){
+ const key=`${c}|${r}|${metal}`;
+ if(!materialCache.has(key)){
+  const mat=new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});
+  materialCache.set(key,mat);ownedMaterials.add(mat);
+ }
+ return materialCache.get(key);
+}
+const mats={
+ turf:M(0x3f873f),turfAlt:M(0x36773a),inGoal:M(0x4a984a),line:M(0xf4f2df),red:M(0xd64b3d),
+ concrete:M(0x929b9b),concreteLight:M(0xb0b6b3),asphalt:M(0x303837),roof:M(0x343d3b),
+ wall:M(0xc9c8b9),brick:M(0x875a49),dark:M(0x202927),glass:new THREE.MeshStandardMaterial({color:0x78b9c7,metalness:.25,roughness:.15,transparent:true,opacity:.82}),
+ lime:M(0xa8ed39),seat:M(0x737b7b),wood:M(0x8b6846),rubber:M(0x35434a),white:M(0xf6f2df),
+ trunk:M(0x60452d),foliage:M(0x2e6b3e),blue:M(0x3578a6),orange:M(0xe27c32)
+};
+const FIELD_SPEC=Object.freeze({
+ overallLength:116,width:68,playingLength:100,inGoal:8,goalLineOffset:50,
+ scaleUnit:'metre',fieldCount:2
+});
+const root=new THREE.Group();scene.add(root);
+const pickables=[],labels=[],groups={},towers=[],matchday=[];
+const geomCache=new Map();
+function cachedBoxGeometry(w,h,d){
+ const key=`b:${w.toFixed(3)}:${h.toFixed(3)}:${d.toFixed(3)}`;
+ if(!geomCache.has(key))geomCache.set(key,new THREE.BoxGeometry(w,h,d));
+ return geomCache.get(key);
+}
+function cachedCylinderGeometry(rt,rb,h,segments=12){
+ const key=`c:${rt.toFixed(3)}:${rb.toFixed(3)}:${h.toFixed(3)}:${segments}`;
+ if(!geomCache.has(key))geomCache.set(key,new THREE.CylinderGeometry(rt,rb,h,segments));
+ return geomCache.get(key);
+}
+let nextAssetId=1;
+function makeAssetMetadata(name,dimensions){
+ return {assetId:`DFM-ASSET-${String(nextAssetId++).padStart(5,'0')}`,
+  category:classifyAsset(name),dimensions,unit:'m',selectable:true,constructionEditable:false};
+}
+function classifyAsset(name){
+ const n=name.toLowerCase();
+ if(/field|goal|try line|scrum|corner flag/.test(n))return 'field';
+ if(/clubhouse|canteen|changeroom|community room|office|first aid|kitchen|store/.test(n))return 'building';
+ if(/seat|stand|concourse|stair|handrail|spectator/.test(n))return 'spectator';
+ if(/car|vehicle|parking|road|roundabout|loading|crossing/.test(n))return 'transport';
+ if(/fence|gate|bollard|light|flood/.test(n))return 'infrastructure';
+ if(/tree|shrub|plant|landscap|playground|swing|slide|seesaw/.test(n))return 'landscape';
+ return 'facility_asset';
+}
+function box(parent,name,x,y,z,w,h,d,material,desc,opts={}){
+ const o=new THREE.Mesh(cachedBoxGeometry(w,h,d),material);
+ o.name=name;o.position.set(x,y,z);
+ o.castShadow=opts.cast===true||/clubhouse|roof|grandstand|scoreboard|floodlight|goal post|play tower|shade sail|vehicle body/i.test(name);
+ o.receiveShadow=opts.receive!==false;
+ if(desc){
+  o.userData={name,desc,dfm:makeAssetMetadata(name,{width:w,height:h,depth:d})};
+  pickables.push(o);
+ }
+ parent.add(o);return o;
+}
+function cylinder(parent,name,x,y,z,rt,rb,h,material,desc,segments=12){
+ const o=new THREE.Mesh(cachedCylinderGeometry(rt,rb,h,segments),material);
+ o.name=name;o.position.set(x,y,z);
+ o.castShadow=!!desc&&/floodlight|goal post|rainwater tank|roundabout/i.test(name);
+ o.receiveShadow=false;
+ if(desc){
+  o.userData={name,desc,dfm:makeAssetMetadata(name,{topRadius:rt,bottomRadius:rb,height:h})};
+  pickables.push(o);
+ }
+ parent.add(o);return o;
+}
+function addInstances(parent,name,geometry,material,positions,{castShadow=false,receiveShadow=false}={}){
+ const mesh=new THREE.InstancedMesh(geometry,material,positions.length);
+ mesh.name=name;const dummy=new THREE.Object3D();
+ positions.forEach((p,i)=>{
+  dummy.position.set(p.x,p.y,p.z);
+  dummy.rotation.set(0,p.rotationY||0,0);
+  const s=p.scale??1;
+  if(typeof s==="number")dummy.scale.setScalar(s);
+  else dummy.scale.set(s.x??1,s.y??1,s.z??1);
+  dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+ });
+ mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();
+ mesh.castShadow=castShadow;mesh.receiveShadow=receiveShadow;
+ parent.add(mesh);return mesh;
+}
+function lineSeg(parent,x1,z1,x2,z2,y,material=mats.line,width=.16){
+ const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);const o=box(parent,'Field/site line',(x1+x2)/2,y,(z1+z2)/2,len,.035,width,material,null,{cast:false});o.rotation.y=-Math.atan2(dz,dx);return o;
+}
+function sprite(text,x,y,z,size=3,color='#fff'){
+ const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');
+ ctx.font='bold 58px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillText(text,258,68);ctx.fillStyle=color;ctx.fillText(text,254,64);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;ownedTextures.add(tex);
+ const spriteMat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});ownedMaterials.add(spriteMat);
+ const s=new THREE.Sprite(spriteMat);s.position.set(x,y,z);s.scale.set(size*3.8,size,1);root.add(s);labels.push(s);return s;
+}
+function path(parent,points,width,material,y=.04){
+ const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],y,p[1])));
+ const pts=curve.getSpacedPoints(Math.max(32,points.length*14));const shape=new THREE.Shape();
+ for(let i=0;i<pts.length;i++){const p=pts[i],prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)];const dx=next.x-prev.x,dz=next.z-prev.z,l=Math.hypot(dx,dz)||1;const nx=-dz/l*width/2,nz=dx/l*width/2;
+ if(i===0)shape.moveTo(p.x+nx,p.z+nz);else shape.lineTo(p.x+nx,p.z+nz);}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i],prev=pts[Math.max(0,i-1)],next=pts[Math.min(pts.length-1,i+1)],dx=next.x-prev.x,dz=next.z-prev.z,l=Math.hypot(dx,dz)||1,nx=-dz/l*width/2,nz=dx/l*width/2;shape.lineTo(p.x-nx,p.z-nz);}
+ const mesh=new THREE.Mesh(new THREE.ShapeGeometry(shape),material);mesh.rotation.x=-Math.PI/2;mesh.position.y=y;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function makeField(name,cz){
+ const g=new THREE.Group();g.position.z=cz;root.add(g);groups[name]=g;
+ box(g,name+' field surface',0,-.08,0,116,.14,68,mats.turf,`${name}: 116m overall x 68m wide, comprising 100m between goal lines and 8m in-goals at each end.`);
+ for(let i=0;i<10;i++)box(g,'Mowing stripe',0,.0,-30.6+i*6.8,115,.012,6.75,i%2?mats.turf:mats.turfAlt,null,{cast:false});
+ box(g,'Left in-goal',-54,.012,0,8,.025,67.7,mats.inGoal,null,{cast:false});box(g,'Right in-goal',54,.012,0,8,.025,67.7,mats.inGoal,null,{cast:false});
+ lineSeg(g,-58,-34,58,-34,.09,mats.line,.18);lineSeg(g,-58,34,58,34,.09,mats.line,.18);lineSeg(g,-58,-34,-58,34,.09,mats.line,.18);lineSeg(g,58,-34,58,34,.09,mats.line,.18);
+ lineSeg(g,-50,-34,-50,34,.13,mats.line,.22);lineSeg(g,50,-34,50,34,.13,mats.line,.22);
+ for(const d of [10,20,30,40]){lineSeg(g,-50+d,-34,-50+d,34,.13,d===40?mats.red:mats.line,.16);lineSeg(g,50-d,-34,50-d,34,.13,d===40?mats.red:mats.line,.16);}
+ lineSeg(g,0,-34,0,34,.13,mats.line,.20);
+ for(let x=-50;x<=50;x+=10)for(const z of [-24,-14,14,24])box(g,'Scrum reference mark',x,.15,z,.42,.025,1.1,mats.line,null,{cast:false});
+ lineSeg(g,-58,-35.5,58,-35.5,.07,mats.red,.1);lineSeg(g,-58,35.5,58,35.5,.07,mats.red,.1);
+ for(const x of [-50,50]){
+   for(const z of [-2.75,2.75])cylinder(g,'Goal post',x,8,z,.16,.19,16,mats.white,'Rugby league goal upright, 16m high; uprights are 5.5m apart.',10);
+   box(g,'Goal crossbar',x,3,0,.3,.3,5.5,mats.white,'Goal crossbar, 3m above the playing surface.');
+ }
+ for(const x of [-58,58])for(const z of [-34,34]){cylinder(g,'Corner flag pole',x,1.4,z,.06,.07,2.8,mats.white,'Corner flag at the touch-in-goal corner.',8);box(g,'Corner flag',x+.38,2.45,z,.75,.48,.04,mats.orange,null,{cast:false});}
+ for(const d of [10,20,30,40,50]){sprite(String(d),-50+d,.8,-31,1.5);sprite(String(d),50-d,.8,-31,1.5);}
+ sprite(name.toUpperCase(),0,1.1,0,3.5,'#dfffc2');
+ // Perimeter fence around each field
+ const fence=new THREE.Group();g.add(fence);groups[name+'Fence']=fence;
+ const fieldFencePosts=[];
+ for(const side of [-1,1]){
+  for(let x=-58;x<=58.001;x+=5.8)fieldFencePosts.push({x,y:1.35,z:side*39});
+  box(fence,'Fence top rail',0,2.65,side*39,116,.1,.1,mats.dark);
+ }
+ for(const end of [-1,1]){
+  for(let z=-39;z<=39.001;z+=5.8)fieldFencePosts.push({x:end*62,y:1.35,z});
+  box(fence,'Fence top rail',end*62,2.65,0,.1,.1,78,mats.dark);
+ }
+ addInstances(fence,'Field perimeter fence posts',cachedCylinderGeometry(.09,.11,2.7,8),mats.dark,fieldFencePosts);
+ // Team benches and matchday group
+ const md=new THREE.Group();g.add(md);matchday.push(md);
+ for(const side of [-1,1]){
+  const z=side*42;
+  box(md,side<0?'Home team bench':'Away team bench',-10,1.2,z,13,2.4,2.3,mats.dark,side<0?'Covered home team bench and technical area.':'Covered away team bench and technical area.');
+  box(md,'Bench roof',-10,2.55,z,14,.25,2.8,mats.roof);
+  for(let i=0;i<6;i++)box(md,'Bench seat',-15+i*2,1.15,z+side*.35,1.7,.18,.7,mats.lime);
+  box(md,'Coach shelter',12,1.4,z,9,2.8,2.5,mats.glass,'Transparent coach shelter beside the field.');
+ }
+ box(md,'Medical tent',29,1.6,42,6,3.2,5,mats.white,'Matchday medical treatment tent.');
+ box(md,'Judicial table',-29,.65,42,5,1.3,2,mats.wood,'Matchday judiciary and officials table.');
+ return g;
+}
+makeField('Main field',-58);makeField('Training field',58);
+
+// Main-field electronic scoreboard and support structure.
+const scoreboard=new THREE.Group();scoreboard.position.set(73,0,-58);root.add(scoreboard);groups.scoreboard=scoreboard;
+box(scoreboard,'Scoreboard support frame',0,8,0,13,9,.8,mats.dark,'Main field electronic scoreboard support structure.');
+box(scoreboard,'Scoreboard display',0,10.3,.52,11.8,4.8,.22,M(0x101a18,.35),'Electronic match scoreboard display.');
+box(scoreboard,'Scoreboard header',0,13.1,.68,11.8,.5,.2,mats.lime,'DFM scoreboard header fascia.');
+box(scoreboard,'Scoreboard left score',-3.1,10.5,.72,2.3,2.1,.08,mats.dark,'Home score display.');
+box(scoreboard,'Scoreboard right score',3.1,10.5,.72,2.3,2.1,.08,mats.dark,'Away score display.');
+for(const x of [-4.8,4.8])box(scoreboard,'Scoreboard support leg',x,3.8,0,.55,7.6,.65,mats.dark);
+box(scoreboard,'Scoreboard equipment cabinet',0,1.1,-.7,4,2.2,1.5,mats.concreteLight,'Scoreboard electrical and control cabinet.');
+
+// Main field spectator side, terraced grandstand with concourse, rails and seats
+const stand=new THREE.Group();root.add(stand);groups.seating=stand;
+box(stand,'Grandstand foundation',0,.35,-103,132,.7,19,mats.concrete,'Concrete grandstand foundation and circulation apron.');
+for(let tier=0;tier<5;tier++){
+ const z=-96-tier*2.8,y=.85+tier*.72;
+ box(stand,'Concrete spectator terrace',0,y,z,120,1.05,2.7,mats.seat,'Five-tier stepped concrete spectator terrace.');
+ const seatPositions=[];
+ for(let x=-55;x<=55.001;x+=2.5)if(Math.abs(x)>4.5)seatPositions.push({x,y:y+.7,z:z-.2});
+ addInstances(stand,'Tier '+(tier+1)+' spectator seats',cachedBoxGeometry(1.6,.55,1.1),tier%2?mats.blue:mats.lime,seatPositions);
+}
+box(stand,'Rear spectator concourse',0,.35,-112,130,.45,4.5,mats.concreteLight,'Rear spectator concourse with pedestrian circulation.');
+for(const x of [-61,61])box(stand,'Grandstand stair',x,1.8,-101,5,3.6,14,mats.concreteLight,'Side access stair to spectator seating.');
+// Central cross-aisle stairs align with the gap in every seating row.
+for(let tier=0;tier<5;tier++){
+ const z=-96-tier*2.8,y=.85+tier*.72;
+ box(stand,'Central aisle tread',0,y+.15,z-.15,8.5,.3,2.4,mats.concreteLight,'Central spectator access aisle.');
+}
+for(const x of [-4.5,4.5]){
+ const rail=box(stand,'Central aisle handrail',x,2.7,-102, .14,3.8,13,mats.dark,'Handrail beside the central spectator access aisle.');
+}
+for(const x of [-63,63]){
+ cylinder(stand,'Stair handrail post',x,2.1,-101,.07,.07,4.2,mats.dark,null,8);
+ box(stand,'Stair handrail',x,4,-101,.12,.12,14,mats.dark,'Spectator stair handrail.');
+}
+for(let x=-60;x<=60;x+=12)box(stand,'Concourse light pole',x,4,-114,.18,8,.18,mats.dark,'Pedestrian concourse lighting pole.');
+
+// V-shaped clubhouse, deliberately modelled as two angled wings meeting at a central entry
+const club=new THREE.Group();club.position.set(-12,0,-143);root.add(club);groups.clubhouse=club;
+function localSign(parent,text,x,y,z){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#17231d';ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#a8f23d';ctx.lineWidth=5;ctx.strokeRect(4,4,504,120);
+ ctx.fillStyle='#f4f7f2';ctx.font='bold 42px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;ownedTextures.add(texture);
+ const material=new THREE.SpriteMaterial({map:texture,depthWrite:false});ownedMaterials.add(material);
+ const label=new THREE.Sprite(material);label.position.set(x,y,z);label.scale.set(8,2,1);parent.add(label);return label;
+}
+function wing(name,x,z,length,angle,roomPlan){
+ const w=new THREE.Group();w.position.set(x,0,z);w.rotation.y=angle;club.add(w);
+ const shell=new THREE.Group();shell.name=name+' exterior shell';w.add(shell);
+ const structure=box(shell,name+' structure',0,3.2,0,length,6.4,17,mats.wall,`${name}: single-storey clubhouse wing, indicative dimensions ${length}m x 17m.`);
+ const roof=box(shell,name+' roof',0,6.7,0,length+2,.65,19,mats.roof,`${name} roof with gutters and downpipes.`);
+ box(shell,name+' fascia',0,6.1,8.6,length,.35,.25,mats.dark);
+ // Exterior roof ribs and a contrasting masonry plinth add architectural definition.
+ for(let xx=-length/2+2;xx<length/2;xx+=2.4){
+  box(shell,name+' roof standing seam',xx,7.04,0,.075,.035,18,mats.concreteLight,null,{cast:false});
+ }
+ box(shell,name+' brick plinth',0,.55,0,length,.65,17,mats.brick,null,{cast:false});
+ for(let xx=-length/2+4;xx<length/2-2;xx+=6){
+  box(shell,name+' field-facing glazing',xx,3.5,8.58,4.3,2.5,.12,mats.glass,'Large glazed field-facing clubhouse window.');
+  box(shell,name+' window mullion',xx,3.5,8.48,.12,2.7,.15,mats.dark);
+ }
+ box(shell,name+' roller door',-length/2+7,2.2,-8.58,5,4.3,.18,mats.dark,'Service roller door for storage and deliveries.');
+ box(shell,name+' service door',length/2-5,2.1,-8.6,1.8,4.1,.18,mats.wood,'External service access door.');
+ for(const xx of [-length/2+2,length/2-2]){
+  cylinder(shell,name+' downpipe',xx,3.1,8.9,.08,.08,6.2,mats.dark,'Roof water downpipe.',8);
+ }
+ // Interior is a separate layer so the exterior can be hidden for inspection.
+ const interior=new THREE.Group();interior.name=name+' interior fit-out';interior.visible=false;w.add(interior);
+ box(interior,name+' interior floor',0,.18,0,length-1,.22,15.8,mats.concreteLight,null,{cast:false});
+ const roomWidth=length/4;
+ const centers=[-length*.375,-length*.125,length*.125,length*.375];
+ centers.forEach((cx,i)=>{
+  if(i>0)box(interior,name+' room divider',cx-roomWidth/2,.0,0,.18,3.3,15.6,mats.wall,null,{cast:false});
+  // Interior partitioning and a circulation strip along the field-facing side.
+  box(interior,name+' rear room partition',cx,1.65,-4.1,roomWidth-.25,3.3,.16,mats.wall,null,{cast:false});
+  box(interior,name+' front room partition',cx,1.65,4.1,roomWidth-.25,3.3,.16,mats.wall,null,{cast:false});
+  box(interior,name+' corridor threshold',cx,.34,6.35,roomWidth-.3,.12,2.8,mats.wood,null,{cast:false});
+ });
+ if(roomPlan==='community'){
+  // Canteen and kitchen.
+  box(interior,'Canteen service counter',centers[0],1.15,5.2,9,.3,.65,mats.wood,'Clubhouse canteen service counter.');
+  for(let i=0;i<3;i++)box(interior,'Kitchen preparation bench',centers[0]-2+i*2,1.1,-1.3,1.7,.18,3.6,mats.concreteLight,'Commercial kitchen preparation bench.');
+  for(let i=0;i<2;i++)box(interior,'Commercial kitchen appliance',centers[0]-2+i*3,1.2,-5.8,2.2,2.2,1.2,mats.dark,'Commercial kitchen appliance / refrigeration unit.');
+  box(interior,'Dry store shelving',centers[1],1.45,-5.8,8,.16,1.2,mats.wood,'Canteen dry-store shelving.');
+  for(let y=0;y<3;y++)box(interior,'Store shelf level',centers[1],.65+y*.65,-5.8,7.6,.08,1.0,mats.concreteLight,null,{cast:false});
+  box(interior,'Club office desk',centers[2],.9,-4.8,4,.18,2,mats.wood,'Club administration desk.');
+  box(interior,'Club office chair',centers[2],.65,-2.8,1,.9,1,mats.dark);
+  for(let i=0;i<3;i++)box(interior,'Community room table',centers[3],.85,-4+i*3,4,.18,1.4,mats.wood,'Community and meeting room furniture.');
+ }else{
+  // Home and away changerooms, officials and first-aid rooms.
+  for(let room=0;room<2;room++){
+   const cx=centers[room];
+   for(let i=0;i<5;i++){
+    box(interior,'Changeroom bench',cx-4.4+i*2.2,.65,-5.7,1.8,.25,.75,mats.wood,'Team changeroom bench seating.');
+   }
+   for(let i=0;i<8;i++){
+    const bx=cx-3.7+(i%4)*2.45,bz=room===0?-1.8:2.0;
+    box(interior,'Player locker',bx,1.25,bz,.75,2.3,.65,mats.wood,'Individual player locker.');
+   }
+   box(interior,'Changeroom shower area',cx,1.3,5.2,roomWidth-2,2.6,1.2,mats.glass,'Team shower and wash area.');
+  }
+  box(interior,'Officials room table',centers[2],.85,-3.5,5,.2,2,mats.wood,'Match officials meeting table.');
+  box(interior,'First aid treatment bed',centers[3],.65,-3.8,3.2,.45,1.2,mats.white,'First aid and treatment room bed.');
+  box(interior,'Medical storage cabinet',centers[3]+3,1.3,-5.5,1.2,2.4,1,mats.concreteLight,'Medical storage cabinet.');
+ }
+ centers.forEach((cx,i)=>localSign(interior,roomPlan==='community'?['CANTEEN','DRY STORE','OFFICE','COMMUNITY'][i]:['HOME','AWAY','OFFICIALS','FIRST AID'][i],cx,3.0,0));
+ return {group:w,shell,interior,structure,roof};
+}
+const westWing=wing('Clubhouse west wing',-22,0,54,Math.PI/4.3,'community');
+const eastWing=wing('Clubhouse east wing',22,0,54,-Math.PI/4.3,'team');
+box(club,'Central clubhouse entry',0,3.1,2,18,6.2,12,mats.brick,'Central clubhouse entry foyer, linking both angled wings.');
+box(club,'Central entry glazing',0,3.2,8.1,11,4.6,.16,mats.glass,'Glazed main clubhouse entrance.');
+const foyerInterior=new THREE.Group();foyerInterior.name='Central foyer interior';foyerInterior.visible=false;club.add(foyerInterior);
+box(foyerInterior,'Clubhouse foyer floor',0,.2,2,17,.2,11,mats.concreteLight,null,{cast:false});
+box(foyerInterior,'Reception counter',0,1.1,5.4,5.5,1.8,.8,mats.wood,'Clubhouse reception and member enquiry counter.');
+box(foyerInterior,'Reception back wall',0,1.7,1.2,16,3.4,.18,mats.wall,null,{cast:false});
+box(foyerInterior,'Public toilet partition west',-5,1.55,-1.6,5.4,3.1,.16,mats.wall,null,{cast:false});
+box(foyerInterior,'Public toilet partition east',5,1.55,-1.6,5.4,3.1,.16,mats.wall,null,{cast:false});
+for(const x of [-6.5,-3.5,3.5,6.5]){
+ box(foyerInterior,'Toilet cubicle partition',x,1.2,-3.5,.12,2.4,3.8,mats.wall,null,{cast:false});
+ cylinder(foyerInterior,'Toilet pan',x+.7,.45,-4.5,.38,.38,.55,mats.white,'Public toilet fixture.',16);
+ box(foyerInterior,'Toilet cistern',x+.7,1.0,-4.1,.7,.9,.25,mats.white,null,{cast:false});
+}
+box(foyerInterior,'Accessible toilet room',0,1.5,-2.5,3.6,3,.16,mats.wall,'Accessible public toilet room.');
+box(foyerInterior,'Accessible toilet grab rail',0,1.1,-4.3,1.5,.12,.12,mats.dark,'Accessible toilet grab rail.');
+for(const x of [-7.3,7.3]){
+ box(foyerInterior,'Public wash basin',x,.9,4.0,1.5,.25,.8,mats.white,'Public toilet hand-wash basin.');
+ cylinder(foyerInterior,'Wash basin tap',x,.0+1.25,4.0,.06,.06,.5,mats.dark,null,8);
+}
+box(foyerInterior,'Foyer seating bench',0,.65,0,4,.25,.8,mats.wood,'Clubhouse foyer waiting bench.');
+box(club,'Entry canopy',0,6.7,11,22,.35,6,mats.roof,'Covered main clubhouse entry canopy.');
+box(club,'Clubhouse sign',0,7.3,14,12,.8,.25,mats.lime,'DFM clubhouse identity sign.');
+// Deck and outdoor furniture
+box(club,'Outdoor deck',0,.25,17,30,.5,12,mats.wood,'Outdoor deck and social area facing the facility.');
+for(let x=-10;x<=10;x+=5){box(club,'Outdoor picnic table',x,.9,18,3.8,.18,1.3,mats.wood);for(const z of [16.8,19.2])box(club,'Picnic bench',x, .55,z,3.4,.2,.45,mats.dark);}
+for(let x=-15;x<=15;x+=5){cylinder(club,'Deck bollard',x,.65,23,.14,.14,1.3,mats.dark,null,8);}
+box(club,'Exterior canteen service counter',-26,1.3,8,8,2.6,.35,mats.dark,'Exterior canteen service counter and roller shutter.');
+box(club,'Canteen shutter',-26,3,8.25,7.5,2.2,.12,mats.concreteLight,'Canteen roller shutter.');
+// Visible plumbing / rainwater tanks
+for(const x of [-44,44]){cylinder(club,'Rainwater tank',x,2.1,-7,2.1,2.1,4.2,mats.blue,'Rainwater storage tank connected to roof drainage.',20);cylinder(club,'Tank lid',x,4.25,-7,2.15,2.15,.2,mats.dark,null,20);}
+for(const x of [-39,39]){cylinder(club,'External plumbing downpipe',x,2.8,-8.8,.12,.12,5.6,mats.dark,'Exposed plumbing and stormwater downpipe.',8);}
+
+// Pedestrian circulation paths and paved plazas
+box(root,'Central pedestrian spine',0,.03,0,13,.16,260,mats.concreteLight,'Main pedestrian spine connecting fields, clubhouse and site entry.');
+box(root,'Clubhouse forecourt',-12,.04,-116,82,.18,24,mats.concrete,'Paved clubhouse forecourt and gathering area.');
+box(root,'Spectator plaza',0,.04,-82,140,.18,15,mats.concrete,'Main spectator circulation plaza.');
+for(const x of [-78,78])box(root,'Perimeter pedestrian path',x,.02,0,4,.12,250,mats.concreteLight,'Perimeter pedestrian access path.');
+
+// Roads, entry and roundabout
+const roads=new THREE.Group();root.add(roads);groups.roads=roads;
+path(roads,[[-175,-205],[-145,-205],[-120,-190],[-100,-165],[-88,-140]],11,mats.asphalt,.0);
+path(roads,[[-175,-205],[-100,-205],[0,-205],[110,-205],[175,-205]],10,mats.asphalt,.0);
+path(roads,[[120,-205],[145,-180],[155,-145],[155,-70],[155,30],[155,150]],10,mats.asphalt,.0);
+path(roads,[[-120,-190],[-150,-160],[-155,-110],[-155,0],[-155,130]],9,mats.asphalt,.0);
+cylinder(roads,'Roundabout central island',-120,.15,-190,11,11,.3,mats.foliage,'Landscaped roundabout at the main vehicle entry.',32);
+cylinder(roads,'Roundabout inner kerb',-120,.25,-190,7.5,7.5,.2,mats.concreteLight,null,32);
+for(let a=0;a<Math.PI*2;a+=Math.PI/12){const x=-120+14*Math.cos(a),z=-190+14*Math.sin(a);box(roads,'Roundabout lane marking',x,.08,z,3,.04,.25,mats.line,null,{cast:false}).rotation.y=-a;}
+path(roads,[[-120,-190],[-85,-180],[-55,-168],[-15,-150]],7,mats.asphalt,.01);
+path(roads,[[155,-90],[125,-80],[100,-75],[82,-75]],7,mats.asphalt,.01);
+for(let x=-165;x<170;x+=12)box(roads,'Road centre dash',x,.09,-205,5,.035,.18,mats.line,null,{cast:false});
+for(let z=-160;z<150;z+=12)box(roads,'Road centre dash',155,.09,z,.18,.035,5,mats.line,null,{cast:false});
+
+// Parking: 30 bays in two rows, plus accessible bays and service/loading area
+const park=new THREE.Group();root.add(park);groups.parking=park;
+box(park,'Main car park hardstand',-102,.02,-145,100,.18,46,mats.asphalt,'Main car park with 30 standard spaces, accessible bays and central aisle.');
+for(let row=0;row<2;row++)for(let i=0;i<15;i++){
+ const x=-147+i*6.35,z=-160+row*29;
+ box(park,'Parking bay divider',x,.14,z,5.8,.025,.14,mats.line,null,{cast:false});
+ box(park,'Parking bay end line',x-2.85,.14,z+(row===0?5.2:-5.2),.14,.025,10.4,mats.line,null,{cast:false});
+}
+for(let i=0;i<3;i++){const x=-146+i*6.5;box(park,'Accessible parking bay',x,.15,-130,5.8,.03,.15,mats.lime,'Accessible parking space near the pedestrian route.');}
+box(park,'Accessible parking symbol panel',-139,.2,-130,1.4,.04,1.4,mats.blue,'Accessible parking marking.');
+box(park,'Service loading zone',-35,.03,-143,22,.18,14,mats.concrete,'Clubhouse service and delivery loading area.');
+// Marked pedestrian crossing linking the parking aisle to the clubhouse forecourt.
+for(let i=0;i<7;i++)box(park,'Car park pedestrian crossing stripe',-75+i*2.2,.15,-121,1.35,.035,5.8,mats.white,null,{cast:false});
+for(const x of [-83,-67])cylinder(park,'Pedestrian crossing bollard',x,.65,-121,.13,.13,1.3,mats.lime,null,8);
+box(park,'Car park speed table',-102,.2,-133,12,.28,1.2,mats.concreteLight,'Raised traffic-calming speed table at pedestrian route.');
+// Parked vehicles, low-poly but recognisable
+function car(parent,x,z,colour=0x6c7d85,rot=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;parent.add(g);
+ box(g,'Parked vehicle body',0,1,0,2.2,1.3,4.5,M(colour,.48,.15),'Parked vehicle in the car park.');
+ box(g,'Vehicle cabin',0,1.85,-.1,1.9,.85,2.2,mats.glass);
+ for(const xx of [-1.15,1.15])for(const zz of [-1.45,1.45]){const w=cylinder(g,'Vehicle wheel',xx,.65,zz,.36,.36,.22,mats.dark,null,12);w.rotation.z=Math.PI/2;}
+ for(const xx of [-.78,.78]){
+  box(g,'Vehicle headlamp',xx,1.0,2.28,.42,.28,.08,mats.white,null,{cast:false});
+  box(g,'Vehicle tail lamp',xx,1.0,-2.28,.42,.28,.08,mats.red,null,{cast:false});
+  box(g,'Vehicle side mirror',xx*1.35,1.65,.55,.25,.18,.38,mats.dark,null,{cast:false});
+ }
+ box(g,'Vehicle front windscreen',0,1.85,1.02,1.62,.65,.08,mats.glass,null,{cast:false});
+ box(g,'Vehicle rear windscreen',0,1.85,-1.2,1.62,.65,.08,mats.glass,null,{cast:false});
+}
+for(let i=0;i<12;i++){car(park,-147+i*6.35,-153,[0x637b8c,0x9a9d9b,0x253b42,0xddd9c9][i%4]);car(park,-147+i*6.35,-124,[0x7e8588,0x293f47,0x9a9d9b][i%3],Math.PI);}
+
+// Playground zone with softfall, play tower, slide, swings, seesaw, shade sail
+const play=new THREE.Group();play.position.set(-112,0,105);root.add(play);groups.playground=play;
+box(play,'Playground safety softfall',0,.06,0,62,.15,42,mats.rubber,'Rubberised playground safety surface.');
+box(play,'Playground boundary kerb',0,.22,-21,64,.4,.5,mats.concreteLight);
+box(play,'Play tower platform',-8,3.2,-3,9,.7,9,mats.wood,'Raised timber junior play tower.');
+for(const x of [-11,-5])for(const z of [-6,0])box(play,'Play tower support',x,1.6,z,.35,3.2,.35,mats.wood);
+box(play,'Play tower roof',-8,6.2,-3,11,.3,11,mats.roof);
+const slide=new THREE.Mesh(new THREE.BoxGeometry(3,.22,12),mats.orange);slide.position.set(-2,2.2,2);slide.rotation.x=-.32;slide.castShadow=true;play.add(slide);
+for(const x of [8,13])cylinder(play,'Swing frame upright',x,2.5,-5,.12,.12,5,mats.dark,null,10);
+box(play,'Swing top beam',10.5,5,-5,5,.2,.2,mats.dark);
+for(const x of [9.4,11.6]){cylinder(play,'Swing chain',x,2.8,-5,.035,.035,4,mats.dark,null,8);box(play,'Swing seat',x,.8,-5,1.2,.18,.5,mats.lime);}
+box(play,'Seesaw beam',0,1.2,12,10,.25,.5,mats.orange);cylinder(play,'Seesaw pivot',0,.8,12,.7,.7,1.6,mats.dark,null,12);
+for(const x of [-20,20]){cylinder(play,'Playground bollard',x,.7,15,.18,.18,1.4,mats.dark,null,8);box(play,'Playground bench',x,.65,18,5,.3,1.2,mats.wood);}
+box(play,'Shade sail',-8,7,12,24,.15,18,mats.blue,'Shade canopy over playground seating.');
+for(const x of [-19,3])cylinder(play,'Shade sail post',x,3.5,12,.13,.13,7,mats.dark,null,8);
+box(play,'Picnic table',23,.8,-10,6,.2,2,mats.wood);box(play,'Playground bin',26,.8,-5,1,1.6,1,mats.dark);
+sprite('JUNIOR PLAYGROUND',-112,9,105,3,'#a8f23d');
+
+// Floodlight towers: four per field, each with mast, crosshead and light bank
+const towerGroup=new THREE.Group();root.add(towerGroup);groups.towers=towerGroup;
+function buildTower(x,z,label){
+ const g=new THREE.Group();g.position.set(x,0,z);towerGroup.add(g);
+ cylinder(g,'Floodlight tower base',0,.5,0,1.3,1.5,1,mats.concreteLight,'Floodlight tower concrete base.',12);
+ cylinder(g,'Floodlight mast',0,18,0,.28,.48,35,mats.dark,'Floodlight tower mast, indicative height 35m.',8);
+ box(g,'Floodlight crosshead',0,35,0,8,.35,.6,mats.dark);
+ for(let i=0;i<8;i++){const l=box(g,'Floodlight luminaire',-3.2+i*.92,35.4,0,.65,.5,.2,mats.white,'LED floodlight luminaire.');}
+ const glow=new THREE.SpotLight(0xe7f4ff,0,180,Math.PI/3,.4,1.2);glow.position.set(0,35,0);glow.target.position.set(0,0,0);g.add(glow,glow.target);g.userData.glow=glow;towers.push(g);
+}
+for(const cz of [-58,58])for(const x of [-49,49])for(const z of [cz-40,cz+40])buildTower(x,z,'Field floodlight');
+
+// Landscaping, street trees, planted islands and bollards
+const landscape=new THREE.Group();root.add(landscape);groups.landscape=landscape;
+const treeSpecs=[];
+function addTreeSpec(x,z,scale=1){treeSpecs.push({x,z,scale});}
+for(let x=-185;x<=185;x+=22){addTreeSpec(x,178,.9);addTreeSpec(x,-225,.85);}
+for(let z=-160;z<=160;z+=25){addTreeSpec(-185,z,.85);addTreeSpec(185,z,.85);}
+for(let x=-165;x<=-45;x+=18)addTreeSpec(x,-185,.7);
+for(let x=50;x<=140;x+=18)addTreeSpec(x,160,.75);
+
+// Tree trunks and crowns use two instanced batches instead of many separate scene objects.
+const trunkInstances=treeSpecs.map(t=>({x:t.x,y:2*t.scale,z:t.z,scale:t.scale}));
+const crownInstances=treeSpecs.map(t=>({x:t.x,y:5*t.scale,z:t.z,scale:t.scale}));
+addInstances(landscape,'Instanced tree trunks',cachedCylinderGeometry(.35,.5,4,7),mats.trunk,trunkInstances);
+const crownGeometry=new THREE.IcosahedronGeometry(2.8,1);geomCache.set('tree-crown',crownGeometry);
+addInstances(landscape,'Instanced tree canopies',crownGeometry,mats.foliage,crownInstances);
+for(const [x,z] of [[-160,-120],[-160,-90],[-35,-180],[30,-180],[130,-150],[130,120]]){cylinder(landscape,'Planted island',x,.12,z,4,4,.24,mats.foliage,'Landscaped planting island.',16);}
+for(const [x,z,w,d] of [[-55,-125,18,3],[-12,-125,18,3],[30,-125,18,3],[-52,-163,22,3],[26,-163,22,3]]){
+ box(landscape,'Clubhouse landscaped planter',x,.22,z,w,.42,d,mats.concreteLight,'Raised clubhouse landscape planter.');
+ for(let i=0;i<Math.floor(w/2);i++){
+  const shrub=cylinder(landscape,'Low ornamental shrub',x-w/2+1+i*2,.75,z,.65,.8,1.1,mats.foliage,null,7);
+  shrub.scale.set(1,.8,1.3);
+ }
+}
+
+// Site perimeter boundary and entry gate
+const boundary=new THREE.Group();root.add(boundary);groups.boundary=boundary;
+const boundaryPosts=[];
+for(const side of [-1,1]){
+ for(let z=-220;z<=190.001;z+=8)boundaryPosts.push({x:side*195,y:1.2,z});
+ box(boundary,'Perimeter fence rail',side*195,2.3,-15,.12,.12,410,mats.dark);
+}
+for(let x=-195;x<=195.001;x+=8)boundaryPosts.push({x,y:1.2,z:190});
+addInstances(boundary,'Site perimeter fence posts',cachedCylinderGeometry(.08,.1,2.4,8),mats.dark,boundaryPosts);
+box(boundary,'Perimeter fence rail',0,2.3,190,390,.12,.12,mats.dark);
+box(boundary,'Main entry gate',-165,1.5,-205,15,3,.25,mats.dark,'Main vehicle entry gate from the public road.');
+
+// Label visibility toggles
+sprite('MAIN FIELD',0,5,-58,4);sprite('TRAINING FIELD',0,5,58,4);
+sprite('DFM CLUBHOUSE',-12,12,-143,4,'#a8f23d');
+sprite('SPECTATOR STAND',0,10,-105,3);sprite('30 SPACE CAR PARK',-102,2,-145,3);
+sprite('VEHICLE ENTRY',-145,3,-205,2.5);sprite('PLAYGROUND',-112,10,105,3);
+
+// Ground/site plane
+const ground=box(root,'Site ground',0,-.65,-12,410,.5,470,M(0x577b4e),'Overall landscaped site ground plane.',{cast:false});ground.receiveShadow=true;
+// Add grass peripheral ground plane behind objects via large plane under root
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(410,470),M(0x52794b));terrain.rotation.x=-Math.PI/2;terrain.position.set(0,-.92,-12);terrain.receiveShadow=true;root.add(terrain);
+
+// Camera views
+function focus(target,pos){controls.target.copy(target);camera.position.copy(pos);controls.update();}
+const views={
+ overview:()=>focus(new THREE.Vector3(0,0,-20),new THREE.Vector3(250,230,285)),
+ main:()=>focus(new THREE.Vector3(0,0,-58),new THREE.Vector3(110,100,20)),
+ training:()=>focus(new THREE.Vector3(0,0,58),new THREE.Vector3(110,100,140)),
+ clubhouse:()=>focus(new THREE.Vector3(-12,4,-143),new THREE.Vector3(90,70,-70)),
+ seating:()=>focus(new THREE.Vector3(0,3,-103),new THREE.Vector3(100,55,-35)),
+ playground:()=>focus(new THREE.Vector3(-112,2,105),new THREE.Vector3(-40,65,180)),
+ parking:()=>focus(new THREE.Vector3(-102,0,-145),new THREE.Vector3(-10,75,-80)),
+scoreboard:()=>focus(new THREE.Vector3(73,7,-58),new THREE.Vector3(125,42,-5))
+};
+const info={
+ overview:['DFM facility overview','Two matching full-size rugby league fields, V-shaped clubhouse, five-tier spectator stand, junior playground, access roads, roundabout and car parking.'],
+ main:['Main rugby league field',`Overall field: ${FIELD_SPEC.overallLength}m x ${FIELD_SPEC.width}m. Playing area between goal lines: ${FIELD_SPEC.playingLength}m. In-goals: ${FIELD_SPEC.inGoal}m at each end. Field markings and goal structures are shown schematically.`],
+ training:['Training field',`The training field is modelled to exactly the same ${FIELD_SPEC.overallLength}m x ${FIELD_SPEC.width}m overall footprint and marking arrangement as the main field.`],
+ clubhouse:['V-shaped clubhouse','Two angled single-storey wings meet at a central glazed entry. Includes canteen service area, field-facing glazing, covered deck, rainwater tanks and visible downpipes. Use Clubhouse interior to inspect the conceptual kitchen, community, changeroom, officials, first-aid, reception and public toilet fit-outs. All building dimensions are concept assumptions.'],
+ seating:['Spectator seating','Five stepped concrete viewing tiers, individual seat modules, rear concourse, side access stairs and pedestrian lighting.'],
+ playground:['Junior playground','Rubber safety surface, play tower, slide, swings, seesaw, shade sail, picnic area and seating.'],
+ parking:['Parking and vehicle entry','Indicative 30-space main parking area, accessible spaces, marked pedestrian crossing, service/loading area, curved access roads and landscaped roundabout.'],
+scoreboard:['Main field scoreboard','Electronic scoreboard concept with support frame, score display panels, header fascia and equipment cabinet. Final dimensions, visibility and structural engineering require design verification.']
+};
+document.querySelectorAll('button[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('button[data-view]').forEach(x=>x.classList.toggle('active',x===b));views[b.dataset.view]();showInfo(...info[b.dataset.view]);}));
+const sitePanel=document.querySelector('#sitePanel');
+const panelToggle=document.querySelector('#panelToggle');
+panelToggle.addEventListener('click',()=>{
+ const collapsed=sitePanel.classList.toggle('collapsed');
+ document.body.classList.toggle('panel-collapsed',collapsed);
+ panelToggle.textContent=collapsed?'Show menu':'Hide menu';
+ panelToggle.setAttribute('aria-expanded',String(!collapsed));
+ requestRender();
+});
+document.querySelector('#resetView').addEventListener('click',()=>{
+ document.querySelectorAll('button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='overview'));
+ views.overview();showInfo(...info.overview);requestRender();
+});
+function showInfo(name,desc,asset=null){
+ const s=document.querySelector('#info');s.replaceChildren();
+ const strong=document.createElement('strong');strong.textContent=name;
+ const div=document.createElement('div');div.textContent=desc;
+ s.append(strong,div);
+ if(asset){
+  const meta=document.createElement('div');
+  meta.style.cssText='margin-top:7px;padding-top:7px;border-top:1px solid #ffffff22;color:#a8f23d;font-size:9px;line-height:1.5';
+  const d=asset.dimensions||{};
+  const dimensionText=Object.entries(d).map(([k,v])=>`${k}: ${Number(v).toFixed(2)}m`).join(' · ');
+  meta.textContent=`${asset.assetId} · ${asset.category.replaceAll('_',' ')}${dimensionText?' · '+dimensionText:''}`;
+  s.append(meta);
+ }
+}
+document.querySelector('#matchToggle').addEventListener('change',e=>{matchday.forEach(g=>g.visible=e.target.checked);requestRender();});
+document.querySelector('#fenceToggle').addEventListener('change',e=>{Object.keys(groups).filter(k=>k.endsWith('Fence')).forEach(k=>groups[k].visible=e.target.checked);requestRender();});
+document.querySelector('#towerToggle').addEventListener('change',e=>{towerGroup.visible=e.target.checked;requestRender();});
+document.querySelector('#labelToggle').addEventListener('change',e=>{labels.forEach(o=>o.visible=e.target.checked);requestRender();});
+document.querySelector('#landToggle').addEventListener('change',e=>{landscape.visible=e.target.checked;requestRender();});
+document.querySelector('#interiorToggle').addEventListener('change',e=>{
+ const reveal=e.target.checked;
+ [westWing,eastWing].forEach(w=>{
+  w.shell.visible=!reveal;
+  w.interior.visible=reveal;
+ });
+ foyerInterior.visible=reveal;
+ // Reveal the central foyer interior without altering the surrounding clubhouse wings.
+ club.children.filter(o=>['Central clubhouse entry','Central entry glazing','Entry canopy','Clubhouse sign'].includes(o.name)).forEach(o=>o.visible=!reveal);
+ showInfo(reveal?'Clubhouse interior inspection':'Clubhouse exterior',
+  reveal?'Cutaway view: west wing contains canteen, kitchen, dry store, administration and community rooms. East wing contains home and away changerooms, officials room and first aid. Room fit-outs are conceptual and require architectural and building-services design.':'Exterior clubhouse view restored.');
+ requestRender();
+});
+document.querySelector('#nightToggle').addEventListener('change',e=>{
+ const night=e.target.checked;scene.background.setHex(night?NIGHT:DAY);scene.fog.color.setHex(night?NIGHT:DAY);
+ sun.intensity=night?.22:2.7;hemi.intensity=night?.35:2.0;nightFill.intensity=night?1.0:0;
+ towers.forEach(t=>{t.userData.glow.intensity=night?95:0;});
+ renderer.toneMappingExposure=night?1.25:1.05;
+ requestRender();
+});
+
+// Raycast selection with tap-vs-orbit detection
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0){down=null;return;}down={x:e.clientX,y:e.clientY,pointerId:e.pointerId};});
+renderer.domElement.addEventListener('pointercancel',()=>{down=null;});
+renderer.domElement.addEventListener('pointerup',e=>{
+ if(!down||e.pointerId!==down.pointerId)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>8)return;
+ const r=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;
+ ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(pickables,false);
+ if(hits.length){const o=hits[0].object;showInfo(o.userData.name||o.name,o.userData.desc||'Facility component.',o.userData.dfm||null);}
+});
+function resize(){
+ const w=Math.max(1,host.clientWidth||innerWidth),h=Math.max(1,host.clientHeight||innerHeight);
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxPixelRatio));
+ renderer.setSize(w,h,false);
+}
+const ro=new ResizeObserver(resize);ro.observe(host);
+let raf=0,running=!document.hidden,disposed=false;
+function renderFrame(){
+ raf=0;if(!running||disposed)return;
+ controls.update();
+ renderer.render(scene,camera);
+ // OrbitControls' change event schedules the next frame while damping continues.
+}
+function requestRender(){
+ if(!running||disposed||raf)return;
+ raf=requestAnimationFrame(renderFrame);
+}
+controls.addEventListener('change',requestRender);
+function stop(){running=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+function start(){if(disposed)return;running=true;requestRender();}
+document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+addEventListener('pagehide',()=>{
+ stop();disposed=true;ro.disconnect();controls.dispose();renderer.dispose();
+ const geometries=new Set(),materials=new Set();
+ scene.traverse(obj=>{
+  if(obj.geometry)geometries.add(obj.geometry);
+  if(obj.material){for(const mat of (Array.isArray(obj.material)?obj.material:[obj.material]))materials.add(mat);}
+ });
+ geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());
+ ownedTextures.forEach(t=>t.dispose());
+});
+resize();window.DFMFacilityModel=Object.freeze({
+ version:'phase-7',
+ units:'m',
+ field:FIELD_SPEC,
+ site:{conceptOnly:true,dimensionsRequireSurvey:true},
+ capabilities:Object.freeze(['orbit','zoom','camera-presets','tap-inspection','asset-metadata','clubhouse-interior-cutaway','display-toggles','responsive-rendering'])
+});
+requestRender();
+</script>
+</body></html>
