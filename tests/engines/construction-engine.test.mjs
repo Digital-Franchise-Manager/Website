@@ -46,13 +46,13 @@ test("build mode places catalogue items and rejects other modes", () => {
   assert.throws(() => placeConstructionAsset(setConstructionMode(state, "EDIT"), "facility-gym", { x: 100, z: 0, rotation: 0 }, "asset-gym-002"), /Build mode/);
 });
 
-test("edit mode moves non-starter assets and prevents moving starter assets", () => {
+test("edit mode moves movable assets and prevents moving fixed field infrastructure", () => {
   let state = createInitialConstructionState("franchise-001");
   state = placeConstructionAsset(state, "facility-gym", { x: 100, z: 0, rotation: 0 }, "asset-gym-001");
   state = setConstructionMode(state, "EDIT");
   state = editConstructionAsset(state, "asset-gym-001", { x: 110, z: 0, rotation: 0 });
   assert.equal(state.assets.find((asset) => asset.id === "asset-gym-001").position.x, 110);
-  assert.throws(() => editConstructionAsset(state, "starter-main-field", { x: 5, z: -35, rotation: 0 }), /starter property assets/);
+  assert.throws(() => editConstructionAsset(state, "starter-main-field", { x: 5, z: -35, rotation: 0 }), /cannot be moved after construction/);
 });
 
 test("demolition decommissions assets but protects starter property assets", () => {
