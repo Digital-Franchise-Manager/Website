@@ -1,3 +1,5 @@
+import { DFM_CATALOGUE } from "../../construction/construction.engine";
+
 export type PlannerCategory = "facilities" | "assets" | "infrastructure";
 
 import { DFM_CATALOGUE } from "../../construction/construction.engine";
