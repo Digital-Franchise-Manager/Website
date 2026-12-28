@@ -1,0 +1,289 @@
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import type { CatalogueItem, ConstructionAsset, ConstructionMode, ConstructionState, PlacementMode } from "../../../backend/core/construction/construction.engine";
+
+type Props = {
+  state: ConstructionState;
+  selectedItem: CatalogueItem | null;
+  selectedAssetId: string | null;
+  mode: ConstructionMode;
+  placementMode: PlacementMode;
+  onBuild: (itemId: string, x: number, z: number) => void;
+  onMove: (assetId: string, x: number, z: number) => void;
+  onSelect: (assetId: string) => void;
+};
+
+const lime = 0xa8f23d;
+const makeMaterial = (color: number, roughness = 0.85, transparent = false) =>
+  new THREE.MeshStandardMaterial({ color, roughness, transparent, opacity: transparent ? 0.52 : 1, depthWrite: !transparent });
+
+function createAssetModel(asset: ConstructionAsset): THREE.Group {
+  const group = new THREE.Group();
+  group.name = asset.name;
+  group.position.set(asset.position.x, 0, asset.position.z);
+  group.rotation.y = asset.position.rotation;
+  group.userData.assetId = asset.id;
+
+  const addBox = (name: string, x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.name = name;
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData.assetId = asset.id;
+    group.add(mesh);
+    return mesh;
+  };
+
+  const grass = makeMaterial(0x397c3f);
+  const line = makeMaterial(0xf0f3e8);
+  const concrete = makeMaterial(0x929b9c);
+  const wall = makeMaterial(0xd8d1bd);
+  const roof = makeMaterial(0x303b38);
+  const glass = new THREE.MeshStandardMaterial({ color: 0x79b9ca, roughness: 0.18, metalness: 0.18 });
+  const steel = makeMaterial(0x4a5554, 0.45, false);
+  const limeMat = makeMaterial(lime);
+
+  if (asset.catalogueId === "facility-training-field") {
+    addBox("Playing surface", 0, 0.02, 0, 116, 0.12, 68, grass);
+    for (const x of [-58, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 58]) {
+      const mark = addBox("Field marking", x, 0.105, 0, 0.16, 0.025, 68, line);
+      if (Math.abs(x) === 40) mark.material = makeMaterial(0xd64235);
+    }
+    for (const z of [-34, 34]) addBox("Touchline", 0, 0.105, z, 116, 0.025, 0.16, line);
+    for (const x of [-50, 50]) {
+      addBox("Goal line", x, 0.11, 0, 0.2, 0.025, 68, line);
+      for (const z of [-2.75, 2.75]) addBox("Goal upright", x, 8, z, 0.32, 16, 0.32, makeMaterial(0xf5f2e5));
+      addBox("Goal crossbar", x, 3, 0, 0.32, 0.32, 5.5, makeMaterial(0xf5f2e5));
+    }
+  } else if (asset.catalogueId.startsWith("home-clubhouse")) {
+    const f = asset.footprint;
+    addBox("Clubhouse walls", 0, f.height / 2, 0, f.width, f.height, f.depth, wall);
+    addBox("Clubhouse roof", 0, f.height + 0.35, 0, f.width + 1.2, 0.7, f.depth + 1.2, roof);
+    for (let x = -f.width * 0.38; x <= f.width * 0.38; x += f.width * 0.19) {
+      addBox("Field-facing glazing", x, f.height * 0.55, f.depth / 2 + 0.07, f.width * 0.11, f.height * 0.42, 0.12, glass);
+    }
+    addBox("Entry canopy", 0, f.height + 0.35, f.depth / 2 + 2, Math.min(12, f.width * 0.4), 0.3, 4, roof);
+  } else if (asset.catalogueId === "infra-carpark") {
+    addBox("Car park hardstand", 0, 0.08, 0, asset.footprint.width, 0.16, asset.footprint.depth, makeMaterial(0x3a4242));
+    const count = Math.max(2, Math.floor(asset.footprint.width / 6));
+    for (let i = 0; i <= count; i++) {
+      const x = -asset.footprint.width / 2 + i * asset.footprint.width / count;
+      addBox("Parking bay line", x, 0.17, 0, 0.12, 0.025, asset.footprint.depth * 0.75, line);
+    }
+  } else if (asset.catalogueId === "infra-road" || asset.catalogueId === "infra-footpath") {
+    addBox(asset.name, 0, 0.05, 0, asset.footprint.width, 0.1, asset.footprint.depth,
+      makeMaterial(asset.catalogueId === "infra-road" ? 0x353d3d : 0xa5aaaa));
+    if (asset.catalogueId === "infra-road") {
+      addBox("Road centre marking", 0, 0.11, 0, asset.footprint.width * 0.85, 0.025, 0.12, makeMaterial(0xe8c94e));
+    }
+  } else if (asset.catalogueId === "asset-floodlight") {
+    addBox("Floodlight foundation", 0, 0.3, 0, 1.8, 0.6, 1.8, concrete);
+    addBox("Floodlight mast", 0, 12.2, 0, 0.65, 24, 0.65, steel);
+    addBox("Floodlight bank", 0, 24.5, 0, 5.2, 1.8, 0.55, limeMat);
+  } else if (asset.catalogueId === "asset-scoreboard") {
+    addBox("Scoreboard supports", -asset.footprint.width * 0.35, asset.footprint.height / 2, 0, 0.5, asset.footprint.height, 0.5, steel);
+    addBox("Scoreboard supports", asset.footprint.width * 0.35, asset.footprint.height / 2, 0, 0.5, asset.footprint.height, 0.5, steel);
+    addBox("Scoreboard screen", 0, asset.footprint.height, 0, asset.footprint.width, asset.footprint.height * 0.7, 0.65, makeMaterial(0x17221d));
+  } else if (asset.catalogueId === "asset-tree") {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, asset.footprint.height * 0.5, 8), makeMaterial(0x65472e));
+    trunk.position.y = asset.footprint.height * 0.25;
+    trunk.castShadow = true;
+    trunk.userData.assetId = asset.id;
+    group.add(trunk);
+    const crown = new THREE.Mesh(new THREE.SphereGeometry(asset.footprint.width * 0.45, 10, 8), makeMaterial(0x2e6b3e));
+    crown.position.y = asset.footprint.height * 0.7;
+    crown.castShadow = true;
+    crown.userData.assetId = asset.id;
+    group.add(crown);
+  } else if (asset.catalogueId === "infra-streetlight") {
+    addBox("Streetlight pole", 0, asset.footprint.height / 2, 0, 0.18, asset.footprint.height, 0.18, steel);
+    addBox("Streetlight head", 0.5, asset.footprint.height, 0, 1.1, 0.16, 0.25, limeMat);
+  } else if (asset.catalogueId === "infra-drainage") {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, asset.footprint.width, 12), makeMaterial(0x465e6d));
+    pipe.rotation.z = Math.PI / 2;
+    pipe.position.y = -0.45;
+    pipe.userData.assetId = asset.id;
+    group.add(pipe);
+  } else {
+    const f = asset.footprint;
+    const body = addBox(asset.name, 0, Math.max(f.height / 2, 0.2), 0, f.width, Math.max(f.height, 0.4), f.depth, makeMaterial(asset.department === "FACILITY" ? 0x89968b : 0x5d7462));
+    body.userData.assetId = asset.id;
+    if (asset.catalogueId === "asset-goalposts") {
+      body.visible = false;
+      for (const z of [-2.75, 2.75]) addBox("Goal upright", 0, 8, z, 0.28, 16, 0.28, makeMaterial(0xf5f2e5));
+      addBox("Goal crossbar", 0, 3, 0, 0.28, 0.28, 5.5, makeMaterial(0xf5f2e5));
+    }
+  }
+
+  const outline = new THREE.Box3().setFromObject(group);
+  const helper = new THREE.Box3Helper(outline, lime);
+  helper.visible = false;
+  group.add(helper);
+  return group;
+}
+
+export default function ThreeConstructionViewport({ state, selectedItem, selectedAssetId, mode, placementMode, onBuild, onMove, onSelect }: Props) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const callbacksRef = useRef({ onBuild, onMove, onSelect });
+  const stateRef = useRef({ state, selectedItem, selectedAssetId, mode, placementMode });
+  useEffect(() => { callbacksRef.current = { onBuild, onMove, onSelect }; }, [onBuild, onMove, onSelect]);
+  useEffect(() => { stateRef.current = { state, selectedItem, selectedAssetId, mode, placementMode }; }, [state, selectedItem, selectedAssetId, mode, placementMode]);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9fc7d4);
+    scene.fog = new THREE.Fog(0x9fc7d4, 360, 900);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
+    camera.position.set(285, 245, 330);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    host.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 0, 0);
+    controls.enableDamping = true;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 18;
+    controls.maxDistance = 780;
+
+    scene.add(new THREE.HemisphereLight(0xe8f5ff, 0x46513b, 2));
+    const sun = new THREE.DirectionalLight(0xfff4dc, 2.3);
+    sun.position.set(-140, 230, 170);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -300;
+    sun.shadow.camera.right = 300;
+    sun.shadow.camera.top = 300;
+    sun.shadow.camera.bottom = -300;
+    scene.add(sun);
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), makeMaterial(0x557a4e));
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.22;
+    ground.receiveShadow = true;
+    ground.name = "Property ground";
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(520, 104, 0x9ab29b, 0x708c75);
+    grid.position.y = -0.08;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.2;
+    scene.add(grid);
+
+    const propertyEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(520, 0.1, 420)),
+      new THREE.LineBasicMaterial({ color: 0xa8f23d })
+    );
+    propertyEdge.position.y = 0.02;
+    scene.add(propertyEdge);
+
+    const assetLayer = new THREE.Group();
+    assetLayer.name = "Franchise construction assets";
+    scene.add(assetLayer);
+
+    const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+    placementPlane.rotation.x = -Math.PI / 2;
+    placementPlane.position.y = 0.01;
+    scene.add(placementPlane);
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let frame = 0;
+    let disposed = false;
+    const resize = () => {
+      const width = Math.max(1, host.clientWidth);
+      const height = Math.max(1, host.clientHeight);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    };
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(host);
+    resize();
+
+    let pointerDown: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => { pointerDown = { x: event.clientX, y: event.clientY }; };
+    const onPointerUp = (event: PointerEvent) => {
+      if (!pointerDown || Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 7) {
+        pointerDown = null;
+        return;
+      }
+      pointerDown = null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const current = stateRef.current;
+      const hits = raycaster.intersectObjects(assetLayer.children, true);
+      const selected = hits.find(hit => {
+        let object: THREE.Object3D | null = hit.object;
+        while (object && object !== assetLayer) {
+          if (object.userData.assetId) return true;
+          object = object.parent;
+        }
+        return false;
+      });
+      if (selected) {
+        let object: THREE.Object3D | null = selected.object;
+        while (object && object !== assetLayer && !object.userData.assetId) object = object.parent;
+        if (object?.userData.assetId) {
+          callbacksRef.current.onSelect(String(object.userData.assetId));
+          return;
+        }
+      }
+      const groundHit = raycaster.intersectObject(placementPlane, false)[0];
+      if (!groundHit) return;
+      const x = current.placementMode === "GRID" ? Math.round(groundHit.point.x / current.state.gridSize) * current.state.gridSize : groundHit.point.x;
+      const z = current.placementMode === "GRID" ? Math.round(groundHit.point.z / current.state.gridSize) * current.state.gridSize : groundHit.point.z;
+      if (current.mode === "BUILD" && current.selectedItem) callbacksRef.current.onBuild(current.selectedItem.id, x, z);
+      else if (current.mode === "EDIT" && current.selectedAssetId) callbacksRef.current.onMove(current.selectedAssetId, x, z);
+    };
+    renderer.domElement.addEventListener("pointerdown", onPointerDown);
+    renderer.domElement.addEventListener("pointerup", onPointerUp);
+
+    const animate = () => {
+      if (disposed) return;
+      controls.update();
+      renderer.render(scene, camera);
+      frame = requestAnimationFrame(animate);
+    };
+    animate();
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      controls.dispose();
+      scene.traverse(object => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const canvas = host?.querySelector("canvas");
+    if (!host || !canvas) return;
+    const scene = (host as HTMLDivElement & { __dfmScene?: THREE.Scene }).__dfmScene;
+    void scene;
+  }, [state]);
+
+  return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit, scroll to zoom, and tap the ground to build or move assets." />;
+}
