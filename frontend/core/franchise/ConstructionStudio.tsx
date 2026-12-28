@@ -36,6 +36,9 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setState(createInitialConstructionState(franchiseId));
+    setSelectedAssetId(null);
+    setCatalogueId(null);
     try {
       const raw = localStorage.getItem(storageKey);
       if (raw) {
