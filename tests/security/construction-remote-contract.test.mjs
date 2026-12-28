@@ -6,7 +6,6 @@ import {
 } from "../../backend/core/construction/construction.remote-contract.ts";
 
 const inventoryId = "9e11a4d8-68ce-4f93-92ce-14c3d0f1a100";
-const secondInventoryId = "9e11a4d8-68ce-4f93-92ce-14c3d0f1a101";
 const valid = () => ({
   schemaVersion: PROPERTY_LAYOUT_VERSION,
   expectedRevision: 0,
@@ -70,7 +69,7 @@ test("remote layout contract rejects invalid geometry and oversized asset collec
   assert.equal(validatePropertyLayoutDocument(badFootprint).valid, false);
   const tooMany = valid();
   tooMany.assets = Array.from({ length: 1001 }, (_, index) => ({
-    inventoryId: `9e11a4d8-68ce-4f93-92ce-14c3d0f${String(index).padStart(3, "0")}`,
+    inventoryId: `9e11a4d8-68ce-4f93-92ce-14c3d0f1${index.toString(16).padStart(4, "0")}`,
     itemKey: "asset_item",
     position: { x: 0, z: 0, rotation: 0 },
     footprint: { width: 1, depth: 1 },
