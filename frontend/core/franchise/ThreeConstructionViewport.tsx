@@ -198,7 +198,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     scene.add(assetLayer);
     assetLayerRef.current = assetLayer;
 
-    const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+    const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     placementPlane.rotation.x = -Math.PI / 2;
     placementPlane.position.y = 0.01;
     scene.add(placementPlane);
