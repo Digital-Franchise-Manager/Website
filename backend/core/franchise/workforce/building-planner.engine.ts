@@ -2,7 +2,6 @@ import { DFM_CATALOGUE } from "../../construction/construction.engine";
 
 export type PlannerCategory = "facilities" | "assets" | "infrastructure";
 
-import { DFM_CATALOGUE } from "../../construction/construction.engine";
 export interface BuildingCatalogueEntry {
   id: string; category: PlannerCategory; title: string; description: string;
   price: number | null; buildTimeDays: number | null; requiredFranchiseRank: number | null;
@@ -24,7 +23,7 @@ export function getBuildingPlannerCapacity(franchiseRank: number) {
 // Rank, fanbase, price and build-time gates remain unavailable until sourced from
 // the authenticated HQ catalogue; provisional scene estimates are not finance data.
 export const BUILDING_CATALOGUE: readonly BuildingCatalogueEntry[] = Object.freeze(
-  DFM_CATALOGUE.map((item) => ({
+  DFM_CATALOGUE.map((item): BuildingCatalogueEntry => ({
     id: item.id === "facility-training-field" ? "main-field" : item.id,
     category: item.department === "FACILITY" ? "facilities"
       : item.department === "ASSETS" ? "assets" : "infrastructure",
