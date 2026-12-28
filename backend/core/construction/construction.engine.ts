@@ -73,6 +73,89 @@ export interface AcquisitionQuote {
 }
 export interface ValidationResult { valid: boolean; reason?: string; }
 
+const makeCatalogueItem = (
+  id: string,
+  department: ConstructionDepartment,
+  category: string,
+  name: string,
+  description: string,
+  width: number,
+  depth: number,
+  height: number,
+  constructionDays: number,
+): CatalogueItem => ({
+  id, department, category, name, description,
+  footprint: { width, depth, height },
+  purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true,
+  movable: department === "ASSETS" || department === "HOME",
+  rotatable: true, upgradeable: true, constructionDays, provisionalDimensions: true,
+});
+
+const additionalCatalogueItems: CatalogueItem[] = [
+  makeCatalogueItem("home-clubhouse-pre-modern", "HOME", "Clubhouse", "Pre-Modern Clubhouse", "Entry-level clubhouse with basic change rooms, canteen and administration spaces.", 26, 15, 5, 25),
+  makeCatalogueItem("home-clubhouse-semi-modern", "HOME", "Clubhouse", "Semi-Modern Clubhouse", "Upgraded clubhouse with improved team amenities, canteen and social areas.", 34, 18, 6, 55),
+  makeCatalogueItem("home-clubhouse-elite", "HOME", "Clubhouse", "Elite Performance Clubhouse", "Premium clubhouse concept with expanded team, coaching, medical and hospitality spaces.", 58, 28, 9, 180),
+  makeCatalogueItem("home-staff-accommodation", "HOME", "Residential", "Staff Accommodation", "Residential accommodation for approved franchise staff.", 18, 12, 6, 75),
+  makeCatalogueItem("home-player-lodge", "HOME", "Residential", "Player Lodge", "Shared accommodation building for contracted players and visiting squads.", 32, 18, 8, 110),
+  makeCatalogueItem("home-guest-house", "HOME", "Residential", "Guest House", "Short-stay accommodation for visiting officials, guests and development squads.", 20, 14, 6, 85),
+  makeCatalogueItem("home-manager-office", "HOME", "Administration", "Franchise Administration Office", "Dedicated management, finance and administration workspace.", 18, 12, 5, 55),
+  makeCatalogueItem("home-security-office", "HOME", "Operations", "Security Office", "Small staffed security and property-control building.", 8, 6, 3.5, 20),
+
+  makeCatalogueItem("facility-secondary-field", "FACILITY", "Sports Fields", "Second Rugby League Field", "Additional regulation-size field for training, fixtures or community use.", 116, 68, 0.12, 45),
+  makeCatalogueItem("facility-mini-field", "FACILITY", "Sports Fields", "Mini League Field", "Reduced-size junior and skills-development playing field.", 70, 45, 0.12, 25),
+  makeCatalogueItem("facility-indoor-court", "FACILITY", "Indoor Sports", "Indoor Multi-Sport Court", "Enclosed court facility for indoor training and community sport.", 38, 24, 10, 140),
+  makeCatalogueItem("facility-high-performance", "FACILITY", "Training", "High Performance Centre", "Integrated strength, conditioning, testing and performance facility.", 48, 30, 10, 180),
+  makeCatalogueItem("facility-junior-academy", "FACILITY", "Development", "Junior Academy", "Dedicated junior development, coaching and education facility.", 30, 20, 7, 110),
+  makeCatalogueItem("facility-recovery-pool", "FACILITY", "Medical", "Recovery Pool Complex", "Hydrotherapy and recovery pool building for athlete rehabilitation.", 24, 18, 6, 100),
+  makeCatalogueItem("facility-physio-clinic", "FACILITY", "Medical", "Physiotherapy Clinic", "Treatment rooms and physiotherapy support facility.", 18, 12, 5, 75),
+  makeCatalogueItem("facility-change-room-block", "FACILITY", "Team Facilities", "Additional Change Room Block", "Separate player and official change rooms with showers and toilets.", 24, 12, 4.5, 65),
+  makeCatalogueItem("facility-canteen", "FACILITY", "Hospitality", "Canteen & Kitchen", "Commercial food preparation, service counter and storage facility.", 16, 10, 4, 55),
+  makeCatalogueItem("facility-merchandise-store", "FACILITY", "Retail", "Merchandise Store", "Retail outlet for franchise merchandise and supporter products.", 12, 9, 4, 40),
+  makeCatalogueItem("facility-maintenance-shed", "FACILITY", "Operations", "Maintenance Workshop", "Workshop and secure storage for grounds and facility maintenance.", 20, 12, 5, 55),
+  makeCatalogueItem("facility-equipment-store", "FACILITY", "Operations", "Equipment Storage Building", "Secure equipment storage and inventory building.", 16, 10, 4.5, 40),
+  makeCatalogueItem("facility-media-room", "FACILITY", "Media", "Media & Interview Centre", "Press conference, interview and media operations facility.", 20, 12, 5, 70),
+  makeCatalogueItem("facility-community-hall", "FACILITY", "Community", "Community Function Hall", "Flexible hall for club events, meetings and community programs.", 30, 20, 7, 110),
+  makeCatalogueItem("facility-cricket-nets", "FACILITY", "Training", "Multi-Lane Training Nets", "Outdoor enclosed training-net structure for skills development.", 24, 12, 5, 35),
+
+  makeCatalogueItem("asset-coach-shelter", "ASSETS", "Matchday", "Coaches Shelter", "Open-sided team coaches shelter with portable seating.", 4, 2, 2.5, 2),
+  makeCatalogueItem("asset-medical-tent", "ASSETS", "Matchday", "Medical Matchday Tent", "Portable medical tent for matchday first-aid and treatment operations.", 4, 4, 2.8, 1),
+  makeCatalogueItem("asset-judicial-table", "ASSETS", "Matchday", "Judicial Table & Seating", "Portable officials table and chair set for matchday operations.", 2.5, 1.2, 1, 1),
+  makeCatalogueItem("asset-player-bench", "ASSETS", "Matchday", "Covered Player Bench", "Covered substitute and player bench with modular seating.", 9, 2.5, 2.8, 3),
+  makeCatalogueItem("asset-grandstand-module", "ASSETS", "Spectator", "Modular Seating Section", "Standalone modular spectator seating section.", 12, 5, 3, 10),
+  makeCatalogueItem("asset-electronic-gate", "ASSETS", "Access Control", "Electronic Entry Gate", "Electronic turnstile or access-control gate for controlled entry.", 2, 1.5, 2.4, 3),
+  makeCatalogueItem("asset-cctv-camera", "ASSETS", "Security", "CCTV Camera", "Fixed CCTV camera and mounting pole for property security.", 0.6, 0.6, 4, 1),
+  makeCatalogueItem("asset-pa-speaker", "ASSETS", "Communications", "Public Address Speaker", "Outdoor public-address loudspeaker and mounting assembly.", 0.8, 0.8, 3.5, 1),
+  makeCatalogueItem("asset-water-fountain", "ASSETS", "Amenities", "Drinking Water Fountain", "Public drinking fountain with accessible-height fixture.", 1, 1, 1.2, 1),
+  makeCatalogueItem("asset-public-bin", "ASSETS", "Amenities", "Public Waste Bin", "Weather-resistant waste and recycling bin.", 0.7, 0.7, 1.1, 1),
+  makeCatalogueItem("asset-bbq", "ASSETS", "Hospitality", "Public BBQ Station", "Outdoor barbecue station with adjacent preparation bench.", 2.5, 1.2, 1.2, 2),
+  makeCatalogueItem("asset-vending-machine", "ASSETS", "Hospitality", "Vending Machine", "Self-service vending machine for public areas.", 1, 1, 2, 1),
+  makeCatalogueItem("asset-shade-sail", "ASSETS", "Spectator", "Shade Sail Structure", "Tensioned shade canopy with supporting posts.", 8, 6, 4, 3),
+  makeCatalogueItem("asset-picnic-table", "ASSETS", "Amenities", "Outdoor Picnic Table", "Outdoor table and seating set for public recreation areas.", 2.4, 1.8, 1, 1),
+  makeCatalogueItem("asset-training-equipment", "ASSETS", "Sporting Equipment", "Rugby Training Equipment Set", "Portable tackle bags, pads, cones and skills equipment.", 4, 3, 1.5, 1),
+  makeCatalogueItem("asset-gym-equipment", "ASSETS", "Training", "Gym Equipment Package", "Strength and conditioning equipment package for indoor use.", 8, 6, 2.5, 5),
+  makeCatalogueItem("asset-garden-bed", "ASSETS", "Landscaping", "Raised Garden Bed", "Raised planter bed for landscaping and site presentation.", 4, 1.5, 0.7, 1),
+  makeCatalogueItem("asset-bollard", "ASSETS", "Safety", "Safety Bollard", "Fixed safety bollard for pedestrian and vehicle separation.", 0.3, 0.3, 1.1, 1),
+  makeCatalogueItem("asset-perimeter-fence-panel", "ASSETS", "Safety", "Fence Panel", "Modular galvanised mesh fence panel and posts.", 3, 0.15, 2.4, 1),
+
+  makeCatalogueItem("infra-perimeter-fence", "INFRASTRUCTURE", "Fencing", "Perimeter Security Fence", "Galvanised mesh perimeter fencing with posts and access sections.", 20, 0.2, 2.4, 8),
+  makeCatalogueItem("infra-spectator-rail", "INFRASTRUCTURE", "Safety", "Spectator Safety Rail", "Low-height spectator separation rail along field boundaries.", 12, 0.15, 1.2, 3),
+  makeCatalogueItem("infra-stormwater-pit", "INFRASTRUCTURE", "Drainage", "Stormwater Pit & Grate", "Stormwater collection pit and grated surface inlet.", 1.2, 1.2, 1.5, 3),
+  makeCatalogueItem("infra-sewer-connection", "INFRASTRUCTURE", "Utilities", "Sewer Connection", "Underground sewer connection and inspection access point.", 8, 1, 1.2, 8),
+  makeCatalogueItem("infra-water-main", "INFRASTRUCTURE", "Utilities", "Water Main Segment", "Underground potable-water main and connection points.", 12, 0.8, 1, 7),
+  makeCatalogueItem("infra-power-connection", "INFRASTRUCTURE", "Utilities", "Electrical Power Connection", "Underground electrical conduit and site distribution connection.", 10, 0.8, 1, 8),
+  makeCatalogueItem("infra-fibre-connection", "INFRASTRUCTURE", "Utilities", "Fibre Communications Connection", "Underground fibre conduit and communications access point.", 10, 0.5, 0.8, 5),
+  makeCatalogueItem("infra-pedestrian-crossing", "INFRASTRUCTURE", "Roads", "Pedestrian Crossing", "Marked pedestrian crossing across an internal access road.", 6, 3, 0.08, 2),
+  makeCatalogueItem("infra-driveway", "INFRASTRUCTURE", "Roads", "Vehicle Driveway", "Vehicle driveway and entry apron connecting to the internal road network.", 12, 6, 0.18, 5),
+  makeCatalogueItem("infra-retaining-wall", "INFRASTRUCTURE", "Civil Works", "Retaining Wall Segment", "Retaining wall segment for level changes and property boundaries.", 10, 0.5, 2, 10),
+  makeCatalogueItem("infra-kerb", "INFRASTRUCTURE", "Roads", "Concrete Kerb Segment", "Concrete kerb edging for roads, parking and footpaths.", 10, 0.3, 0.25, 2),
+  makeCatalogueItem("infra-access-gate", "INFRASTRUCTURE", "Access", "Vehicle Access Gate", "Controlled vehicle entry gate with supporting posts.", 6, 0.4, 2.2, 4),
+  makeCatalogueItem("infra-bike-path", "INFRASTRUCTURE", "Pedestrian", "Shared Pedestrian & Cycle Path", "Paved shared-use path for pedestrians and bicycles.", 15, 3, 0.12, 5),
+  makeCatalogueItem("infra-culvert", "INFRASTRUCTURE", "Drainage", "Drainage Culvert", "Culvert segment for controlled stormwater flow beneath access routes.", 8, 1.5, 1.5, 7),
+  makeCatalogueItem("infra-irrigation", "INFRASTRUCTURE", "Utilities", "Irrigation System Segment", "Subsurface irrigation pipework and sprinkler connections.", 12, 0.6, 0.6, 4),
+  makeCatalogueItem("infra-access-ramp", "INFRASTRUCTURE", "Accessibility", "Accessible Concrete Ramp", "Accessible ramp segment with compliant landing and edge treatment.", 8, 2, 0.4, 5),
+  makeCatalogueItem("infra-carpark-lighting", "INFRASTRUCTURE", "Lighting", "Car Park Lighting Pole", "Pole-mounted lighting for parking areas and pedestrian routes.", 1, 1, 10, 3),
+];
+
 export const DFM_CATALOGUE: readonly CatalogueItem[] = Object.freeze([
   { id: "home-clubhouse-basic", department: "HOME", category: "Clubhouse", name: "Grassroots Clubhouse", description: "A compact club headquarters. Change rooms and canteen are included in the starter clubhouse; catalogue versions can be configured separately.", footprint: { width: 30, depth: 16, height: 6 }, purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true, movable: true, rotatable: true, upgradeable: true, constructionDays: 30, provisionalDimensions: true },
   { id: "home-clubhouse-modern", department: "HOME", category: "Clubhouse", name: "Modern Clubhouse", description: "A modern field-facing clubhouse with configurable internal spaces.", footprint: { width: 42, depth: 20, height: 7 }, purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true, movable: true, rotatable: true, upgradeable: true, constructionDays: 90, provisionalDimensions: true },
@@ -95,6 +178,7 @@ export const DFM_CATALOGUE: readonly CatalogueItem[] = Object.freeze([
   { id: "infra-carpark", department: "INFRASTRUCTURE", category: "Parking", name: "Small Car Park", description: "Small parking area with marked bays and vehicle aisle.", footprint: { width: 30, depth: 18, height: 0.18 }, purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true, movable: false, rotatable: true, upgradeable: true, constructionDays: 14, provisionalDimensions: true },
   { id: "infra-drainage", department: "INFRASTRUCTURE", category: "Drainage", name: "Stormwater Drainage Segment", description: "Underground stormwater pipe and pit segment.", footprint: { width: 10, depth: 1, height: 1 }, purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true, movable: false, rotatable: true, upgradeable: false, constructionDays: 5, provisionalDimensions: true },
   { id: "infra-streetlight", department: "INFRASTRUCTURE", category: "Lighting", name: "Streetlight", description: "External roadway and pedestrian lighting.", footprint: { width: 1, depth: 1, height: 8 }, purchasePriceAUD: null, leaseMonthlyAUD: null, financeAvailable: true, movable: true, rotatable: true, upgradeable: false, constructionDays: 2 },
+  ...additionalCatalogueItems,
 ]);
 
 const timestamp = (): string => new Date().toISOString();

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  DFM_CATALOGUE,
   createInitialConstructionState,
   setConstructionMode,
   setPlacementMode,
@@ -11,6 +12,22 @@ import {
   demolishConstructionAsset,
   acquireConstructionAsset,
 } from "../../backend/dist/core/construction/construction.engine.js";
+
+test("purchase catalogue covers all four departments with unique, valid, unpriced entries", () => {
+  assert.ok(DFM_CATALOGUE.length >= 75);
+  const ids = DFM_CATALOGUE.map((item) => item.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const department of ["HOME", "FACILITY", "ASSETS", "INFRASTRUCTURE"]) {
+    assert.ok(DFM_CATALOGUE.some((item) => item.department === department), `Missing ${department} catalogue entries`);
+  }
+  for (const item of DFM_CATALOGUE) {
+    assert.ok(item.footprint.width > 0 && item.footprint.depth > 0 && item.footprint.height > 0, `Invalid footprint for ${item.id}`);
+    assert.ok(item.constructionDays > 0, `Invalid construction duration for ${item.id}`);
+    assert.equal(item.financeAvailable, true);
+    assert.equal(item.purchasePriceAUD, null, "Unknown real-world prices must not be fabricated.");
+    assert.equal(item.leaseMonthlyAUD, null, "Unknown lease rates must not be fabricated.");
+  }
+});
 
 test("new franchise receives exactly the clubhouse, main field and small car park", () => {
   const state = createInitialConstructionState("franchise-001", 100000);
