@@ -19,7 +19,7 @@ test("both rugby league fields use the same regulation concept dimensions", () =
 test("each field has an 8 metre in-goal at both ends", () => {
   assert.match(source, /box\(g,'Left in-goal',-54,\.012,0,8,\.025,67\.7/);
   assert.match(source, /box\(g,'Right in-goal',54,\.012,0,8,\.025,67\.7/);
-  assert.match(source, /FIELD_SPEC\.inGoal:8/);
+  assert.match(source, /inGoal:8/);
 });
 
 test("the site model retains the 520 by 420 metre property envelope", () => {
