@@ -233,14 +233,15 @@ function makeField(name,cz){
  // Team benches and matchday group
  const md=new THREE.Group();g.add(md);matchday.push(md);
  for(const side of [-1,1]){
-  const z=side*42;
+  // Keep the technical-area furniture between the touchline (34m) and perimeter fence (39m).
+  const z=side*36.5;
   box(md,side<0?'Home team bench':'Away team bench',-10,1.2,z,13,2.4,2.3,mats.dark,side<0?'Covered home team bench and technical area.':'Covered away team bench and technical area.');
   box(md,'Bench roof',-10,2.55,z,14,.25,2.8,mats.roof);
   for(let i=0;i<6;i++)box(md,'Bench seat',-15+i*2,1.15,z+side*.35,1.7,.18,.7,mats.lime);
   box(md,'Coach shelter',12,1.4,z,9,2.8,2.5,mats.glass,'Transparent coach shelter beside the field.');
  }
- box(md,'Medical tent',29,1.6,42,6,3.2,5,mats.white,'Matchday medical treatment tent.');
- box(md,'Judicial table',-29,.65,42,5,1.3,2,mats.wood,'Matchday judiciary and officials table.');
+ box(md,'Medical tent',29,1.6,36.5,6,3.2,5,mats.white,'Matchday medical treatment tent.');
+ box(md,'Judicial table',-29,.65,36.5,5,1.3,2,mats.wood,'Matchday judiciary and officials table.');
  return g;
 }
 makeField('Main field',-58);makeField('Training field',58);
@@ -654,8 +655,3 @@ resize();window.DFMFacilityModel=Object.freeze({
  units:'m',
  field:FIELD_SPEC,
  site:{width:520,depth:420,units:'m',conceptOnly:true,dimensionsRequireSurvey:true},
- capabilities:Object.freeze(['orbit','zoom','camera-presets','tap-inspection','asset-metadata','clubhouse-interior-cutaway','display-toggles','responsive-rendering'])
-});
-requestRender();
-</script>
-</body></html>
