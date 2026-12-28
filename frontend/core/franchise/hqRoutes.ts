@@ -40,7 +40,7 @@ export const FRANCHISE_HQ_ROUTES: readonly FranchiseHqRoute[] = [
   { id: "financial-reporting", label: "Financial Reporting", description: "Franchise financial reporting", path: "/hq/financial-reporting", status: "specified" },
   { id: "workforce", label: "Unified Workforce", description: "People, recruitment and workforce operations", path: "/hq/workforce", status: "implemented-preview" },
   { id: "assets", label: "Asset Management", description: "Franchise asset register", path: "/hq/assets", pattern: /^\/hq\/assets(?:\/[^/]+)?$/, status: "specified" },
-  { id: "properties", label: "Properties Portfolio", description: "Property portfolio and records", path: "/hq/properties", pattern: /^\/hq\/properties(?:\/[^/]+)?$/, status: "specified" },
+  { id: "properties", label: "Properties Portfolio", description: "Property portfolio and records", path: "/hq/properties", pattern: /^\/hq\/properties\/[^/]+$/, status: "specified" },
   { id: "procurement", label: "Procurement", description: "Purchasing and supplier workflows", path: "/hq/procurement", status: "specified" },
   { id: "documents", label: "Document Management", description: "Controlled franchise documents", path: "/hq/documents", status: "specified" },
   { id: "departments", label: "Departments", description: "Department structure and operations", path: "/hq/departments", status: "specified" },
