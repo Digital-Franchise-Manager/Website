@@ -9,8 +9,8 @@ export default function SignUp({ onBackToSignIn }: Props) {
   const [password, setPassword] = useState(""); const [confirmation, setConfirmation] = useState("");
   const [franchisePrimaryName, setFranchisePrimaryName] = useState("");
   const [franchiseSecondaryName, setFranchiseSecondaryName] = useState("");
-  const [franchisePrimaryColour, setFranchisePrimaryColour] = useState("");
-  const [franchiseSecondaryColour, setFranchiseSecondaryColour] = useState("");
+  const [franchisePrimaryColour, setFranchisePrimaryColour] = useState("#173D2A");
+  const [franchiseSecondaryColour, setFranchiseSecondaryColour] = useState("#B7F000");
   const [franchiseTertiaryColour, setFranchiseTertiaryColour] = useState("");
   const [franchiseAccentColour, setFranchiseAccentColour] = useState("");
   const [error, setError] = useState<string | null>(null); const [message, setMessage] = useState<string | null>(null);
@@ -26,7 +26,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
         invalid_postcode: "Enter a valid four-digit Australian postcode.",
         invalid_date_of_birth: "Enter a valid date of birth on or after 1 January 1900 that is not in the future.",
         invalid_franchise_name: "Enter both franchise names (maximum 60 characters each).",
-        invalid_franchise_colour: "Enter valid six-digit hexadecimal colours in #RRGGBB format.",
+        invalid_franchise_colour: "Choose valid franchise colours.",
         duplicate_franchise_colours: "Your primary and secondary franchise colours must be different."
       };
       setError(messages[v.issue ?? "invalid_email"]); return;
@@ -44,6 +44,7 @@ export default function SignUp({ onBackToSignIn }: Props) {
     if (result.error) { setError(result.error); return; }
     setMessage(result.needsEmailConfirmation ? "Account request received. Check your email and confirm your address before signing in." : "Your account is registered. You can now sign in.");
   }
+  const colourInputStyle = { width: "100%", minHeight: "48px", padding: "5px", borderRadius: "8px", cursor: "pointer", background: "transparent" } as const;
   return <section className="auth-panel" aria-labelledby="sign-up-title">
     <p className="eyebrow">ACCOUNT REGISTRATION</p><h2 id="sign-up-title">Create your DFM account</h2>
     <p className="auth-description">Enter your details, set your franchise identity and register with an email address you can verify.</p>
@@ -62,14 +63,26 @@ export default function SignUp({ onBackToSignIn }: Props) {
         <label htmlFor="register-franchise-secondary-name">Franchise secondary name (mascot)</label>
         <input id="register-franchise-secondary-name" value={franchiseSecondaryName} onChange={e => setFranchiseSecondaryName(e.target.value)} maxLength={60} placeholder="e.g. Bears" required/>
         <label htmlFor="register-franchise-primary-colour">Franchise primary colour</label>
-        <input id="register-franchise-primary-colour" value={franchisePrimaryColour} onChange={e => setFranchisePrimaryColour(e.target.value)} maxLength={7} placeholder="#173D2A" required/>
+        <div className="franchise-colour-control">
+          <input id="register-franchise-primary-colour" type="color" value={franchisePrimaryColour} onChange={e => setFranchisePrimaryColour(e.target.value.toUpperCase())} aria-label="Choose franchise primary colour" style={colourInputStyle} required/>
+          <output htmlFor="register-franchise-primary-colour">{franchisePrimaryColour}</output>
+        </div>
         <label htmlFor="register-franchise-secondary-colour">Franchise secondary colour</label>
-        <input id="register-franchise-secondary-colour" value={franchiseSecondaryColour} onChange={e => setFranchiseSecondaryColour(e.target.value)} maxLength={7} placeholder="#B7F000" required/>
+        <div className="franchise-colour-control">
+          <input id="register-franchise-secondary-colour" type="color" value={franchiseSecondaryColour} onChange={e => setFranchiseSecondaryColour(e.target.value.toUpperCase())} aria-label="Choose franchise secondary colour" style={colourInputStyle} required/>
+          <output htmlFor="register-franchise-secondary-colour">{franchiseSecondaryColour}</output>
+        </div>
         <label htmlFor="register-franchise-tertiary-colour">Franchise tertiary colour (optional)</label>
-        <input id="register-franchise-tertiary-colour" value={franchiseTertiaryColour} onChange={e => setFranchiseTertiaryColour(e.target.value)} maxLength={7} placeholder="#RRGGBB"/>
+        <div className="franchise-colour-control">
+          <input id="register-franchise-tertiary-colour" type="color" value={franchiseTertiaryColour || "#FFFFFF"} onChange={e => setFranchiseTertiaryColour(e.target.value.toUpperCase())} aria-label="Choose optional franchise tertiary colour" style={colourInputStyle}/>
+          <output htmlFor="register-franchise-tertiary-colour">{franchiseTertiaryColour || "Not selected"}</output>
+        </div>
         <label htmlFor="register-franchise-accent-colour">Franchise accent colour (optional)</label>
-        <input id="register-franchise-accent-colour" value={franchiseAccentColour} onChange={e => setFranchiseAccentColour(e.target.value)} maxLength={7} placeholder="#RRGGBB"/>
-        <p className="field-help">Enter colours as six-digit hex values, for example #B7F000. Tertiary and accent colours may be left blank.</p>
+        <div className="franchise-colour-control">
+          <input id="register-franchise-accent-colour" type="color" value={franchiseAccentColour || "#FFFFFF"} onChange={e => setFranchiseAccentColour(e.target.value.toUpperCase())} aria-label="Choose optional franchise accent colour" style={colourInputStyle}/>
+          <output htmlFor="register-franchise-accent-colour">{franchiseAccentColour || "Not selected"}</output>
+        </div>
+        <p className="field-help">Tap each colour swatch to open your device's colour picker. Primary and secondary colours must be different. Tertiary and accent colours are optional.</p>
       </fieldset>
       {error ? <p className="field-error" role="alert">{error}</p> : null}{message ? <p className="field-help" role="status">{message}</p> : null}
       <button className="primary-action" type="submit" disabled={busy}>{busy ? "Creating account…" : "Create account"}</button>
