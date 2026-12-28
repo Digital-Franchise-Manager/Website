@@ -206,11 +206,11 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
 
     const preview = new THREE.Group();
     const previewMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1, 0.16, 1),
+      new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshBasicMaterial({ color: lime, transparent: true, opacity: 0.28, depthWrite: false })
     );
     const previewEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 0.16, 1)),
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
       new THREE.LineBasicMaterial({ color: lime })
     );
     preview.add(previewMesh, previewEdges);
@@ -254,12 +254,10 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
       const validation = validateAssetPlacement(current.state, { footprint }, { x, z, rotation }, current.mode === "EDIT" ? current.selectedAssetId ?? undefined : undefined);
       const width = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.width : footprint.depth;
       const depth = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.depth : footprint.width;
-      previewMesh.geometry.dispose();
-      previewEdges.geometry.dispose();
-      previewMesh.geometry = new THREE.BoxGeometry(width, Math.max(footprint.height, 0.16), depth);
-      previewEdges.geometry = new THREE.EdgesGeometry(new THREE.BoxGeometry(width, Math.max(footprint.height, 0.16), depth));
-      previewMesh.position.y = Math.max(footprint.height, 0.16) / 2;
-      previewEdges.position.copy(previewMesh.position);
+      const previewHeight = Math.max(footprint.height, 0.16);
+      preview.scale.set(width, previewHeight, depth);
+      previewMesh.position.y = 0.5;
+      previewEdges.position.y = 0.5;
       (previewMesh.material as THREE.MeshBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
       (previewEdges.material as THREE.LineBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
       preview.position.set(x, 0, z);
