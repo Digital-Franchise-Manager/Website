@@ -77,6 +77,124 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
       addBox("Field-facing glazing", x, f.height * 0.55, f.depth / 2 + 0.07, f.width * 0.11, f.height * 0.42, 0.12, glass);
     }
     addBox("Entry canopy", 0, f.height + 0.35, f.depth / 2 + 2, Math.min(12, f.width * 0.4), 0.3, 4, roof);
+
+  } else if (asset.catalogueId === "asset-motel") {
+    const f = asset.footprint;
+    addBox("Motel guest-room wing", 0, f.height * 0.4, 0, f.width, f.height * 0.8, f.depth, wall);
+    addBox("Motel roof fascia", 0, f.height * 0.82, 0, f.width + 0.8, 0.35, f.depth + 0.8, roof);
+    addBox("Motel covered walkway", 0, f.height * 0.55, f.depth / 2 + 1.2, f.width * 0.92, 0.22, 2.4, roof);
+    const rooms = Math.max(4, Math.floor(f.width / 5));
+    for (let i = 0; i < rooms; i++) {
+      const x = -f.width * 0.42 + i * (f.width * 0.84 / Math.max(1, rooms - 1));
+      addBox("Motel room glazing", x, f.height * 0.48, f.depth / 2 + 0.07, 1.35, 1.25, 0.12, glass);
+      addBox("Motel room door", x + 1.05, f.height * 0.32, f.depth / 2 + 0.08, 0.72, 2.1, 0.14, roof);
+      addBox("Room number panel", x, f.height * 0.65, f.depth / 2 + 0.16, 0.65, 0.28, 0.08, limeMat);
+    }
+    addBox("Motel reception wing", -f.width * 0.34, f.height * 0.32, -f.depth * 0.58, f.width * 0.3, f.height * 0.64, f.depth * 0.22, makeMaterial(0xb8b4a3));
+    addBox("Motel reception glazing", -f.width * 0.34, f.height * 0.32, -f.depth * 0.7, f.width * 0.22, f.height * 0.42, 0.12, glass);
+    addBox("Motel entry canopy", -f.width * 0.34, f.height * 0.68, -f.depth * 0.74, f.width * 0.38, 0.28, 3.2, limeMat);
+  } else if (asset.catalogueId === "asset-hotel") {
+    const f = asset.footprint;
+    const floors = Math.max(3, Math.min(6, Math.floor(f.height / 2.5)));
+    addBox("Hotel tower", 0, f.height * 0.48, 0, f.width * 0.82, f.height * 0.96, f.depth * 0.78, makeMaterial(0x9da9a4));
+    addBox("Hotel podium", 0, f.height * 0.14, 0, f.width, f.height * 0.28, f.depth, wall);
+    for (let floor = 0; floor < floors; floor++) {
+      const y = f.height * 0.25 + floor * (f.height * 0.68 / floors);
+      for (let col = 0; col < 6; col++) {
+        const x = -f.width * 0.32 + col * (f.width * 0.64 / 5);
+        addBox("Hotel guest window", x, y, f.depth * 0.4 + 0.06, 1.8, 1.15, 0.12, glass);
+        addBox("Hotel balcony slab", x, y - 0.78, f.depth * 0.43, 2.1, 0.12, 1.1, concrete);
+        addBox("Hotel balcony rail", x, y - 0.38, f.depth * 0.48, 2.1, 0.55, 0.1, steel);
+      }
+    }
+    addBox("Hotel entrance glass", 0, f.height * 0.18, f.depth / 2 + 0.08, f.width * 0.38, f.height * 0.26, 0.14, glass);
+    addBox("Hotel entrance canopy", 0, f.height * 0.34, f.depth / 2 + 2, f.width * 0.48, 0.35, 4, roof);
+    addBox("Hotel roof plant enclosure", 0, f.height + 0.45, 0, f.width * 0.28, 0.9, f.depth * 0.28, steel);
+    addBox("Hotel sign panel", 0, f.height * 0.36, f.depth / 2 + 2.08, f.width * 0.24, 0.7, 0.12, limeMat);
+  } else if (asset.catalogueId === "asset-pub") {
+    const f = asset.footprint;
+    addBox("Pub main building", 0, f.height * 0.42, 0, f.width, f.height * 0.84, f.depth, makeMaterial(0xb9a88b));
+    addBox("Pub roof", 0, f.height * 0.88, 0, f.width + 1.5, 0.65, f.depth + 1.5, roof);
+    addBox("Pub veranda deck", 0, 0.22, f.depth / 2 + 2.2, f.width * 0.92, 0.35, 4.4, makeMaterial(0x795b3e));
+    addBox("Pub veranda awning", 0, f.height * 0.78, f.depth / 2 + 2.2, f.width, 0.28, 4.8, roof);
+    for (let x = -f.width * 0.4; x <= f.width * 0.4; x += f.width * 0.2) {
+      addBox("Pub veranda post", x, f.height * 0.42, f.depth / 2 + 4.1, 0.22, f.height * 0.72, 0.22, steel);
+      addBox("Pub front window", x, f.height * 0.45, f.depth / 2 + 0.08, 2.2, 2, 0.12, glass);
+    }
+    addBox("Pub entrance doors", 0, f.height * 0.28, f.depth / 2 + 0.12, 2.2, 2.7, 0.16, roof);
+    addBox("Pub fascia sign", 0, f.height * 0.72, f.depth / 2 + 0.22, f.width * 0.45, 0.75, 0.18, limeMat);
+    addCylinder("Pub chimney", -f.width * 0.32, f.height * 1.02, -f.depth * 0.2, 0.65, 0.8, 2.8, makeMaterial(0x746b60), 8);
+  } else if (asset.catalogueId === "asset-leagues-club") {
+    const f = asset.footprint;
+    addBox("Leagues club central hall", 0, f.height * 0.42, 0, f.width * 0.72, f.height * 0.84, f.depth, wall);
+    addBox("Leagues club east wing", f.width * 0.39, f.height * 0.3, -f.depth * 0.08, f.width * 0.22, f.height * 0.6, f.depth * 0.78, makeMaterial(0xa9b3ae));
+    addBox("Leagues club roof", 0, f.height * 0.88, 0, f.width * 0.78, 0.7, f.depth + 1.2, roof);
+    addBox("Leagues club glazed foyer", 0, f.height * 0.38, f.depth / 2 + 0.08, f.width * 0.5, f.height * 0.58, 0.14, glass);
+    addBox("Leagues club entrance canopy", 0, f.height * 0.73, f.depth / 2 + 2, f.width * 0.55, 0.35, 4, limeMat);
+    for (let x = -f.width * 0.3; x <= f.width * 0.3; x += f.width * 0.15) {
+      addBox("Leagues club upper glazing", x, f.height * 0.73, f.depth * 0.28, 2.4, 1.25, 0.12, glass);
+    }
+    addBox("Leagues club terrace", 0, 0.25, -f.depth / 2 - 2.5, f.width * 0.7, 0.35, 5, concrete);
+    addBox("Leagues club terrace balustrade", 0, 1.1, -f.depth / 2 - 4.8, f.width * 0.7, 0.9, 0.12, steel);
+  } else if (asset.catalogueId === "asset-residential-apartments") {
+    const f = asset.footprint;
+    const floors = Math.max(3, Math.min(7, Math.floor(f.height / 2.6)));
+    addBox("Apartment building core", 0, f.height * 0.48, 0, f.width, f.height * 0.96, f.depth, makeMaterial(0x9aa7a2));
+    for (let floor = 0; floor < floors; floor++) {
+      const y = f.height * 0.2 + floor * (f.height * 0.68 / floors);
+      for (let col = 0; col < 4; col++) {
+        const x = -f.width * 0.36 + col * (f.width * 0.72 / 3);
+        addBox("Apartment balcony", x, y - 0.62, f.depth / 2 + 0.42, 2.4, 0.12, 1.2, concrete);
+        addBox("Apartment balcony rail", x, y - 0.24, f.depth / 2 + 0.95, 2.4, 0.58, 0.1, steel);
+        addBox("Apartment window", x, y + 0.65, f.depth / 2 + 0.07, 1.7, 1.25, 0.12, glass);
+      }
+    }
+    addBox("Apartment entrance", 0, f.height * 0.12, f.depth / 2 + 0.08, f.width * 0.26, f.height * 0.2, 0.14, glass);
+    addBox("Apartment roof terrace", 0, f.height + 0.22, 0, f.width * 0.9, 0.35, f.depth * 0.9, concrete);
+  } else if (asset.catalogueId === "asset-merchandise-store") {
+    const f = asset.footprint;
+    addBox("Merchandise store shell", 0, f.height * 0.45, 0, f.width, f.height * 0.9, f.depth, makeMaterial(0x343e3a));
+    addBox("Merchandise store roof", 0, f.height * 0.94, 0, f.width + 0.8, 0.3, f.depth + 0.8, roof);
+    addBox("Retail display glazing", 0, f.height * 0.43, f.depth / 2 + 0.08, f.width * 0.78, f.height * 0.62, 0.14, glass);
+    addBox("Retail entrance door", f.width * 0.37, f.height * 0.38, f.depth / 2 + 0.16, 0.9, 2.4, 0.18, limeMat);
+    addBox("Store fascia", 0, f.height * 0.82, f.depth / 2 + 0.18, f.width * 0.82, 0.65, 0.2, limeMat);
+    addBox("Retail display plinth", -f.width * 0.2, 0.65, f.depth * 0.18, f.width * 0.28, 0.8, f.depth * 0.25, concrete);
+  } else if (asset.catalogueId === "asset-playground") {
+    const f = asset.footprint;
+    addBox("Playground softfall safety surface", 0, 0.12, 0, f.width, 0.24, f.depth, makeMaterial(0x4d8c72));
+    addBox("Play tower platform", -f.width * 0.2, 2.1, -f.depth * 0.12, f.width * 0.32, 0.35, f.depth * 0.3, makeMaterial(0xe6a83f));
+    for (const x of [-f.width * 0.34, -f.width * 0.06]) {
+      addBox("Play tower support", x, 1.15, -f.depth * 0.12, 0.24, 2.3, 0.24, makeMaterial(0x3d6d9a));
+    }
+    addBox("Play tower roof", -f.width * 0.2, 3.65, -f.depth * 0.12, f.width * 0.38, 0.25, f.depth * 0.34, makeMaterial(0xe45e45));
+    const slide = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.18, 7), makeMaterial(0x4f9bd0));
+    slide.position.set(f.width * 0.02, 1.15, -f.depth * 0.02);
+    slide.rotation.x = -0.36;
+    slide.castShadow = true;
+    slide.userData.assetId = asset.id;
+    group.add(slide);
+    for (const x of [-f.width * 0.36, f.width * 0.32]) {
+      addCylinder("Swing frame upright", x, 1.8, f.depth * 0.28, 0.12, 0.16, 3.6, steel);
+    }
+    addBox("Swing top beam", 0, 3.5, f.depth * 0.28, f.width * 0.7, 0.16, 0.16, steel);
+    for (const x of [-f.width * 0.22, f.width * 0.16]) {
+      addBox("Swing chain", x, 2.4, f.depth * 0.28, 0.06, 1.9, 0.06, steel);
+      addBox("Swing seat", x, 1.35, f.depth * 0.28, 0.9, 0.16, 0.5, makeMaterial(0xe9c84a));
+    }
+    addCylinder("Playground roundabout", f.width * 0.28, 0.55, -f.depth * 0.28, 1.6, 1.6, 0.18, makeMaterial(0xe45e45));
+  } else if (asset.catalogueId === "asset-entertainment-precinct") {
+    const f = asset.footprint;
+    addBox("Entertainment precinct plaza", 0, 0.08, 0, f.width, 0.16, f.depth, concrete);
+    addBox("Entertainment main pavilion", 0, f.height * 0.28, -f.depth * 0.18, f.width * 0.56, f.height * 0.56, f.depth * 0.5, wall);
+    addBox("Entertainment pavilion roof", 0, f.height * 0.58, -f.depth * 0.18, f.width * 0.62, 0.55, f.depth * 0.56, roof);
+    addBox("Entertainment glazed frontage", 0, f.height * 0.3, f.depth * 0.08, f.width * 0.5, f.height * 0.4, 0.14, glass);
+    addBox("Outdoor performance stage", 0, 0.75, f.depth * 0.34, f.width * 0.34, 1.1, f.depth * 0.22, makeMaterial(0x293633));
+    addBox("Stage canopy", 0, f.height * 0.48, f.depth * 0.34, f.width * 0.4, 0.4, f.depth * 0.26, limeMat);
+    for (let row = 0; row < 3; row++) {
+      addBox("Outdoor event seating tier", 0, 0.3 + row * 0.38, f.depth * (0.1 + row * 0.09), f.width * 0.3, 0.22, 1.8, steel);
+    }
+    addBox("Entertainment east retail wing", -f.width * 0.36, f.height * 0.16, -f.depth * 0.18, f.width * 0.16, f.height * 0.32, f.depth * 0.46, makeMaterial(0x4c6259));
+    addBox("Entertainment west hospitality wing", f.width * 0.36, f.height * 0.16, -f.depth * 0.18, f.width * 0.16, f.height * 0.32, f.depth * 0.46, makeMaterial(0x756b58));
   } else if (asset.catalogueId === "infra-carpark") {
     addBox("Car park hardstand", 0, 0.08, 0, asset.footprint.width, 0.16, asset.footprint.depth, makeMaterial(0x3a4242));
     const count = Math.max(2, Math.floor(asset.footprint.width / 6));
