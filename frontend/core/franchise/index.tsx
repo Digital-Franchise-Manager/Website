@@ -2,6 +2,7 @@ import { useState } from "react";
 import FranchiseOnboarding from "./FranchiseOnboarding";
 import FranchiseProfile from "./FranchiseProfile";
 import FranchiseProgression from "./FranchiseProgression";
+import ConstructionStudio from "./ConstructionStudio";
 import type { FranchiseDraft, FranchiseIdentityInput } from "./franchise.types";
 
 export default function FranchiseOverview() {
@@ -15,6 +16,7 @@ export default function FranchiseOverview() {
         <>
           <FranchiseProfile franchise={franchise} onEdit={() => setFranchise(null)} />
           <FranchiseProgression />
+          <ConstructionStudio franchiseId={franchise.abbreviation.toLowerCase()} />
         </>
       ) : <FranchiseOnboarding onCreate={handleCreate} />}
     </section>
