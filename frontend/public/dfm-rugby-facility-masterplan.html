@@ -412,11 +412,17 @@ for(let z=-160;z<150;z+=12)box(roads,'Road centre dash',155,.09,z,.18,.035,5,mat
 const park=new THREE.Group();root.add(park);groups.parking=park;
 box(park,'Main car park hardstand',-102,.02,-145,100,.18,46,mats.asphalt,'Main car park with 30 marked spaces total, including 3 accessible bays, plus a central aisle.');
 for(let row=0;row<2;row++)for(let i=0;i<15;i++){
+ // The first three positions in the clubhouse-side row are accessible bays,
+ // so they replace standard bays rather than increasing the site capacity.
+ if(row===1&&i<3)continue;
  const x=-147+i*6.35,z=-160+row*29;
  box(park,'Parking bay divider',x,.14,z,5.8,.025,.14,mats.line,null,{cast:false});
  box(park,'Parking bay end line',x-2.85,.14,z+(row===0?5.2:-5.2),.14,.025,10.4,mats.line,null,{cast:false});
 }
-for(let i=0;i<3;i++){const x=-146+i*6.5;box(park,'Accessible parking bay',x,.15,-130,5.8,.03,.15,mats.lime,'One of three accessible parking spaces included within the 30-space total.');}
+for(let i=0;i<3;i++){
+ const x=-147+i*6.35;
+ box(park,'Accessible parking bay',x,.15,-130,5.8,.03,.15,mats.lime,'One of three accessible parking spaces included within the 30-space total.');
+}
 box(park,'Accessible parking symbol panel',-139,.2,-130,1.4,.04,1.4,mats.blue,'Accessible parking marking.');
 box(park,'Service loading zone',-35,.03,-143,22,.18,14,mats.concrete,'Clubhouse service and delivery loading area.');
 // Marked pedestrian crossing linking the parking aisle to the clubhouse forecourt.
