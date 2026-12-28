@@ -202,8 +202,8 @@ export default function ConstructionStudio({ franchiseId }: Props) {
 
         <aside className="construction-properties">
           <div className="construction-panel-title"><h3>Property & asset details</h3></div>
-          <label>Available franchise funds (AUD)<input type="number" min="0" step="1000" value={state.treasuryAUD} onChange={event => updateFunds("treasuryAUD", event.target.value)} /></label>
-          <label>Finance credit limit (AUD)<input type="number" min="0" step="1000" value={state.creditLimitAUD} onChange={event => updateFunds("creditLimitAUD", event.target.value)} /></label>
+          <label>Prototype treasury balance (AUD)<input type="number" min="0" step="1000" value={state.treasuryAUD} onChange={event => updateFunds("treasuryAUD", event.target.value)} /></label>
+          <label>Prototype finance credit limit (AUD)<input type="number" min="0" step="1000" value={state.creditLimitAUD} onChange={event => updateFunds("creditLimitAUD", event.target.value)} /></label>
           {state.mode === "BUILD" && <div className="construction-finance-form">
             <h4>Acquisition method</h4>
             <select value={method} onChange={event => setMethod(event.target.value as AcquisitionMethod)}><option value="PURCHASE">Outright purchase</option><option value="LEASE">Lease</option><option value="FINANCE">Finance</option></select>
@@ -219,7 +219,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
           <div className="construction-asset-register"><h4>Asset register</h4><p>{activeAssets.length} active · {state.assets.length - activeAssets.length} decommissioned</p><div>{activeAssets.map(asset => <button type="button" key={asset.id} onClick={() => selectAsset(asset.id)}>{asset.name}<small>{asset.ownership}</small></button>)}</div></div>
         </aside>
       </div>
-      <p className="construction-disclaimer">Prototype limitation: this first integrated workspace uses a scalable 2D site-plan interaction layer. The supplied Three.js facility scene is not yet connected to this React module. Financial quotes and balances are simulation inputs; demolition charges, scheduled repayments, lease billing and server-authoritative persistence remain to be implemented.</p>
+      <p className="construction-disclaimer">Prototype scope: the construction editor now uses a Three.js 3D property scene with procedural asset models, placement previews, snapping and rotation. Catalogue prices and some dimensions are provisional. Treasury and finance values are local simulation inputs; demolition costs, scheduled repayments, lease billing, high-detail GLB models and server-authoritative persistence remain future work.</p>
     </section>
   );
 }
