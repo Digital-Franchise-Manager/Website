@@ -1,4 +1,5 @@
 import { BUILDING_CATALOGUE, getBuildingPlannerCapacity, canStartBuildingProject as canStartCatalogueProject, startBuildingProject, completeBuildingProject } from "../../backend/dist/core/franchise/workforce/building-planner.engine.js";
+import { DFM_CATALOGUE } from "../../backend/dist/core/construction/construction.engine.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -93,4 +94,23 @@ test("Building Planner project lifecycle requires configured catalogue values an
   assert.equal(completeBuildingProject(started, "project-1").projects[0].status, "completed");
   assert.equal(canStartCatalogueProject(entry, { ...state, projects: [started.projects[0], { ...started.projects[0], id: "project-2" }] }), false);
   assert.equal(canStartCatalogueProject({ ...entry, isUpgrade: true }, state), false);
+});
+
+
+test("Building Planner and Construction Studio use one canonical catalogue", () => {
+  assert.equal(BUILDING_CATALOGUE.length, DFM_CATALOGUE.length);
+  assert.equal(new Set(BUILDING_CATALOGUE.map(item => item.id)).size, BUILDING_CATALOGUE.length);
+  assert.deepEqual(
+    [...new Set(BUILDING_CATALOGUE.map(item => item.category))].sort(),
+    ["assets", "facilities", "infrastructure"],
+  );
+  const assetNames = BUILDING_CATALOGUE.filter(item => item.category === "assets").map(item => item.title).sort();
+  assert.deepEqual(assetNames, [
+    "Entertainment Precinct", "Hotel", "Kids Playground", "Leagues Club",
+    "Merchandise Store", "Motel", "Pub", "Residential Apartments",
+  ].sort());
+  assert.ok(BUILDING_CATALOGUE.every(item =>
+    item.price === null && item.buildTimeDays === null
+      && item.requiredFranchiseRank === null && item.requiredFanbase === null
+  ), "Unapproved finance and unlock values must remain unavailable in the shared planner.");
 });
