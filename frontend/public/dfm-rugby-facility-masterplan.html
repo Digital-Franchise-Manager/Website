@@ -448,7 +448,7 @@ function car(parent,x,z,colour=0x6c7d85,rot=0){
  box(g,'Vehicle front windscreen',0,1.85,1.02,1.62,.65,.08,mats.glass,null,{cast:false});
  box(g,'Vehicle rear windscreen',0,1.85,-1.2,1.62,.65,.08,mats.glass,null,{cast:false});
 }
-for(let i=0;i<12;i++){car(park,-147+i*6.35,-153,[0x637b8c,0x9a9d9b,0x253b42,0xddd9c9][i%4]);car(park,-147+i*6.35,-124,[0x7e8588,0x293f47,0x9a9d9b][i%3],Math.PI);}
+// Place one vehicle centrally within each standard bay; leave all three accessible bays unobstructed.\nfor(let i=0;i<15;i++){\n const x=-147+i*6.35;\n car(park,x,-160,[0x637b8c,0x9a9d9b,0x253b42,0xddd9c9][i%4]);\n if(i>=3)car(park,x,-131,[0x7e8588,0x293f47,0x9a9d9b][i%3],Math.PI);\n}
 
 // Playground zone with softfall, play tower, slide, swings, seesaw, shade sail
 const play=new THREE.Group();play.position.set(-112,0,105);root.add(play);groups.playground=play;
