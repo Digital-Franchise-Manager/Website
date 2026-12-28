@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import ThreeConstructionViewport from "./ThreeConstructionViewport";
 import {
   DFM_CATALOGUE,
   acquireConstructionAsset,
@@ -26,6 +27,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [search, setSearch] = useState("");
   const [catalogueId, setCatalogueId] = useState<string | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [placementRotation, setPlacementRotation] = useState(0);
   const [method, setMethod] = useState<AcquisitionMethod>("PURCHASE");
   const [price, setPrice] = useState("0");
   const [deposit, setDeposit] = useState("0");
@@ -70,38 +72,55 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     setState(current => ({ ...current, [field]: amount }));
   }
 
-  function siteClick(event: MouseEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * state.property.width;
-    const z = ((event.clientY - rect.top) / rect.height - 0.5) * state.property.depth;
-
+  function handleBuildAt(itemId: string, x: number, z: number) {
+    const item = DFM_CATALOGUE.find(entry => entry.id === itemId);
+    if (!item) return;
     try {
-      if (state.mode === "BUILD") {
-        if (!selectedItem) {
-          setMessage("Choose an item from the catalogue before placing it.");
-          return;
-        }
-        const assetId = crypto.randomUUID();
-        let next = placeConstructionAsset(state, selectedItem.id, { x, z, rotation: 0 }, assetId);
-        next = acquireConstructionAsset(next, assetId, {
-          method,
-          amountAUD: Number(price),
-          depositAUD: Number(deposit),
-          monthlyAUD: Number(monthly),
-          termMonths: Number(term),
-          interestRateAnnual: Number(interest),
-        }, crypto.randomUUID());
-        setState(next);
-        setSelectedAssetId(assetId);
-        setMessage(`${selectedItem.name} placed and ${method.toLowerCase()} transaction recorded.`);
-      } else if (state.mode === "EDIT" && selectedAsset) {
-        setState(current => editConstructionAsset(current, selectedAsset.id, { ...selectedAsset.position, x, z }));
-        setMessage(`${selectedAsset.name} position updated.`);
-      } else {
-        setMessage(state.mode === "EDIT" ? "Select an asset first, then tap its new location." : "Select an asset to review it before demolition.");
-      }
+      const assetId = crypto.randomUUID();
+      let next = placeConstructionAsset(state, itemId, { x, z, rotation: placementRotation }, assetId);
+      next = acquireConstructionAsset(next, assetId, {
+        method,
+        amountAUD: Number(price),
+        depositAUD: Number(deposit),
+        monthlyAUD: Number(monthly),
+        termMonths: Number(term),
+        interestRateAnnual: Number(interest),
+      }, crypto.randomUUID());
+      setState(next);
+      setSelectedAssetId(assetId);
+      setMessage(`${item.name} placed in the 3D property and ${method.toLowerCase()} transaction recorded.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Construction action could not be completed.");
+    }
+  }
+
+  function handleMoveAt(assetId: string, x: number, z: number) {
+    const asset = state.assets.find(entry => entry.id === assetId);
+    if (!asset) return;
+    try {
+      setState(current => editConstructionAsset(current, assetId, { ...asset.position, x, z }));
+      setMessage(`${asset.name} moved in the 3D property.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Asset could not be moved.");
+    }
+  }
+
+    function rotateSelection() {
+    if (state.mode === "BUILD" && selectedItem) {
+      setPlacementRotation(current => current + Math.PI / 2);
+      setMessage(`${selectedItem.name} placement rotated 90 degrees.`);
+      return;
+    }
+    if (state.mode === "EDIT" && selectedAsset) {
+      try {
+        setState(current => editConstructionAsset(current, selectedAsset.id, {
+          ...selectedAsset.position,
+          rotation: selectedAsset.position.rotation + Math.PI / 2,
+        }));
+        setMessage(`${selectedAsset.name} rotated 90 degrees.`);
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "Asset could not be rotated.");
+      }
     }
   }
 
@@ -110,7 +129,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     const asset = state.assets.find(entry => entry.id === assetId);
     if (!asset) return;
     if (state.mode === "DEMOLISH") setMessage(`Selected ${asset.name}. Review the details, then confirm demolition.`);
-    else if (state.mode === "EDIT") setMessage(`Selected ${asset.name}. Tap a new location on the site plan to move it.`);
+    else if (state.mode === "EDIT") setMessage(`Selected ${asset.name}. Tap a new location in the 3D property to move it.`);
     else setMessage(`${asset.name} · ${asset.ownership} · ${asset.status.replaceAll("_", " ")}`);
   }
 
@@ -130,7 +149,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     <section className="construction-studio" aria-labelledby="construction-studio-title">
       <div className="construction-heading">
         <div><span className="eyebrow">FRANCHISE PROPERTY DEVELOPMENT</span><h2 id="construction-studio-title">Construction & development</h2><p>Build, modify and manage the physical property owned by this franchise.</p></div>
-        <span className="construction-session-label">LOCAL PROTOTYPE · NOT SERVER-SYNCED</span>
+        <span className="construction-session-label">3D EDITOR · LOCAL PROTOTYPE</span>
       </div>
 
       <div className="construction-modebar" role="group" aria-label="Construction mode">
@@ -139,6 +158,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             {mode === "BUILD" ? "＋" : mode === "EDIT" ? "↗" : "×"} {mode}
           </button>
         ))}
+        <button type="button" className="construction-mode construction-rotate" onClick={rotateSelection} disabled={!(state.mode === "BUILD" ? selectedItem : state.mode === "EDIT" ? selectedAsset : false)}>↻ ROTATE 90°</button>
         <div className="construction-placement">
           <label htmlFor="placement-mode">Placement</label>
           <select id="placement-mode" value={state.placementMode} onChange={event => setState(current => setPlacementMode(current, event.target.value as "GRID" | "FREE"))}>
@@ -164,14 +184,18 @@ export default function ConstructionStudio({ franchiseId }: Props) {
         </aside>
 
         <div className="construction-site-column">
-          <div className="construction-site-toolbar"><b>PROPERTY SITE PLAN</b><span>{state.property.width} m × {state.property.depth} m · {activeAssets.length} active assets</span></div>
-          <div className="construction-site" onClick={siteClick} role="application" aria-label="Interactive franchise property plan">
-            <div className="construction-site-grid" />
-            {activeAssets.map(asset => <button type="button" key={asset.id} title={asset.name} className={selectedAssetId === asset.id ? "construction-footprint selected" : "construction-footprint"} data-starter={asset.protectedStarterAsset ? "true" : "false"} style={{ left: `${50 + asset.position.x / state.property.width * 100}%`, top: `${50 + asset.position.z / state.property.depth * 100}%`, width: `${asset.footprint.width / state.property.width * 100}%`, height: `${asset.footprint.depth / state.property.depth * 100}%`, transform: `translate(-50%, -50%) rotate(${asset.position.rotation}rad)` }} onClick={event => { event.stopPropagation(); selectAsset(asset.id); }}>
-              <span>{asset.name}</span>
-            </button>)}
-            {selectedItem && state.mode === "BUILD" && <div className="construction-placement-hint">Selected: {selectedItem.name} · tap open land to place</div>}
-          </div>
+          <div className="construction-site-toolbar"><b>3D PROPERTY CONSTRUCTION VIEW</b><span>{state.property.width} m × {state.property.depth} m · {activeAssets.length} active assets</span></div>
+          <ThreeConstructionViewport
+            state={state}
+            selectedItem={selectedItem}
+            selectedAssetId={selectedAssetId}
+            mode={state.mode}
+            placementMode={state.placementMode}
+            placementRotation={placementRotation}
+            onBuild={handleBuildAt}
+            onMove={handleMoveAt}
+            onSelect={selectAsset}
+          />
           <div className="construction-status" role="status">{message}</div>
           <div className="construction-site-legend"><span><i className="starter" /> Starter property</span><span><i className="built" /> New development</span><span><i className="selected" /> Selected object</span></div>
         </div>
