@@ -90,6 +90,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch { return { error: safeAuthError() }; }
   }, []);
 
+  const verifyEmail = useCallback(async (email: string, token: string): Promise<AuthActionResult> => {
+    if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
+    try {
+      const { error } = await supabase.auth.verifyOtp({ email, token, type: "signup" });
+      return { error: error ? "That verification code is invalid or has expired. Request a new code and try again." : null };
+    } catch { return { error: safeAuthError() }; }
+  }, []);
+
+  const resendEmailCode = useCallback(async (email: string): Promise<AuthActionResult> => {
+    if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
+    try {
+      const { error } = await supabase.auth.resend({ type: "signup", email });
+      return { error: error ? "A new verification code could not be sent. Please wait and try again." : null };
+    } catch { return { error: safeAuthError() }; }
+  }, []);
+
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
     if (!supabase) return { error: null };
     try {
@@ -99,8 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
-    session, user, assurance, isLoading, signIn, signUp, signOut, refreshAssurance
-  }), [session, user, assurance, isLoading, signIn, signUp, signOut, refreshAssurance]);
+    session, user, assurance, isLoading, signIn, signUp, verifyEmail, resendEmailCode, signOut, refreshAssurance
+  }), [session, user, assurance, isLoading, signIn, signUp, verifyEmail, resendEmailCode, signOut, refreshAssurance]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
