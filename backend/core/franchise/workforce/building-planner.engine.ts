@@ -1,4 +1,7 @@
+import { DFM_CATALOGUE } from "../../construction/construction.engine";
+
 export type PlannerCategory = "facilities" | "assets" | "infrastructure";
+
 export interface BuildingCatalogueEntry {
   id: string; category: PlannerCategory; title: string; description: string;
   price: number | null; buildTimeDays: number | null; requiredFranchiseRank: number | null;
@@ -16,25 +19,24 @@ export function getBuildingPlannerCapacity(franchiseRank: number) {
   const slots = franchiseRank >= 5 ? 3 : franchiseRank >= 3 ? 2 : 1;
   return { plannerSlots: slots, activeProjectLimit: slots };
 }
-export const BUILDING_CATALOGUE: readonly BuildingCatalogueEntry[] = Object.freeze([
-  { id:"main-field",category:"facilities",title:"Main Field",description:"Primary rugby league playing surface and venue presentation.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false },
-  { id:"training-field",category:"facilities",title:"Training Field",description:"Dedicated training facility for franchise operations.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false },
-  { id:"clubhouse",category:"facilities",title:"Clubhouse",description:"Starting administration and franchise operations building.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false },
-  { id:"medical-centre",category:"facilities",title:"Medical Centre",description:"Dedicated medical administration and treatment facility.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"junior-academy",category:"facilities",title:"Junior Academy",description:"Junior development administration and pathway facility.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"centre-of-excellence",category:"facilities",title:"Centre of Excellence",description:"Specialist training and administration precinct.",price:null,buildTimeDays:null,requiredFranchiseRank:4,requiredFanbase:null,isUpgrade:false },
-  { id:"leagues-club",category:"facilities",title:"Leagues Club",description:"Member and hospitality venue developed from the club pub.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"luxury-hotel",category:"facilities",title:"Luxury Hotel",description:"Hotel facility developed from the local motel.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"merchandise-store",category:"facilities",title:"Merchandise Store",description:"Official franchise retail facility.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"stadium-grandstands",category:"assets",title:"Grandstands",description:"Four main stands and four corner sections.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"fleet",category:"assets",title:"Franchise Fleet",description:"Buses and transport assets for franchise operations.",price:null,buildTimeDays:null,requiredFranchiseRank:2,requiredFanbase:null,isUpgrade:false },
-  { id:"scoreboards",category:"assets",title:"LED Scoreboards",description:"Venue scoreboards and matchday display assets.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"security-systems",category:"assets",title:"Security Systems",description:"CCTV, access control and venue monitoring equipment.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false },
-  { id:"car-park",category:"assets",title:"Car Park",description:"Franchise parking and vehicle access asset.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false },
-  { id:"public-transport",category:"infrastructure",title:"Public Transport Access",description:"Public transport access and passenger movement infrastructure.",price:null,buildTimeDays:null,requiredFranchiseRank:3,requiredFanbase:null,isUpgrade:false },
-  { id:"precinct-roads",category:"infrastructure",title:"Precinct Roads",description:"Internal roads, service access and traffic circulation.",price:null,buildTimeDays:null,requiredFranchiseRank:2,requiredFanbase:null,isUpgrade:false },
-  { id:"utilities",category:"infrastructure",title:"Utilities Network",description:"Power, water, drainage and essential precinct services.",price:null,buildTimeDays:null,requiredFranchiseRank:1,requiredFanbase:null,isUpgrade:false }
-]);
+// Building Planner consumes the canonical Construction Studio catalogue.
+// Rank, fanbase, price and build-time gates remain unavailable until sourced from
+// the authenticated HQ catalogue; provisional scene estimates are not finance data.
+export const BUILDING_CATALOGUE: readonly BuildingCatalogueEntry[] = Object.freeze(
+  DFM_CATALOGUE.map((item): BuildingCatalogueEntry => ({
+    id: item.id === "facility-training-field" ? "main-field" : item.id,
+    category: item.department === "FACILITY" ? "facilities"
+      : item.department === "ASSETS" ? "assets" : "infrastructure",
+    title: item.name,
+    description: item.description,
+    price: null,
+    buildTimeDays: null,
+    requiredFranchiseRank: null,
+    requiredFanbase: null,
+    isUpgrade: false,
+  })),
+);
+
 export function canStartBuildingProject(entry: BuildingCatalogueEntry, state: BuildingPlannerState): boolean {
   if (entry.isUpgrade || entry.price === null || entry.buildTimeDays === null || entry.requiredFranchiseRank === null || entry.requiredFanbase === null) return false;
   const active = state.projects.filter(project => project.status === "under-construction").length;
