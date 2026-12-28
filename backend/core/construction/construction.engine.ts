@@ -135,13 +135,13 @@ export function snapCoordinate(value: number, state: ConstructionState): number 
   return state.placementMode === "FREE" ? value : Math.round(value / state.gridSize) * state.gridSize;
 }
 export function validateAssetPlacement(state: ConstructionState, item: Pick<CatalogueItem, "footprint">, position: SitePosition, ignoreAssetId?: string): ValidationResult {
-  const width = Math.abs(Math.cos(position.rotation)) > 0.5 ? item.footprint.width : item.footprint.depth;
-  const depth = Math.abs(Math.cos(position.rotation)) > 0.5 ? item.footprint.depth : item.footprint.width;
+  const candidate = { ...position, x: snapCoordinate(position.x, state), z: snapCoordinate(position.z, state) };
+  const width = Math.abs(Math.cos(candidate.rotation)) > 0.5 ? item.footprint.width : item.footprint.depth;
+  const depth = Math.abs(Math.cos(candidate.rotation)) > 0.5 ? item.footprint.depth : item.footprint.width;
   const halfW = width / 2, halfD = depth / 2;
-  if (position.x - halfW < -state.property.width / 2 || position.x + halfW > state.property.width / 2 || position.z - halfD < -state.property.depth / 2 || position.z + halfD > state.property.depth / 2) {
+  if (candidate.x - halfW < -state.property.width / 2 || candidate.x + halfW > state.property.width / 2 || candidate.z - halfD < -state.property.depth / 2 || candidate.z + halfD > state.property.depth / 2) {
     return { valid: false, reason: "The object would extend beyond the property boundary." };
   }
-  const candidate = { ...position, x: snapCoordinate(position.x, state), z: snapCoordinate(position.z, state) };
   for (const asset of state.assets) {
     if (asset.id === ignoreAssetId || asset.status === "DECOMMISSIONED") continue;
     if (intersects(candidate, item.footprint, asset.position, asset.footprint)) return { valid: false, reason: `Placement overlaps ${asset.name}.` };
@@ -152,6 +152,7 @@ export function placeConstructionAsset(state: ConstructionState, itemId: string,
   if (state.mode !== "BUILD") throw new Error("Switch to Build mode before placing an item.");
   const item = DFM_CATALOGUE.find((entry) => entry.id === itemId);
   if (!item) throw new Error("Catalogue item was not found.");
+  if (state.assets.some((asset) => asset.id === id)) throw new Error("Asset ID already exists.");
   const validation = validateAssetPlacement(state, item, position);
   if (!validation.valid) throw new Error(validation.reason);
   const now = timestamp();
@@ -170,6 +171,7 @@ export function editConstructionAsset(state: ConstructionState, assetId: string,
   if (!asset) throw new Error("Asset was not found.");
   const item = DFM_CATALOGUE.find((entry) => entry.id === asset.catalogueId);
   if (item && !item.movable && (asset.position.x !== position.x || asset.position.z !== position.z)) throw new Error("This infrastructure item cannot be moved after construction.");
+  if (item && !item.rotatable && asset.position.rotation !== position.rotation) throw new Error("This asset cannot be rotated after construction.");
   const validation = validateAssetPlacement(state, asset, position, assetId);
   if (!validation.valid) throw new Error(validation.reason);
   return { ...state, assets: state.assets.map((entry) => entry.id === assetId ? { ...entry, position: { ...position, x: snapCoordinate(position.x, state), z: snapCoordinate(position.z, state) }, updatedAt: timestamp() } : entry) };
@@ -184,6 +186,7 @@ export function demolishConstructionAsset(state: ConstructionState, assetId: str
 export function acquireConstructionAsset(state: ConstructionState, assetId: string, quote: AcquisitionQuote, transactionId: string): ConstructionState {
   const asset = state.assets.find((entry) => entry.id === assetId);
   if (!asset || asset.protectedStarterAsset) throw new Error("A purchasable, non-starter asset is required.");
+  if (state.transactions.some((transaction) => transaction.assetId === assetId)) throw new Error("An acquisition transaction already exists for this asset.");
   if (!Number.isFinite(quote.amountAUD) || quote.amountAUD <= 0) throw new Error("Enter a valid positive asset price in AUD.");
   const deposit = quote.depositAUD ?? 0;
   if (quote.method === "PURCHASE" && state.treasuryAUD < quote.amountAUD) throw new Error("Insufficient franchise funds for an outright purchase.");
