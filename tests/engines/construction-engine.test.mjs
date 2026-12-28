@@ -102,3 +102,45 @@ test("outright, lease and finance acquisitions are recorded with upfront cash co
   assert.equal(state.assets.find((asset) => asset.id === "asset-scoreboard-001").ownership, "LEASED");
   assert.equal(state.assets.find((asset) => asset.id === "asset-scoreboard-001").leaseMonthsRemaining, 36);
 });
+
+
+import {
+  encodeConstructionSnapshot,
+  decodeConstructionSnapshot,
+  CONSTRUCTION_SNAPSHOT_VERSION,
+} from "../../backend/dist/core/construction/construction.persistence.js";
+
+test("construction snapshots round-trip through the versioned local format", () => {
+  const state = createInitialConstructionState("franchise-001", 25000);
+  const encoded = encodeConstructionSnapshot(state);
+  const decoded = decodeConstructionSnapshot(encoded, "franchise-001");
+  assert.equal(decoded.ok, true);
+  assert.equal(decoded.migratedLegacy, false);
+  assert.equal(decoded.state.franchiseId, state.franchiseId);
+  assert.deepEqual(decoded.state.assets, state.assets);
+  assert.equal(JSON.parse(encoded).schemaVersion, CONSTRUCTION_SNAPSHOT_VERSION);
+});
+
+test("construction snapshot reader migrates valid legacy raw-state saves", () => {
+  const state = createInitialConstructionState("franchise-001");
+  const decoded = decodeConstructionSnapshot(JSON.stringify(state), "franchise-001");
+  assert.equal(decoded.ok, true);
+  assert.equal(decoded.migratedLegacy, true);
+  assert.deepEqual(decoded.state, state);
+});
+
+test("construction snapshot reader rejects cross-franchise and malformed data", () => {
+  const state = createInitialConstructionState("franchise-001");
+  assert.equal(decodeConstructionSnapshot(encodeConstructionSnapshot(state), "franchise-002").ok, false);
+  assert.equal(decodeConstructionSnapshot("{not-json", "franchise-001").ok, false);
+  assert.equal(decodeConstructionSnapshot(JSON.stringify({ schemaVersion: 999, state }), "franchise-001").ok, false);
+});
+
+test("construction snapshot reader rejects invalid asset values and oversized payloads", () => {
+  const state = createInitialConstructionState("franchise-001");
+  const invalid = structuredClone(state);
+  invalid.assets[0].position.x = Number.NaN;
+  const invalidEnvelope = JSON.stringify({ schemaVersion: CONSTRUCTION_SNAPSHOT_VERSION, savedAt: new Date().toISOString(), state: invalid });
+  assert.equal(decodeConstructionSnapshot(invalidEnvelope, "franchise-001").ok, false);
+  assert.equal(decodeConstructionSnapshot("x".repeat(5 * 1024 * 1024 + 1), "franchise-001").ok, false);
+});
