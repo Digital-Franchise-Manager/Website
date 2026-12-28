@@ -497,10 +497,13 @@ for(const [x,z,w,d] of [[-55,-125,18,3],[-12,-125,18,3],[30,-125,18,3],[-52,-163
 const boundary=new THREE.Group();root.add(boundary);groups.boundary=boundary;
 const boundaryPosts=[];
 for(const side of [-1,1]){
- for(let z=-210;z<=210.001;z+=8)boundaryPosts.push({x:side*255,y:1.2,z});
+ for(let i=0;i<=52;i++){const z=-210+i*(420/52);boundaryPosts.push({x:side*255,y:1.2,z});}
  box(boundary,'Perimeter fence rail',side*255,2.3,0,.12,.12,420,mats.dark);
 }
-for(let x=-255;x<=255.001;x+=8){boundaryPosts.push({x,y:1.2,z:210});boundaryPosts.push({x,y:1.2,z:-210});}
+for(let i=1;i<64;i++){
+ const x=-255+i*(510/64);
+ boundaryPosts.push({x,y:1.2,z:210});boundaryPosts.push({x,y:1.2,z:-210});
+}
 addInstances(boundary,'Site perimeter fence posts',cachedCylinderGeometry(.08,.1,2.4,8),mats.dark,boundaryPosts);
 box(boundary,'Perimeter fence rail',0,2.3,210,510,.12,.12,mats.dark);
 box(boundary,'Perimeter fence rail',0,2.3,-210,510,.12,.12,mats.dark);
