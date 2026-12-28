@@ -10,6 +10,7 @@ import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
 import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
+import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 
 type AppSection = SectionId | "coaches" | "workforce";
@@ -27,7 +28,7 @@ function AuthenticatedWorkspace() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
   useEffect(() => { if (activeSection !== "drl") setDrlView("gateway"); }, [activeSection]);
-  function navigate(section: AppSection) {
+  function navigatePath(nextPath: string) {\n    const normalised = normaliseAppPath(nextPath);\n    if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);\n    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");\n  }\n  function navigate(section: AppSection) {
     const nextPath = sectionPaths[section];
     if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
     setActivePath(nextPath); setActiveSection(section);
@@ -40,20 +41,20 @@ function AuthenticatedWorkspace() {
     window.addEventListener("popstate", syncLocation);
     return () => window.removeEventListener("popstate", syncLocation);
   }, []);
-  const routeImplemented = sectionFromPath(activePath) !== null;
+  const hqRoute = resolveFranchiseHqRoute(activePath);\n  const routeImplemented = sectionFromPath(activePath) !== null && (!hqRoute || hqRoute.status === "implemented-preview");\n  const pageTitle = hqRoute?.label ?? sectionTitles[activeSection];
   const activeContext = activeSection === "drl" ? drlView === "classic" ? "CLASSIC BANK · LOCAL PREVIEW" : drlView === "draft" ? "DRAFT ALLOCATION · NO BANK" : drlView === "recruitment" ? "DRL RECRUITMENT" : contextLabels.drl : contextLabels[activeSection];
-  const breadcrumb = activeSection === "stadium" ? "Franchise HQ / Stadium" : activeSection === "coaches" ? "Platform / Coaches Lounge" : `Platform / ${sectionTitles[activeSection]}`;
+  const breadcrumb = hqRoute && activePath !== "/hq" ? `Franchise HQ / ${hqRoute.label}` : activeSection === "stadium" ? "Franchise HQ / Stadium" : activeSection === "coaches" ? "Platform / Coaches Lounge" : `Platform / ${sectionTitles[activeSection]}`;
   return <div className={sidebarCollapsed ? "app-shell sidebar-collapsed" : "app-shell"}>
     <aside className="sidebar">
       <button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button>
       <div className="sidebar-label">WORKSPACES</div>
       <Navigation active={activeSection === "coaches" ? null : activeSection} onNavigate={navigate} />
-      {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation active={activeSection === "stadium" ? "stadium" : activeSection === "workforce" ? "workforce" : "overview"} onNavigate={item => navigate(item)} /> : null}
+      {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} /> : null}
       <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
     </aside>
     <main className="main-panel">
       <header className="topbar">
-        <div className="topbar-heading"><button className="sidebar-toggle" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!sidebarCollapsed}><span aria-hidden="true">{sidebarCollapsed ? "→" : "←"}</span></button><div className="topbar-title-group"><p className="breadcrumb">{breadcrumb}</p><h1>{sectionTitles[activeSection]}</h1></div></div>
+        <div className="topbar-heading"><button className="sidebar-toggle" type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!sidebarCollapsed}><span aria-hidden="true">{sidebarCollapsed ? "→" : "←"}</span></button><div className="topbar-title-group"><p className="breadcrumb">{breadcrumb}</p><h1>{pageTitle}</h1></div></div>
         <div className="topbar-meta"><span className="environment-label">LOCAL PREVIEW</span><span className="context-label"><span className="context-indicator" />{activeContext}</span><button className={activeSection === "coaches" ? "topbar-inbox active" : "topbar-inbox"} type="button" onClick={() => navigate("coaches")} aria-label="Open Coaches Lounge">Inbox</button><button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button></div>
       </header>
       {!routeImplemented ? <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title"><p className="eyebrow">DFM v3.0 ROUTE</p><h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2><p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p><p className="footnote">Local preview — no live workflow or data operation is available at this destination.</p><button className="secondary-action" type="button" onClick={() => navigate("overview")}>Return to DFM overview</button></section> : null}
