@@ -236,6 +236,48 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
     pipe.position.y = -0.45;
     pipe.userData.assetId = asset.id;
     group.add(pipe);
+
+  } else if (asset.department === "FACILITY") {
+    const f = asset.footprint;
+    addBox("Facility shell", 0, f.height * 0.44, 0, f.width, f.height * 0.88, f.depth, wall);
+    addBox("Facility roof", 0, f.height * 0.9, 0, f.width + 0.8, 0.4, f.depth + 0.8, roof);
+    const count = Math.max(2, Math.min(8, Math.floor(f.width / 5)));
+    for (let i = 0; i < count; i++) {
+      const x = -f.width * 0.38 + i * f.width * 0.76 / Math.max(1, count - 1);
+      addBox("Facility window", x, f.height * 0.5, f.depth / 2 + 0.08, 1.8, Math.max(1, f.height * 0.25), 0.14, glass);
+    }
+    addBox("Facility entrance", 0, f.height * 0.2, f.depth / 2 + 0.1, Math.min(2.4, f.width * 0.12), Math.min(3, f.height * 0.4), 0.16, steel);
+    addBox("Entrance canopy", 0, f.height * 0.55, f.depth / 2 + 1.2, Math.min(8, f.width * 0.4), 0.25, 2.4, limeMat);
+    if (asset.catalogueId === "facility-indoor-court") {
+      addBox("Indoor court floor", 0, 0.18, 0, f.width * 0.82, 0.08, f.depth * 0.78, makeMaterial(0x8b9e91));
+      addBox("Indoor court roof truss", 0, f.height * 0.84, 0, f.width * 0.9, 0.3, 0.5, steel);
+    } else if (asset.catalogueId === "facility-recovery-pool") {
+      addBox("Recovery pool surround", 0, 0.2, 0, f.width * 0.72, 0.18, f.depth * 0.68, concrete);
+      addBox("Recovery pool water", 0, 0.32, 0, f.width * 0.56, 0.1, f.depth * 0.5, makeMaterial(0x4c9db7, 0.2, true));
+    } else if (asset.catalogueId === "facility-canteen") {
+      addBox("Canteen service counter", 0, 1.1, f.depth * 0.18, f.width * 0.7, 1.1, 1, steel);
+      addBox("Serving hatch", 0, f.height * 0.56, f.depth / 2 + 0.08, f.width * 0.5, 1.5, 0.14, glass);
+    } else if (asset.catalogueId === "facility-maintenance-shed" || asset.catalogueId === "facility-equipment-store") {
+      addBox("Workshop roller door", 0, f.height * 0.3, f.depth / 2 + 0.08, f.width * 0.55, f.height * 0.52, 0.16, steel);
+    } else if (asset.catalogueId === "facility-cricket-nets") {
+      for (let lane = 0; lane < 3; lane++) {
+        const x = -f.width * 0.3 + lane * f.width * 0.3;
+        addBox("Training net lane", x, f.height * 0.48, 0, 0.12, f.height * 0.9, f.depth * 0.9, makeMaterial(0x334c3e, 0.8, true));
+      }
+    }
+  } else if (asset.catalogueId === "asset-coach-shelter" || asset.catalogueId === "asset-player-bench" || asset.catalogueId === "asset-grandstand-module") {
+    const f = asset.footprint;
+    if (asset.catalogueId === "asset-grandstand-module") {
+      for (let tier = 0; tier < 4; tier++) {
+        addBox("Grandstand seating tier", 0, 0.5 + tier * 0.72, -tier * 0.8, f.width, 0.5, f.depth * 0.22, concrete);
+        addBox("Grandstand seat row", 0, 0.9 + tier * 0.72, -tier * 0.8, f.width * 0.92, 0.35, f.depth * 0.16, makeMaterial(0x3e5949));
+      }
+      addBox("Grandstand canopy", 0, 4.3, -f.depth * 0.3, f.width * 1.05, 0.28, f.depth * 0.7, roof);
+    } else {
+      addBox("Team shelter roof", 0, f.height * 0.9, 0, f.width + 0.4, 0.25, f.depth + 0.5, roof);
+      for (const x of [-f.width * 0.45, f.width * 0.45]) addBox("Shelter support", x, f.height * 0.45, 0, 0.14, f.height * 0.9, 0.14, steel);
+      addBox("Team bench seat", 0, 0.75, 0, f.width * 0.78, 0.35, f.depth * 0.3, makeMaterial(0x435e4e));
+    }
   } else {
     const f = asset.footprint;
     const body = addBox(asset.name, 0, Math.max(f.height / 2, 0.2), 0, f.width, Math.max(f.height, 0.4), f.depth, makeMaterial(asset.department === "FACILITY" ? 0x89968b : 0x5d7462));
