@@ -401,9 +401,10 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     scene.fog = new THREE.Fog(0x9fc7d4, 360, 900);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
     camera.position.set(285, 245, 330);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-    renderer.shadowMap.enabled = true;
+    const isMobileRenderProfile = window.matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMobileRenderProfile, powerPreference: isMobileRenderProfile ? "low-power" : "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileRenderProfile ? 1.15 : 1.6));
+    renderer.shadowMap.enabled = !isMobileRenderProfile;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -420,7 +421,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     scene.add(new THREE.HemisphereLight(0xe8f5ff, 0x46513b, 2));
     const sun = new THREE.DirectionalLight(0xfff4dc, 2.3);
     sun.position.set(-140, 230, 170);
-    sun.castShadow = true;
+    sun.castShadow = !isMobileRenderProfile;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -300;
     sun.shadow.camera.right = 300;
@@ -558,18 +559,26 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointerleave", () => { preview.visible = false; });
 
+    let documentVisible = !document.hidden;
     const animate = () => {
-      if (disposed) return;
+      if (disposed || !documentVisible) return;
       controls.update();
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
+    const onVisibilityChange = () => {
+      documentVisible = !document.hidden;
+      if (documentVisible) animate();
+      else cancelAnimationFrame(frame);
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     animate();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
