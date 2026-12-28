@@ -61,7 +61,7 @@ export function validatePropertyLayoutDocument(input: unknown): PropertyLayoutVa
   if (input.schemaVersion !== PROPERTY_LAYOUT_VERSION) {
     return { valid: false, reason: "Unsupported property layout version." };
   }
-  if (!Number.isSafeInteger(input.expectedRevision) || (input.expectedRevision as number) < 0) {
+  if (typeof input.expectedRevision !== "number" || !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) {
     return { valid: false, reason: "Expected revision must be a non-negative safe integer." };
   }
   if (!isRecord(input.property) || !positive(input.property.width) || !positive(input.property.depth)
