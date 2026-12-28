@@ -13,7 +13,10 @@ test("car park capacity is 30 spaces total, including three accessible spaces", 
   assert.match(source, /30 marked parking spaces total, including 3 accessible bays/);
   assert.match(source, /if\(row===1&&i<3\)continue/);
   assert.match(source, /const x=-147\+i\*6\.35;\s*box\(park,'Accessible parking bay'/);
-  assert.equal((2 * 15) - 3 + 3, 30);\n  assert.match(source, /Place one vehicle centrally within each standard bay/);\n  assert.match(source, /car\\(park,x,-160,/);\n  assert.match(source, /if\\(i>=3\\)car\\(park,x,-131,/);
+  assert.equal((2 * 15) - 3 + 3, 30);
+  assert.match(source, /Place one vehicle centrally within each standard bay/);
+  assert.match(source, /car\(park,x,-160,/);
+  assert.match(source, /if\(i>=3\)car\(park,x,-131,/);
 });
 
 test("three accessible bays replace the first three standard bays in the clubhouse-side row", () => {
