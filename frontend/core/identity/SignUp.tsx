@@ -9,8 +9,8 @@ export default function SignUp({ onBackToSignIn }: Props) {
   const [password, setPassword] = useState(""); const [confirmation, setConfirmation] = useState("");
   const [franchisePrimaryName, setFranchisePrimaryName] = useState("");
   const [franchiseSecondaryName, setFranchiseSecondaryName] = useState("");
-  const [franchisePrimaryColour, setFranchisePrimaryColour] = useState("#173D2A");
-  const [franchiseSecondaryColour, setFranchiseSecondaryColour] = useState("#B7F000");
+  const [franchisePrimaryColour, setFranchisePrimaryColour] = useState("");
+  const [franchiseSecondaryColour, setFranchiseSecondaryColour] = useState("");
   const [franchiseTertiaryColour, setFranchiseTertiaryColour] = useState("");
   const [franchiseAccentColour, setFranchiseAccentColour] = useState("");
   const [error, setError] = useState<string | null>(null); const [message, setMessage] = useState<string | null>(null);
