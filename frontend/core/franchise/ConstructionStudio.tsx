@@ -59,6 +59,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     catch { setMessage("Browser storage is unavailable. Export or server persistence is not yet connected."); }
   }, [hydrated, state, storageKey]);
 
+  const activeAssets = state.assets.filter(asset => asset.status !== "DECOMMISSIONED");
   const items = useMemo(() => department === "HOME" ? [] : DFM_CATALOGUE.filter(item =>
     item.department === department &&
     (item.name.toLowerCase().includes(search.toLowerCase()) || item.category.toLowerCase().includes(search.toLowerCase()))
@@ -70,7 +71,6 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   );
   const selectedItem = DFM_CATALOGUE.find(item => item.id === catalogueId) ?? null;
   const selectedAsset = state.assets.find(asset => asset.id === selectedAssetId) ?? null;
-  const activeAssets = state.assets.filter(asset => asset.status !== "DECOMMISSIONED");
 
   function updateFunds(field: "treasuryAUD" | "creditLimitAUD", value: string) {
     const amount = Math.max(0, Number(value) || 0);
