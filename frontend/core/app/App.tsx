@@ -16,8 +16,11 @@ import { useAuth } from "../identity/AuthProvider";
 type AppSection = SectionId | "coaches" | "workforce";
 const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce" };
 function sectionFromPath(path: string): AppSection | null {
-  const normalised = path.replace(/\/+$/, "") || "/";
-  return (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0] ?? null;
+  const normalised = normaliseAppPath(path);
+  const exact = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0];
+  if (exact) return exact;
+  if (isFranchiseHqPath(normalised)) return normalised === "/hq/workforce" ? "workforce" : "franchise";
+  return null;
 }
 const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management" };
 const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE" };
@@ -28,10 +31,18 @@ function AuthenticatedWorkspace() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
   useEffect(() => { if (activeSection !== "drl") setDrlView("gateway"); }, [activeSection]);
-  function navigatePath(nextPath: string) {\n    const normalised = normaliseAppPath(nextPath);\n    if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);\n    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");\n  }\n  function navigate(section: AppSection) {
-    const nextPath = sectionPaths[section];
-    if (window.location.pathname !== nextPath) window.history.pushState({}, "", nextPath);
-    setActivePath(nextPath); setActiveSection(section);
+  function navigatePath(nextPath: string) {
+    const normalised = normaliseAppPath(nextPath);
+    if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
+    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
+  }
+  function navigatePath(nextPath: string) {
+    const normalised = normaliseAppPath(nextPath);
+    if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
+    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
+  }
+  function navigate(section: AppSection) {
+    navigatePath(sectionPaths[section]);
   }
   useEffect(() => {
     function syncLocation() {
@@ -41,7 +52,9 @@ function AuthenticatedWorkspace() {
     window.addEventListener("popstate", syncLocation);
     return () => window.removeEventListener("popstate", syncLocation);
   }, []);
-  const hqRoute = resolveFranchiseHqRoute(activePath);\n  const routeImplemented = sectionFromPath(activePath) !== null && (!hqRoute || hqRoute.status === "implemented-preview");\n  const pageTitle = hqRoute?.label ?? sectionTitles[activeSection];
+  const hqRoute = resolveFranchiseHqRoute(activePath);
+  const routeImplemented = sectionFromPath(activePath) !== null && (!hqRoute || hqRoute.status === "implemented-preview");
+  const pageTitle = hqRoute?.label ?? sectionTitles[activeSection];
   const activeContext = activeSection === "drl" ? drlView === "classic" ? "CLASSIC BANK · LOCAL PREVIEW" : drlView === "draft" ? "DRAFT ALLOCATION · NO BANK" : drlView === "recruitment" ? "DRL RECRUITMENT" : contextLabels.drl : contextLabels[activeSection];
   const breadcrumb = hqRoute && activePath !== "/hq" ? `Franchise HQ / ${hqRoute.label}` : activeSection === "stadium" ? "Franchise HQ / Stadium" : activeSection === "coaches" ? "Platform / Coaches Lounge" : `Platform / ${sectionTitles[activeSection]}`;
   return <div className={sidebarCollapsed ? "app-shell sidebar-collapsed" : "app-shell"}>
