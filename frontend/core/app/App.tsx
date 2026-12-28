@@ -36,11 +36,6 @@ function AuthenticatedWorkspace() {
     if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
     setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
   }
-  function navigatePath(nextPath: string) {
-    const normalised = normaliseAppPath(nextPath);
-    if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
-    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
-  }
   function navigate(section: AppSection) {
     navigatePath(sectionPaths[section]);
   }
