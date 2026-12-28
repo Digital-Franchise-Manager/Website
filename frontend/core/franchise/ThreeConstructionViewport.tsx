@@ -237,6 +237,64 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
     pipe.userData.assetId = asset.id;
     group.add(pipe);
 
+
+  } else if (asset.department === "INFRASTRUCTURE") {
+    const f = asset.footprint;
+    if (asset.catalogueId.includes("fence") || asset.catalogueId.includes("rail")) {
+      const count = Math.max(2, Math.floor(f.width / 3) + 1);
+      for (let i = 0; i < count; i++) {
+        const x = -f.width / 2 + i * f.width / (count - 1);
+        addBox("Infrastructure fence post", x, f.height * 0.5, 0, 0.16, f.height, 0.16, steel);
+      }
+      addBox("Fence mesh panel", 0, f.height * 0.58, 0, f.width, f.height * 0.76, Math.max(0.08, f.depth), makeMaterial(0x617b6c, 0.85, true));
+      addBox("Fence top rail", 0, f.height * 0.95, 0, f.width, 0.12, 0.14, steel);
+    } else if (asset.catalogueId === "asset-electronic-gate" || asset.catalogueId === "infra-access-gate") {
+      addBox("Access gate post", -f.width * 0.42, f.height * 0.5, 0, 0.35, f.height, 0.35, steel);
+      addBox("Access gate post", f.width * 0.42, f.height * 0.5, 0, 0.35, f.height, 0.35, steel);
+      addBox("Access gate barrier", 0, f.height * 0.55, 0, f.width * 0.84, 0.18, 0.18, limeMat);
+      addBox("Access control reader", -f.width * 0.42, f.height * 0.55, 0.32, 0.3, 0.7, 0.2, makeMaterial(0x253b31));
+    } else if (asset.catalogueId === "asset-cctv-camera" || asset.catalogueId === "asset-pa-speaker" || asset.catalogueId === "infra-carpark-lighting") {
+      addBox("Infrastructure pole", 0, f.height * 0.5, 0, 0.2, f.height, 0.2, steel);
+      addBox(asset.catalogueId === "asset-cctv-camera" ? "CCTV camera housing" : asset.catalogueId === "asset-pa-speaker" ? "PA speaker cabinet" : "Car park light head",
+        0.5, f.height * 0.94, 0, 0.85, 0.45, 0.4, asset.catalogueId === "infra-carpark-lighting" ? limeMat : makeMaterial(0x263b32));
+    } else if (asset.catalogueId === "asset-water-fountain") {
+      addBox("Fountain plinth", 0, f.height * 0.38, 0, f.width, f.height * 0.76, f.depth, concrete);
+      addBox("Fountain basin", 0, f.height * 0.78, f.depth * 0.16, f.width * 0.9, 0.18, f.depth * 0.65, steel);
+      addBox("Fountain tap", 0, f.height * 0.95, -f.depth * 0.2, 0.14, 0.45, 0.14, limeMat);
+    } else if (asset.catalogueId === "asset-public-bin") {
+      addBox("Waste bin body", 0, f.height * 0.45, 0, f.width, f.height * 0.9, f.depth, makeMaterial(0x43584b));
+      addBox("Waste bin lid", 0, f.height * 0.94, 0, f.width * 1.08, 0.14, f.depth * 1.08, steel);
+    } else if (asset.catalogueId === "asset-bollard") {
+      addCylinder("Safety bollard", 0, f.height * 0.5, 0, f.width * 0.5, f.width * 0.5, f.height, limeMat);
+    } else if (asset.catalogueId === "asset-garden-bed") {
+      addBox("Landscape planter", 0, f.height * 0.5, 0, f.width, f.height, f.depth, makeMaterial(0x70543d));
+      for (let i = 0; i < 5; i++) {
+        const shrub = new THREE.Mesh(new THREE.SphereGeometry(0.65, 8, 6), makeMaterial(0x3d7b4a));
+        shrub.position.set(-f.width * 0.38 + i * f.width * 0.19, f.height + 0.55, 0);
+        shrub.userData.assetId = asset.id;
+        shrub.castShadow = true;
+        group.add(shrub);
+      }
+    } else if (asset.catalogueId === "infra-pedestrian-crossing") {
+      addBox("Crossing asphalt", 0, 0.05, 0, f.width, 0.1, f.depth, makeMaterial(0x414949));
+      for (let i = 0; i < 6; i++) addBox("Crossing white stripe", -f.width * 0.4 + i * f.width * 0.16, 0.12, 0, f.width * 0.08, 0.025, f.depth * 0.8, line);
+    } else if (asset.catalogueId === "infra-driveway" || asset.catalogueId === "infra-bike-path" || asset.catalogueId === "infra-kerb") {
+      addBox("Paved infrastructure segment", 0, 0.06, 0, f.width, 0.12, f.depth, asset.catalogueId === "infra-bike-path" ? makeMaterial(0x6e8f79) : concrete);
+      if (asset.catalogueId === "infra-kerb") addBox("Kerb edge", 0, 0.2, f.depth * 0.4, f.width, 0.28, 0.3, makeMaterial(0xb9c0bd));
+    } else if (asset.catalogueId === "infra-access-ramp") {
+      const ramp = addBox("Accessible ramp", 0, f.height * 0.5, 0, f.width, f.height, f.depth, concrete);
+      ramp.rotation.z = -0.12;
+      addBox("Ramp handrail", 0, f.height + 0.7, f.depth * 0.35, f.width, 0.12, 0.12, steel);
+    } else if (asset.catalogueId === "infra-culvert" || asset.catalogueId === "infra-stormwater-pit") {
+      addBox("Stormwater access structure", 0, 0.18, 0, f.width, 0.36, f.depth, makeMaterial(0x65716e));
+      addBox("Stormwater grate", 0, 0.4, 0, f.width * 0.8, 0.08, f.depth * 0.8, steel);
+    } else if (asset.catalogueId.includes("connection") || asset.catalogueId.includes("main") || asset.catalogueId === "infra-irrigation") {
+      addCylinder("Utility service pipe", 0, 0.25, 0, 0.22, 0.22, f.width, makeMaterial(0x4b7180));
+      addBox("Utility inspection cover", 0, 0.48, 0, 1.1, 0.12, 1.1, steel);
+    } else {
+      addBox("Infrastructure civil base", 0, Math.max(0.15, f.height * 0.25), 0, f.width, Math.max(0.3, f.height * 0.5), f.depth, concrete);
+      addBox("Infrastructure marker", 0, Math.max(0.5, f.height * 0.6), 0, Math.min(1, f.width * 0.3), 0.25, Math.min(1, f.depth * 0.3), limeMat);
+    }
   } else if (asset.department === "FACILITY") {
     const f = asset.footprint;
     addBox("Facility shell", 0, f.height * 0.44, 0, f.width, f.height * 0.88, f.depth, wall);
