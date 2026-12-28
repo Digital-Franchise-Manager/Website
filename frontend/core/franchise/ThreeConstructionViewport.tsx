@@ -57,14 +57,16 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
   const steel = makeMaterial(0x4a5554, 0.45, false);
   const limeMat = makeMaterial(lime);
 
-  if (asset.catalogueId === "facility-training-field") {
-    addBox("Playing surface", 0, 0.02, 0, 116, 0.12, 68, grass);
-    for (const x of [-58, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 58]) {
-      const mark = addBox("Field marking", x, 0.105, 0, 0.16, 0.025, 68, line);
-      if (Math.abs(x) === 40) mark.material = makeMaterial(0xd64235);
+  if (["facility-training-field", "facility-secondary-field", "facility-mini-field"].includes(asset.catalogueId)) {
+    const f = asset.footprint;
+    const goalOffset = f.width > 100 ? f.width * (50 / 116) : f.width * 0.4;
+    addBox("Playing surface", 0, 0.02, 0, f.width, 0.12, f.depth, grass);
+    for (const x of [-f.width / 2, -goalOffset, -f.width * 0.34, -f.width * 0.17, 0, f.width * 0.17, f.width * 0.34, goalOffset, f.width / 2]) {
+      const mark = addBox("Field marking", x, 0.105, 0, 0.16, 0.025, f.depth, line);
+      if (Math.abs(x) > f.width * 0.3 && Math.abs(x) < f.width * 0.4) mark.material = makeMaterial(0xd64235);
     }
-    for (const z of [-34, 34]) addBox("Touchline", 0, 0.105, z, 116, 0.025, 0.16, line);
-    for (const x of [-50, 50]) {
+    for (const z of [-f.depth / 2, f.depth / 2]) addBox("Touchline", 0, 0.105, z, f.width, 0.025, 0.16, line);
+    for (const x of [-goalOffset, goalOffset]) {
       addBox("Goal line", x, 0.11, 0, 0.2, 0.025, 68, line);
       for (const z of [-2.75, 2.75]) addBox("Goal upright", x, 8, z, 0.32, 16, 0.32, makeMaterial(0xf5f2e5));
       addBox("Goal crossbar", x, 3, 0, 0.32, 0.32, 5.5, makeMaterial(0xf5f2e5));
