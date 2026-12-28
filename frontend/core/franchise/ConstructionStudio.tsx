@@ -59,13 +59,19 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     catch { setMessage("Browser storage is unavailable. Export or server persistence is not yet connected."); }
   }, [hydrated, state, storageKey]);
 
-  const items = useMemo(() => DFM_CATALOGUE.filter(item =>
+  const activeAssets = state.assets.filter(asset => asset.status !== "DECOMMISSIONED");
+  const ownedAssets = activeAssets.filter(asset => asset.ownership !== "LEASED");
+  const items = useMemo(() => department === "HOME" ? [] : DFM_CATALOGUE.filter(item =>
     item.department === department &&
     (item.name.toLowerCase().includes(search.toLowerCase()) || item.category.toLowerCase().includes(search.toLowerCase()))
   ), [department, search]);
+  const homeAssets = ownedAssets.filter(asset =>
+    asset.name.toLowerCase().includes(search.toLowerCase()) ||
+    asset.department.toLowerCase().includes(search.toLowerCase()) ||
+    asset.ownership.toLowerCase().includes(search.toLowerCase())
+  );
   const selectedItem = DFM_CATALOGUE.find(item => item.id === catalogueId) ?? null;
   const selectedAsset = state.assets.find(asset => asset.id === selectedAssetId) ?? null;
-  const activeAssets = state.assets.filter(asset => asset.status !== "DECOMMISSIONED");
 
   function updateFunds(field: "treasuryAUD" | "creditLimitAUD", value: string) {
     const amount = Math.max(0, Number(value) || 0);
@@ -169,17 +175,23 @@ export default function ConstructionStudio({ franchiseId }: Props) {
 
       <div className="construction-layout">
         <aside className="construction-catalogue">
-          <div className="construction-panel-title"><h3>Purchase catalogue</h3><span>{DFM_CATALOGUE.length} prototype items</span></div>
+          <div className="construction-panel-title"><h3>{department === "HOME" ? "Franchise HOME" : "Purchase catalogue"}</h3><span>{department === "HOME" ? `${ownedAssets.length} owned assets` : `${DFM_CATALOGUE.filter(item => item.department !== "HOME").length} prototype items`}</span></div>
           <div className="construction-departments">
             {departments.map(item => <button type="button" key={item} className={department === item ? "active" : ""} onClick={() => { setDepartment(item); setCatalogueId(null); }}>{item}</button>)}
           </div>
-          <input className="construction-search" aria-label="Search catalogue" placeholder="Search catalogue…" value={search} onChange={event => setSearch(event.target.value)} />
-          <div className="construction-item-list">
+          <input className="construction-search" aria-label={department === "HOME" ? "Search owned assets" : "Search catalogue"} placeholder={department === "HOME" ? "Search owned property…" : "Search catalogue…"} value={search} onChange={event => setSearch(event.target.value)} />
+          {department === "HOME" ? <div className="construction-item-list">
+            {homeAssets.map(asset => <button type="button" key={asset.id} className={selectedAssetId === asset.id ? "construction-item selected" : "construction-item"} onClick={() => selectAsset(asset.id)}>
+              <span className="construction-item-name">{asset.name}</span><span className="construction-item-category">{asset.department} · {asset.ownership}</span><small>{asset.status.replaceAll("_", " ")}</small>
+            </button>)}
+            {homeAssets.length === 0 && <p className="construction-empty">No owned assets match this search.</p>}
+          </div> : <div className="construction-item-list">
             {items.map(item => <button type="button" key={item.id} className={catalogueId === item.id ? "construction-item selected" : "construction-item"} onClick={() => { setCatalogueId(item.id); setMessage(`${item.name} selected. Tap the property plan to place it.`); }}>
               <span className="construction-item-name">{item.name}</span><span className="construction-item-category">{item.category}</span><small>{item.footprint.width} × {item.footprint.depth} m{item.provisionalDimensions ? " · provisional footprint" : ""}</small>
             </button>)}
             {items.length === 0 && <p className="construction-empty">No matching catalogue items.</p>}
-          </div>
+          </div>}
+          {department === "HOME" && <div className="construction-item-details"><b>Owned property portfolio</b><p>HOME contains every facility, asset and infrastructure item the franchise currently owns, including financed assets. Leased items are excluded. Select an item to inspect it in the property scene.</p></div>}
           {selectedItem && <div className="construction-item-details"><b>{selectedItem.name}</b><p>{selectedItem.description}</p><span>Construction estimate: {selectedItem.constructionDays} days</span></div>}
         </aside>
 
