@@ -32,68 +32,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const refreshAssurance = useCallback(async () => {
-    if (!supabase || !session) {
-      setAssurance(null);
-      return;
-    }
-
+    if (!supabase || !session) { setAssurance(null); return; }
     try {
       const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (error) {
-        setAssurance(unavailableAssurance());
-        return;
-      }
-      setAssurance({
-        status: "ready",
-        currentLevel: toAssuranceLevel(data.currentLevel),
-        nextLevel: toAssuranceLevel(data.nextLevel)
-      });
-    } catch {
-      setAssurance(unavailableAssurance());
-    }
+      if (error) { setAssurance(unavailableAssurance()); return; }
+      setAssurance({ status: "ready", currentLevel: toAssuranceLevel(data.currentLevel), nextLevel: toAssuranceLevel(data.nextLevel) });
+    } catch { setAssurance(unavailableAssurance()); }
   }, [session]);
 
   useEffect(() => {
-    if (!supabase) {
-      setIsLoading(false);
-      return;
-    }
-
+    if (!supabase) { setIsLoading(false); return; }
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      setUser(nextSession?.user ?? null);
-      setAssurance(null);
-      setIsLoading(false);
+      setSession(nextSession); setUser(nextSession?.user ?? null); setAssurance(null); setIsLoading(false);
     });
-
     return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!supabase || !session) {
-      setAssurance(null);
-      return;
-    }
-
+    if (!supabase || !session) { setAssurance(null); return; }
     let active = true;
     void supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data, error }) => {
       if (!active) return;
-      if (error) {
-        setAssurance(unavailableAssurance());
-        return;
-      }
-      setAssurance({
-        status: "ready",
-        currentLevel: toAssuranceLevel(data.currentLevel),
-        nextLevel: toAssuranceLevel(data.nextLevel)
-      });
-    }, () => {
-      if (active) setAssurance(unavailableAssurance());
-    });
-
-    return () => {
-      active = false;
-    };
+      if (error) { setAssurance(unavailableAssurance()); return; }
+      setAssurance({ status: "ready", currentLevel: toAssuranceLevel(data.currentLevel), nextLevel: toAssuranceLevel(data.nextLevel) });
+    }, () => { if (active) setAssurance(unavailableAssurance()); });
+    return () => { active = false; };
   }, [session?.access_token]);
 
   const signIn = useCallback(async (email: string, password: string): Promise<AuthActionResult> => {
@@ -101,24 +64,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return { error: error ? safeAuthError() : null };
-    } catch {
-      return { error: safeAuthError() };
-    }
+    } catch { return { error: safeAuthError() }; }
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, profile: RegistrationProfileMetadata): Promise<AuthActionResult> => {
     if (!supabase) return { error: authConfigurationError ?? safeAuthError() };
     try {
       const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { emailRedirectTo: window.location.origin, data: { full_name: profile.fullName, postcode: profile.postcode, date_of_birth: profile.dateOfBirth } }
+        email, password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            full_name: profile.fullName, postcode: profile.postcode, date_of_birth: profile.dateOfBirth,
+            franchise_primary_name: profile.franchisePrimaryName,
+            franchise_secondary_name: profile.franchiseSecondaryName,
+            franchise_primary_colour: profile.franchisePrimaryColour,
+            franchise_secondary_colour: profile.franchiseSecondaryColour,
+            ...(profile.franchiseTertiaryColour ? { franchise_tertiary_colour: profile.franchiseTertiaryColour } : {}),
+            ...(profile.franchiseAccentColour ? { franchise_accent_colour: profile.franchiseAccentColour } : {})
+          }
+        }
       });
       if (error) return { error: safeAuthError() };
       return { error: null, needsEmailConfirmation: !data.session };
-    } catch {
-      return { error: safeAuthError() };
-    }
+    } catch { return { error: safeAuthError() }; }
   }, []);
 
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
@@ -126,20 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { error } = await supabase.auth.signOut();
       return { error: error ? "Sign-out could not be completed. Please try again." : null };
-    } catch {
-      return { error: "Sign-out could not be completed. Please try again." };
-    }
+    } catch { return { error: "Sign-out could not be completed. Please try again." }; }
   }, []);
 
   const value = useMemo<AuthContextValue>(() => ({
-    session,
-    user,
-    assurance,
-    isLoading,
-    signIn,
-    signUp,
-    signOut,
-    refreshAssurance
+    session, user, assurance, isLoading, signIn, signUp, signOut, refreshAssurance
   }), [session, user, assurance, isLoading, signIn, signUp, signOut, refreshAssurance]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
