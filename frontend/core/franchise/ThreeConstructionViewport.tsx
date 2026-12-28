@@ -126,6 +126,7 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
 
 export default function ThreeConstructionViewport({ state, selectedItem, selectedAssetId, mode, placementMode, onBuild, onMove, onSelect }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const assetLayerRef = useRef<THREE.Group | null>(null);
   const callbacksRef = useRef({ onBuild, onMove, onSelect });
   const stateRef = useRef({ state, selectedItem, selectedAssetId, mode, placementMode });
   useEffect(() => { callbacksRef.current = { onBuild, onMove, onSelect }; }, [onBuild, onMove, onSelect]);
@@ -189,6 +190,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     const assetLayer = new THREE.Group();
     assetLayer.name = "Franchise construction assets";
     scene.add(assetLayer);
+    assetLayerRef.current = assetLayer;
 
     const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
     placementPlane.rotation.x = -Math.PI / 2;
@@ -265,6 +267,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      assetLayerRef.current = null;
       scene.traverse(object => {
         if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
           object.geometry.dispose();
@@ -278,12 +281,26 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
   }, []);
 
   useEffect(() => {
-    const host = hostRef.current;
-    const canvas = host?.querySelector("canvas");
-    if (!host || !canvas) return;
-    const scene = (host as HTMLDivElement & { __dfmScene?: THREE.Scene }).__dfmScene;
-    void scene;
-  }, [state]);
+    const layer = assetLayerRef.current;
+    if (!layer) return;
+    for (const child of [...layer.children]) {
+      layer.remove(child);
+      child.traverse(object => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments || object instanceof THREE.Box3Helper) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+    }
+    for (const asset of state.assets) {
+      if (asset.status === "DECOMMISSIONED") continue;
+      const model = createAssetModel(asset);
+      const helper = model.children.find(child => child instanceof THREE.Box3Helper) as THREE.Box3Helper | undefined;
+      if (helper) helper.visible = asset.id === selectedAssetId;
+      layer.add(model);
+    }
+  }, [state.assets, selectedAssetId]);
 
   return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit, scroll to zoom, and tap the ground to build or move assets." />;
 }
