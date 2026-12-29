@@ -20,6 +20,7 @@ function sectionFromPath(path: string): AppSection | null {
   const normalised = normaliseAppPath(path);
   const exact = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0];
   if (exact) return exact;
+  if (normalised === "/drl/team" || normalised === "/drl/competition") return "drl";
   if (isFranchiseHqPath(normalised)) return normalised === "/hq/workforce" ? "workforce" : "franchise";
   return null;
 }
@@ -57,7 +58,7 @@ function AuthenticatedWorkspace() {
     <aside className="sidebar">
       <button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button>
       <div className="sidebar-label">WORKSPACES</div>
-      <Navigation active={activeSection === "coaches" ? null : activeSection} onNavigate={navigate} />
+      <Navigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} />
       {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} /> : null}
       <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
     </aside>
