@@ -1,4 +1,4 @@
-import { DFM_CATALOGUE, type ConstructionAsset } from "../../../../backend/core/construction/construction.engine.ts";
+import type { CatalogueItem, ConstructionAsset } from "../../../../backend/core/construction/construction.engine";
 
 export type FacilityWorkspaceKind =
   | "clubhouse" | "home-ground" | "carpark" | "medical" | "academy"
@@ -43,8 +43,8 @@ const definitions: Record<string, Pick<FacilityObjectDefinition, "workspaceKind"
   "asset-grandstand-module": { workspaceKind:"spectator",workspaceTitle:"Grandstand management",managementAreas:["Seating structure","Spectator amenities","Upgrade and demolition options"] },
 };
 
-export const FACILITY_OBJECT_REGISTRY: readonly FacilityObjectDefinition[] = Object.freeze(
-  DFM_CATALOGUE.map((item) => {
+export function createFacilityObjectRegistry(catalogue: readonly CatalogueItem[]): readonly FacilityObjectDefinition[] {
+  return Object.freeze(catalogue.map((item) => {
     const configured = definitions[item.id] ?? {
       workspaceKind: item.department === "INFRASTRUCTURE" ? "infrastructure" : "general",
       workspaceTitle: item.department === "INFRASTRUCTURE" ? "Infrastructure asset" : "Facility management",
@@ -57,18 +57,16 @@ export const FACILITY_OBJECT_REGISTRY: readonly FacilityObjectDefinition[] = Obj
       category: item.category,
       ...configured,
     });
-  }),
-);
+  }));
+}
 
-const registryByCatalogueId = new Map(FACILITY_OBJECT_REGISTRY.map((entry) => [entry.catalogueId, entry]));
-
-export function getFacilityObjectDefinition(catalogueId: string): FacilityObjectDefinition | null {
-  return registryByCatalogueId.get(catalogueId) ?? null;
+export function getFacilityObjectDefinition(catalogueId: string, registry: readonly FacilityObjectDefinition[]): FacilityObjectDefinition | null {
+  return registry.find((entry) => entry.catalogueId === catalogueId) ?? null;
 }
 
 /** Instance identity comes from the persisted construction asset ID, never a Three.js mesh name. */
-export function resolveFacilityObject(asset: Pick<ConstructionAsset, "id" | "catalogueId" | "name">) {
-  const definition = getFacilityObjectDefinition(asset.catalogueId);
+export function resolveFacilityObject(asset: Pick<ConstructionAsset, "id" | "catalogueId" | "name">, registry: readonly FacilityObjectDefinition[]) {
+  const definition = getFacilityObjectDefinition(asset.catalogueId, registry);
   if (!definition) return null;
   return Object.freeze({
     instanceId: asset.id,
