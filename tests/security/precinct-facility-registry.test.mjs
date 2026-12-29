@@ -9,7 +9,7 @@ const catalogue = [
   { id:"infra-carpark", name:"Car Park", category:"Parking", department:"INFRASTRUCTURE" },
   { id:"facility-medical", name:"Medical Centre", category:"Medical", department:"FACILITY" },
   { id:"facility-junior-academy", name:"Youth Academy", category:"Academy", department:"FACILITY" },
-  { id:"facility-secondary-field", name:"Second Field", category:"Sports Fields", department:"FACILITY" },
+  { id:"asset-pub", name:"Club Pub", category:"Hospitality", department:"ASSETS" },
 ];
 
 test("every supplied construction catalogue item has one stable facility definition", () => {
