@@ -4,6 +4,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { validateAssetPlacement, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
+import { createPrecinctEnvironmentScenery } from "./precinct/environmentScenery";
 
 type Props = {
   environmentId: PrecinctEnvironmentId;
@@ -393,6 +394,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
   const sceneRef = useRef<THREE.Scene | null>(null);
   const groundMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const gridMaterialRef = useRef<THREE.Material | THREE.Material[] | null>(null);
+  const environmentLayerRef = useRef<THREE.Group | null>(null);
   const callbacksRef = useRef({ onBuild, onMove, onSelect });
   const stateRef = useRef({ state, selectedItem, selectedAssetId, mode, placementMode, placementRotation });
   useEffect(() => { callbacksRef.current = { onBuild, onMove, onSelect }; }, [onBuild, onMove, onSelect]);
@@ -596,6 +598,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       sceneRef.current = null;
       groundMaterialRef.current = null;
       gridMaterialRef.current = null;
+      environmentLayerRef.current = null;
       scene.traverse(object => {
         if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
           object.geometry.dispose();
@@ -607,6 +610,25 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       renderer.domElement.remove();
     };
   }, []);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const previous = environmentLayerRef.current;
+    if (previous) {
+      scene.remove(previous);
+      previous.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+    }
+    const next = createPrecinctEnvironmentScenery(getPrecinctEnvironmentProfile(environmentId));
+    scene.add(next);
+    environmentLayerRef.current = next;
+  }, [environmentId]);
 
   useEffect(() => {
     const profile = getPrecinctEnvironmentProfile(environmentId);
