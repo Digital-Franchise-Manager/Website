@@ -31,7 +31,7 @@ const moreItems = [
 ] as const;
 
 function isActive(activePath: string, path: string) {
-  if (path === "/") return activePath === "/";
+  if (path === "/" || path === "/hq") return activePath === path;
   if (path === "/drl/team") return activePath === "/drl/team";
   if (path === "/drl/competition") return activePath === "/drl/competition" || activePath === "/drl";
   return activePath === path || activePath.startsWith(path + "/");
