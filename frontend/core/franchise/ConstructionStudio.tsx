@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ThreeConstructionViewport from "./ThreeConstructionViewport";
 import { DEFAULT_PRECINCT_ENVIRONMENT, PRECINCT_ENVIRONMENT_PROFILES, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
+import { resolveFacilityObject } from "./precinct/facilityRegistry";
 import {
   DFM_CATALOGUE,
   acquireConstructionAsset,
@@ -89,6 +90,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   );
   const selectedItem = DFM_CATALOGUE.find(item => item.id === catalogueId) ?? null;
   const selectedAsset = state.assets.find(asset => asset.id === selectedAssetId) ?? null;
+  const selectedFacility = selectedAsset ? resolveFacilityObject(selectedAsset) : null;
 
   function updateFunds(field: "treasuryAUD" | "creditLimitAUD", value: string) {
     const amount = Math.max(0, Number(value) || 0);
@@ -249,6 +251,15 @@ export default function ConstructionStudio({ franchiseId }: Props) {
               <p className="construction-masterplan-note">Concept masterplan viewer. Use the Construction editor tab for catalogue purchases, placement, editing and demolition; the masterplan is a separate read-only visual reference.</p>
             </div>
           )}
+          {sceneTab === "construction" && selectedAsset && selectedFacility && <section className="facility-workspace" aria-labelledby="facility-workspace-title">
+            <div className="facility-workspace-heading">
+              <div><span className="facility-workspace-kicker">{selectedFacility.workspaceKind.replaceAll("-", " ").toUpperCase()} WORKSPACE</span><h3 id="facility-workspace-title">{selectedFacility.workspaceTitle}</h3><p>{selectedFacility.displayName}</p></div>
+              <span className="facility-workspace-state">{selectedAsset.status.replaceAll("_", " ")}</span>
+            </div>
+            <dl className="facility-workspace-facts"><div><dt>Facility reference</dt><dd>{selectedFacility.definitionId}</dd></div><div><dt>Instance reference</dt><dd>{selectedFacility.instanceId}</dd></div><div><dt>Footprint</dt><dd>{selectedAsset.footprint.width} × {selectedAsset.footprint.depth} m</dd></div></dl>
+            <h4>Management areas</h4><div className="facility-workspace-areas">{selectedFacility.managementAreas.map(area => <div key={area}>{area}</div>)}</div>
+            <p className="facility-workspace-note">Workspace structure is available. Live financial, player, staffing, pricing and operational data will appear only when their verified franchise services are connected.</p>
+          </section>}
           <div className="construction-status" role="status">
             {message}
             {!storageWritable && <button type="button" className="construction-danger" onClick={() => {
