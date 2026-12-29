@@ -8,14 +8,17 @@ const json = (status:number, body:unknown) => jsonResponse(status,body);
 function originAllowed(req:Request):boolean { const origin=req.headers.get("origin"); return !origin || Boolean(allowedOrigin && origin===allowedOrigin); }
 function safeText(value:unknown,max:number):string { return typeof value==="string"?value.trim().slice(0,max):""; }
 function validColour(value:string):boolean { return /^#[0-9a-f]{6}$/i.test(value); }
+function xml(value:string):string { return value.replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[char]??char)); }
+function composeLogo(imageBase64:string,primaryName:string,secondaryName:string,primaryColour:string,secondaryColour:string):string {
+ const primary=xml(primaryName.slice(0,60)),secondary=xml(secondaryName.slice(0,60));
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#ffffff"/><image x="80" y="20" width="864" height="700" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,' + imageBase64 + '" /><text x="512" y="805" text-anchor="middle" font-family="Arial,sans-serif" font-size="46" font-weight="800" fill="' + primaryColour + '" textLength="850" lengthAdjust="spacingAndGlyphs">' + primary + '</text><text x="512" y="920" text-anchor="middle" font-family="Arial,sans-serif" font-size="82" font-weight="900" fill="' + secondaryColour + '" textLength="900" lengthAdjust="spacingAndGlyphs">' + secondary + '</text></svg>';
+}
 function makePrompt(input:{brief:string;primaryName:string;secondaryName:string;primaryColour:string;secondaryColour:string;tertiaryColour:string;badge:string;shape:string;mascot:string;showName:string},variant:number):string {
  const layout=input.badge==="yes"
   ? `Create a distinctive ${input.shape} rugby league franchise shield crest. The shield silhouette is the primary outer composition and the mascot/emblem is integrated into the crest.`
   : "Do not use a badge, crest, roundel or shield. Place the mascot or original generated artwork prominently ABOVE the typography, with clear separation.";
  const mascot=input.mascot==="yes"?"Make the mascot the dominant visual subject.":"Use an original sporting emblem or symbolic artwork; mascot is not required to dominate.";
- const names=input.showName==="yes"
-  ? `Include the exact franchise wording: PRIMARY NAME “${input.primaryName}” on the TOP line; SECONDARY NAME “${input.secondaryName}” directly BELOW it and visibly LARGER than the primary name. Do not reverse, merge, abbreviate or misspell either name.`
-  : "Do not include any lettering or words in the artwork.";
+ const names="Do not render any lettering, words, numbers or text in the artwork. The application will apply the exact franchise names as clean, correctly-spelled typography.";
  const palette=`Use this exact brand palette as closely as possible: primary ${input.primaryColour}, secondary ${input.secondaryColour}, tertiary ${input.tertiaryColour}. Avoid unrelated colours.`;
  return `Create a professional, production-quality Australian rugby league franchise logo concept. Concept variation ${variant} of 9: use a clearly different silhouette, mascot pose, emblem treatment and visual balance from the other concepts. ${layout} ${mascot} ${names} ${palette} ${input.brief} Crisp vector-like edges, strong silhouette, clean negative space, legible at small sizes, centred composition, no mockup, no merchandise, no watermark, no surrounding scene. Square image.`;
 }
@@ -37,7 +40,7 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  const primaryName=safeText(identity.primaryName,60),secondaryName=safeText(identity.secondaryName,60);
  const primaryColour=safeText(identity.primaryColour,7),secondaryColour=safeText(identity.secondaryColour,7),tertiaryColour=safeText(identity.tertiaryColour,7);
  if(!primaryName||!secondaryName||!validColour(primaryColour)||!validColour(secondaryColour)||!validColour(tertiaryColour)) return json(400,{error:"valid_franchise_identity_required"});
- const badge=body.badge==="yes"?"yes":"no",shape=safeText(body.shieldShape,24)||"classic",mascot=body.mascotProminent==="yes"?"yes":"no",showName=body.showName==="no"?"no":"yes",brief=safeText(body.prompt,900);
+ const badge=body.badge==="yes"?"yes":"no",shape=safeText(body.shieldShape,24)||"classic",mascot=body.mascotProminent==="yes"?"yes":"no",showName="yes",brief=safeText(body.prompt,900);
  const userClient=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:authorization}}});
  const {data:userData,error:userError}=await userClient.auth.getUser(authorization.slice(7));
  if(userError||!userData.user||userData.user.is_anonymous) return json(401,{error:"authentication_required"});
@@ -57,10 +60,11 @@ Deno.serve(async(req:Request):Promise<Response>=>{
    const payload=await response.json() as {success?:boolean;result?:{image?:string};errors?:unknown[]};
    const image=payload.result?.image;
    if(!payload.success||typeof image!=="string"||!image) throw new Error("image_model_response_invalid");
-   const binary=Uint8Array.from(atob(image),c=>c.charCodeAt(0));
+   const svg=composeLogo(image,primaryName,secondaryName,primaryColour,secondaryColour);
+   const binary=new TextEncoder().encode(svg);
    if(binary.byteLength>5*1024*1024) throw new Error("generated_image_too_large");
-   const conceptId=crypto.randomUUID(),path=`${userData.user.id}/${generationId}/${conceptId}.png`;
-   const {error:uploadError}=await userClient.storage.from(BUCKET).upload(path,binary,{contentType:"image/png",upsert:false});
+   const conceptId=crypto.randomUUID(),path=`${userData.user.id}/${generationId}/${conceptId}.svg`;
+   const {error:uploadError}=await userClient.storage.from(BUCKET).upload(path,binary,{contentType:"image/svg+xml",upsert:false});
    if(uploadError) throw new Error("logo_asset_storage_failed");
    paths.push(path); concepts.push({id:conceptId,path,prompt:brief});
   }
