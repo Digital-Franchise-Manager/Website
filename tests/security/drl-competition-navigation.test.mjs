@@ -10,10 +10,10 @@ test("DRL navigation defines all requested competition workspaces", () => {
   for (const label of [
     "Team View & Roster", "Match Centre", "Marketplace", "Standings", "Settings",
   ]) {
-    assert.ok(navigation.includes('label:"' + label + '"'), "Missing primary navigation area: " + label);
+    assert.ok(compact(navigation).includes('label:"' + label + '"'), "Missing primary navigation area: " + label);
   }
-  assert.ok(navigation.includes('id:"team",label:"Team View & Roster"'));
-  assert.ok(navigation.includes("<span>Inbox</span>"));
+  assert.ok(compact(navigation).includes('id:"team",label:"Team View & Roster"'));
+  assert.ok(compact(navigation).includes("<span>Inbox</span>"));
 });
 
 test("Classic and Draft use explicit independent navigation modes", () => {
