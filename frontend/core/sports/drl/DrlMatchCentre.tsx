@@ -41,7 +41,7 @@ function recordSummary(section: DrlCompetitionSection, row: Row, matchById: Map<
   const resultAway = asNumber(value(row, "awayScore")) ?? asNumber(value(source, "awayScore"));
   const status = section === "results" ? (asText(value(row, "publicationStatus"), asText(value(source, "status"), "Result status unavailable"))) : statusLabel(value(source, "status"));
   return {
-    key: asText(value(row, "fixtureId") ?? value(row, "matchId") ?? value(row, "resultId") ?? value(row, "round"), String(Math.random())),
+    key: asText(value(row, "fixtureId") ?? value(row, "matchId") ?? value(row, "resultId") ?? value(row, "round"), String(value(row, "homeTeamId") ?? value(row, "matchId") ?? "match-record")),
     round, home, away, homeScore: resultHome, awayScore: resultAway, status,
     date: dateLabel(value(source, "scheduledAt") ?? value(row, "recordedAt")),
     venue: asText(value(source, "venueName") ?? value(source, "venueId"), "Venue TBC"),
