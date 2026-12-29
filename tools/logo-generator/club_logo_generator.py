@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from mascot_assets import load_mascot_image, mascot_data_uri
+
 try:
     from PIL import Image, ImageColor, ImageDraw, ImageFont
 except ImportError:  # SVG generation remains available without Pillow.
@@ -164,9 +166,10 @@ def generate_svg_logo(spec: LogoSpec, size: int = 1024) -> str:
         shape = f'<path d="M170 110H854L930 300 850 760 512 940 174 760 94 300Z" fill="{p}" stroke="{a}" stroke-width="24"/><path d="M170 220H854M205 735H819" stroke="{s}" stroke-width="18"/>'
     mascot_mark = f'<path d="M330 600L280 475 405 510Q512 405 619 510L744 475 694 600Q680 735 512 760Q344 735 330 600Z" fill="{s}" stroke="{a}" stroke-width="16"/>' if spec.logo_type == "mascot" else ""
     stars = "".join(f'<path d="M{430+i*55} 285l12 25 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4Z" fill="{s}"/>' for i in range(min(spec.stars, 5)))
+    mascot_image = f'<image href="{mascot_data_uri(spec.mascot_path)}" x="332" y="450" width="360" height="300" preserveAspectRatio="xMidYMid meet"/>' if spec.mascot_path else ""
     tag = xml_escape(spec.tag, quote=True)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 1024 1024" role="img" aria-label="{title} franchise logo">
-{shape}{stars}{mascot_mark}{name_svg}
+{shape}{stars}{mascot_mark}{mascot_image}{name_svg}
 <text x="512" y="835" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" font-weight="800" letter-spacing="5" fill="{a}">{tag}</text>
 </svg>'''
 
@@ -188,6 +191,10 @@ def generate_raster_logo(spec: LogoSpec, size: int = 1024):
         points = [(512*scale,70*scale),(930*scale,500*scale),(512*scale,930*scale),(94*scale,500*scale)] if spec.logo_type in ("monogram","mark") else [(170*scale,110*scale),(854*scale,110*scale),(930*scale,300*scale),(850*scale,760*scale),(512*scale,940*scale),(174*scale,760*scale),(94*scale,300*scale)]
         draw.polygon(points, fill=p)
         draw.line(points + [points[0]], fill=a, width=max(1,int(24*scale)), joint="curve")
+    if spec.mascot_path:
+        mascot, _ = load_mascot_image(spec.mascot_path, max_size=max(64, int(360*scale)))
+        mascot.thumbnail((int(360*scale), int(300*scale)), Image.Resampling.LANCZOS)
+        image.alpha_composite(mascot, (int((size-mascot.width)/2), int(450*scale + (300*scale-mascot.height)/2)))
     try:
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", max(12, int(54*scale)))
         small = ImageFont.truetype("DejaVuSans-Bold.ttf", max(10, int(30*scale)))
