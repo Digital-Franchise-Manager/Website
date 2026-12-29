@@ -98,12 +98,15 @@ export default function DrlPlayerStatCentre({ mode }: { mode?: "classic" | "draf
       <button type="button" className="secondary-action" onClick={() => setDescending(value => !value)} aria-label={descending ? "Sort ascending" : "Sort descending"}>{descending ? "Descending ↓" : "Ascending ↑"}</button>
       <button type="button" className="secondary-action" onClick={reset}>Reset filters</button>
     </div>
+    <div className="drl-stat-metric-filters" aria-label="Additional statistical filters">
+      {(["Average", "Total points", "TPC", "PPM", "BE"] as const).map(label => <label key={label}><span>{label} filter</span><input type="number" disabled placeholder="Awaiting verified source" aria-label={`${label} filter unavailable until source integration`} /></label>)}
+    </div>
     <div className="drl-stat-metric-strip" aria-label="Available statistics">
       {Object.entries(metricLabels).map(([key, label]) => <div key={key}><span>{label}</span><strong>{key === "value" ? "Available" : "Pending"}</strong></div>)}
     </div>
     {loading ? <p className="drl-module-empty" role="status">Loading the verified player catalogue…</p> : error ? <p className="drl-module-empty" role="alert">{error}</p> : <div className="drl-stat-table-wrap">
       <div className="drl-stat-table-heading"><strong>{filtered.length} players</strong><span>{players.length} catalogue records · {selectedIds.length}/3 selected for comparison</span></div>
-      <table className="drl-stat-table">
+      <div className="drl-stat-table-scroll"><table className="drl-stat-table">
         <thead><tr><th scope="col">Compare</th><th scope="col">Player</th><th scope="col">Position</th><th scope="col">Club</th><th scope="col">AVG</th><th scope="col">Total points</th><th scope="col">Value</th><th scope="col">TPC</th><th scope="col">PPM</th><th scope="col">BE</th></tr></thead>
         <tbody>{filtered.map(player => <tr key={player.id}>
           <td><input type="checkbox" aria-label={`Compare ${player.name}`} checked={selectedIds.includes(player.id)} disabled={!selectedIds.includes(player.id) && selectedIds.length >= 3} onChange={() => toggleCompare(player.id)} /></td>
