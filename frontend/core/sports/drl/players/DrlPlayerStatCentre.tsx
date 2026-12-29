@@ -117,6 +117,7 @@ export default function DrlPlayerStatCentre({ mode }: { mode?: "classic" | "draf
         </tr>)}</tbody>
       </table>
       {filtered.length === 0 ? <p className="drl-module-empty">No players match the selected filters.</p> : null}
+      </div>
     </div>}
     <div className="drl-stat-data-note"><strong>Statistics source boundary</strong><p>Player identity, current club, eligible positions and current value are read from the authenticated JARVIS player catalogue. Average, total points and PPM are not included in that response and are not calculated or estimated here. Classic pricing metrics are shown only in the Classic Stat Centre; Draft does not expose Classic value, TPC or BE.</p></div>
     {comparison.length ? <section className="drl-stat-panel" aria-labelledby="drl-stat-compare-title"><div className="drl-stat-panel-heading"><h3 id="drl-stat-compare-title">Player comparison</h3><button type="button" className="secondary-action" onClick={() => setSelectedIds([])}>Clear comparison</button></div><div className="drl-stat-compare-grid">{comparison.map(player => <article key={player.id}><strong>{player.name}</strong><span>{player.positions.join(" / ") || "Position unavailable"} · {player.squadName ?? "Club unavailable"}</span>{showClassicPricing ? <b>{money(player.price)}</b> : null}<small>Performance statistics pending source integration</small><button type="button" onClick={() => setProfileId(player.id)}>Open profile</button></article>)}</div></section> : null}
