@@ -77,6 +77,18 @@ Deno.serve(async (request: Request): Promise<Response> => {
     return jsonResponse(401, { error: "authentication_required" });
   }
 
+  const { data: logoSelection, error: logoSelectionError } = await client
+    .from("dfm_franchise_logo_generations")
+    .select("id")
+    .eq("user_id", userResult.user.id)
+    .eq("status", "selected")
+    .not("selected_concept_id", "is", null)
+    .limit(1);
+
+  if (logoSelectionError || !logoSelection?.length) {
+    return jsonResponse(409, { error: "franchise_logo_selection_required" });
+  }
+
   const { data, error } = await client.rpc("dfm_save_franchise", {
     p_patch: validation.value as FranchisePatch
   });
