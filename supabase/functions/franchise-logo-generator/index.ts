@@ -1,4 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { jsonResponse, preflightResponse } from "../_shared/http-response.ts";
 
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
