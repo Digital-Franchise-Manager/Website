@@ -31,7 +31,8 @@ export default function LogoStudio() {
 
   const refresh = useCallback(async () => {
     if (!supabase || !user) return;
-    const {data,error:readError} = await supabase.from("dfm_franchise_logo_generations")
+    const client = supabase;
+    const {data,error:readError} = await client.from("dfm_franchise_logo_generations")
       .select("id,attempt_number,status,concepts,selected_concept_id").eq("user_id",user.id)
       .in("status",["complete","selected"]).order("attempt_number",{ascending:true});
     if (readError) { setError("Your saved logo concepts could not be loaded."); return; }
