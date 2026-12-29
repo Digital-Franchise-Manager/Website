@@ -1,4 +1,4 @@
-import { DFM_CATALOGUE, type ConstructionAsset } from "../../../../backend/core/construction/construction.engine";
+import { DFM_CATALOGUE, type ConstructionAsset } from "../../../../backend/core/construction/construction.engine.ts";
 
 export type FacilityWorkspaceKind =
   | "clubhouse" | "home-ground" | "carpark" | "medical" | "academy"
