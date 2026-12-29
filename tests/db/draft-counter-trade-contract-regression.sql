@@ -247,4 +247,22 @@ begin
 end;
 $test$;
 
+-- Hold the first counter transaction after its INSERT so a second session
+-- deterministically contends on the same original proposal row.
+create function draft_counter_contract.hold_first_counter()
+returns trigger
+language plpgsql
+as $trigger$
+begin
+  if new.countered_by_trade_id = 103 then
+    perform pg_sleep(2);
+  end if;
+  return new;
+end;
+$trigger$;
+
+create trigger hold_first_counter_before_insert
+before insert on draft_counter_contract.proposals
+for each row execute function draft_counter_contract.hold_first_counter();
+
 select 'Draft counter-trade contract regression passed' as result;
