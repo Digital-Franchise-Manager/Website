@@ -43,6 +43,8 @@ The live ownership checks constrain the lookup by original `season_id` and the e
 
 The lifecycle checks remain a synthetic contract fixture, not a full integration test of the hosted RPC and do not prove that the deployed function matches the fixture.
 
+The fixture also injects a controlled error after the counter row has been inserted but before the original proposal can be updated. It verifies that the function call's transaction rolls back both changes: the original remains pending and no counter row remains. This validates atomic rollback in the disposable fixture only.
+
 A separate two-session PostgreSQL 17 CI race test now exercises the fixture function's `FOR UPDATE` behaviour. A test-only INSERT trigger holds the winning transaction open after it has acquired the original proposal lock. A second independent `psql` session then attempts to counter the same proposal. The expected result is exactly one successful counter, one `trade_not_pending` rejection after the lock is released, and one counter row linked to the original proposal. The race test is intentionally limited to the disposable fixture; it does not connect to the hosted RPC or validate its advisory-lock behaviour. The live function's `FOR UPDATE` and advisory transaction lock are visible in its definition, but the CI race result must not be represented as proof of production concurrency correctness.
 
 ## Remediation boundary
