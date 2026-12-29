@@ -15,7 +15,7 @@ import { useAuth } from "../identity/AuthProvider";
 import BottomNavigation from "./BottomNavigation";
 
 type AppSection = SectionId | "coaches" | "workforce" | "match-centre";
-const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce" };
+const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce", "match-centre": "/match-centre" };
 function sectionFromPath(path: string): AppSection | null {
   const normalised = normaliseAppPath(path);
   const exact = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0];
