@@ -5,8 +5,11 @@ import { getRugbyFieldLayout } from "../../frontend/core/franchise/precinct/rugb
 
 test("main and secondary regulation fields have matching 116 m by 68 m footprints", async () => {
   const source = await readFile(new URL("../../backend/core/construction/construction.engine.ts", import.meta.url), "utf8");
-  const main = source.match(/id: "facility-training-field"[^\\n]*footprint: \\{ width: (\\d+), depth: (\\d+), height:/);
-  const secondary = source.match(/makeCatalogueItem\\("facility-secondary-field"[^,]*,[^,]*,[^,]*,[^,]*,[^,]*, (\\d+), (\\d+),/);
+  const mainLine = source.split("\n").find(line => line.includes('id: "facility-training-field"'));
+  const secondaryLine = source.split("\n").find(line => line.includes('"facility-secondary-field"'));
+  assert.ok(mainLine && secondaryLine);
+  const main = mainLine.match(/width: (\d+), depth: (\d+)/);
+  const secondary = secondaryLine.match(/, (\d+), (\d+), 0\.12,/);
   assert.ok(main && secondary);
   assert.deepEqual(main.slice(1, 3), secondary.slice(1, 3));
   assert.deepEqual(main.slice(1, 3), ["116", "68"]);
