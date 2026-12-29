@@ -42,3 +42,9 @@ test("HQ path detection does not capture unrelated application routes", () => {
   assert.equal(isFranchiseHqPath("/stadium"), false);
   assert.equal(isFranchiseHqPath("/account"), false);
 });
+
+test("Stat Centre route renders its own protected workspace without Franchise Overview", async () => {
+  const app = await readFile(new URL("../../frontend/core/app/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /hqRoute\?\.id === "stat-centre" \? <ProtectedRoute><StatCentre \/><\/ProtectedRoute>/);
+  assert.match(app, /hqRoute\?\.id !== "logo-studio" && hqRoute\?\.id !== "stat-centre"/);
+});
