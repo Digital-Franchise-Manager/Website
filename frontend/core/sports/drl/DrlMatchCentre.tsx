@@ -89,7 +89,7 @@ export default function DrlMatchCentre({ mode, section, competitionId, readModel
     try {
       validateDrlReadModelEnvelope(matchEnvelope);
       if (matchEnvelope.competitionId !== competitionId || matchEnvelope.mode !== mode || matchEnvelope.state !== "available") return new Map<string, Row>();
-      return new Map(matchEnvelope.records.filter((item): item is Row => Boolean(item && typeof item === "object")).map(item => [asText(item.matchId, ""), item]));
+      return new Map(matchEnvelope.records.filter((item): item is Row => Boolean(item && typeof item === "object")).map(item => [asText(item.matchId, ""), item] as const));
     } catch { return new Map<string, Row>(); }
   }, [matchEnvelope, competitionId, mode]);
   const allRows = useMemo(() => records.filter((item): item is Row => Boolean(item && typeof item === "object"))
