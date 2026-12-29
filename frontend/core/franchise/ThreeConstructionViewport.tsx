@@ -612,6 +612,25 @@ export default function ThreeConstructionViewport({ environmentId, state, select
   }, []);
 
   useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    const previous = environmentLayerRef.current;
+    if (previous) {
+      scene.remove(previous);
+      previous.traverse(object => {
+        if (object instanceof THREE.Mesh) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach(material => material.dispose());
+        }
+      });
+    }
+    const next = createPrecinctEnvironmentScenery(getPrecinctEnvironmentProfile(environmentId));
+    scene.add(next);
+    environmentLayerRef.current = next;
+  }, [environmentId]);
+
+  useEffect(() => {
     const profile = getPrecinctEnvironmentProfile(environmentId);
     const scene = sceneRef.current;
     if (scene) {
