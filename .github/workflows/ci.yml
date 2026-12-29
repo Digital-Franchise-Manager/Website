@@ -243,3 +243,9 @@ jobs:
           psql "postgresql://postgres@localhost:5432/dfm_counter_trade_test" \
             --set=ON_ERROR_STOP=1 \
             --file=tests/db/draft-counter-trade-contract-regression.sql
+
+      - name: Verify concurrent counter attempts serialize atomically
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dfm_counter_trade_test
+          PGPASSWORD: postgres
+        run: bash tests/db/draft-counter-trade-concurrency-regression.sh
