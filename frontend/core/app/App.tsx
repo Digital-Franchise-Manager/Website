@@ -10,6 +10,7 @@ import StadiumPage from "../stadium/StadiumPage";
 import CoachesLounge from "../coaches-lounge/CoachesLounge";
 import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
+import LogoStudio from "../franchise/logo-studio/LogoStudio";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 
@@ -78,7 +79,8 @@ function AuthenticatedWorkspace() {
         <div className="landing-competition-strip"><div><p className="eyebrow">TWO DISTINCT GAME MODES</p><h2>Classic stays Classic. Draft stays Draft.</h2><p>Each competition mode has its own rules, roster management and competition systems.</p></div><div className="landing-mode-tags"><span>CLASSIC CUP</span><span>DRAFT PREMIERSHIP</span></div></div>
         <p className="landing-disclaimer">DFM is under development. Some areas are previews and may not yet be connected to live platform data or operational services.</p>
       </section> : null}
-      {routeImplemented && activeSection === "franchise" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
       {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}
