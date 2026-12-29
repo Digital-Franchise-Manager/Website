@@ -1,6 +1,7 @@
 export type FranchiseHqModuleId =
   | "dashboard"
   | "identity"
+  | "logo-studio"
   | "governance"
   | "progression"
   | "memberships"
@@ -31,6 +32,7 @@ export type FranchiseHqRoute = {
 export const FRANCHISE_HQ_ROUTES: readonly FranchiseHqRoute[] = [
   { id: "dashboard", label: "Executive Dashboard", description: "Franchise overview and operating position", path: "/hq", status: "implemented-preview" },
   { id: "identity", label: "Identity & Onboarding", description: "Franchise identity and establishment", path: "/hq/identity", status: "specified" },
+  { id: "logo-studio", label: "Logo Design Studio", description: "Create and refine your franchise identity mark", path: "/hq/logo-studio", status: "implemented-preview" },
   { id: "governance", label: "Governance & Compliance", description: "Governance, controls and compliance", path: "/hq/governance", status: "specified" },
   { id: "progression", label: "Rank Progression", description: "Franchise rank and progression", path: "/hq/progression", status: "specified" },
   { id: "memberships", label: "Memberships", description: "Membership administration", path: "/hq/memberships", status: "specified" },

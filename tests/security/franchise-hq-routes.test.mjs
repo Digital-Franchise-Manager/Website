@@ -7,10 +7,10 @@ import {
   resolveFranchiseHqRoute
 } from "../../frontend/core/franchise/hqRoutes.ts";
 
-test("Franchise HQ exposes the complete 19-module route register", () => {
-  assert.equal(FRANCHISE_HQ_ROUTES.length, 19);
-  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.id)).size, 19);
-  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.label)).size, 19);
+test("Franchise HQ exposes the complete 20-module route register", () => {
+  assert.equal(FRANCHISE_HQ_ROUTES.length, 20);
+  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.id)).size, 20);
+  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.label)).size, 20);
 });
 
 test("canonical HQ routes resolve and preserve preview status", () => {
@@ -18,6 +18,8 @@ test("canonical HQ routes resolve and preserve preview status", () => {
   assert.equal(resolveFranchiseHqRoute("/hq/workforce")?.status, "implemented-preview");
   assert.equal(resolveFranchiseHqRoute("/hq/treasury")?.id, "treasury");
   assert.equal(resolveFranchiseHqRoute("/hq/administration")?.id, "administration");
+  assert.equal(resolveFranchiseHqRoute("/hq/logo-studio")?.id, "logo-studio");
+  assert.equal(resolveFranchiseHqRoute("/hq/logo-studio")?.status, "implemented-preview");
 });
 
 test("parameterised detail routes resolve without accepting incomplete paths", () => {
@@ -25,7 +27,7 @@ test("parameterised detail routes resolve without accepting incomplete paths", (
   assert.equal(resolveFranchiseHqRoute("/hq/properties/property-123")?.id, "properties");
   assert.equal(resolveFranchiseHqRoute("/hq/construction/project-123")?.id, "construction");
   assert.equal(resolveFranchiseHqRoute("/hq/treasury/approvals/request-123")?.id, "treasury-approvals");
-  assert.equal(resolveFranchiseHqRoute("/hq/properties") , null);
+  assert.equal(resolveFranchiseHqRoute("/hq/properties"), null);
 });
 
 test("path normalisation handles trailing slashes and query strings", () => {
