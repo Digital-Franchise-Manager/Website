@@ -8,12 +8,12 @@ const compact = (source) => source.replace(/\s+/g, "");
 
 test("DRL navigation defines all requested competition workspaces", () => {
   for (const label of [
-    "Team View", "Matchups", "Fixture", "Live Match", "Results",
-    "Standings", "Waivers / Trades", "Stats", "Match", "Venues", "Settings",
+    "Team View & Roster", "Match Centre", "Marketplace", "Standings", "Settings",
   ]) {
-    assert.ok(navigation.includes('label:"' + label + '"'), "Missing navigation item: " + label);
+    assert.ok(navigation.includes('label:"' + label + '"'), "Missing primary navigation area: " + label);
   }
-  assert.ok(navigation.includes('id:"team",label:"Team View"'));
+  assert.ok(navigation.includes('id:"team",label:"Team View & Roster"'));
+  assert.ok(navigation.includes("<span>Inbox</span>"));
 });
 
 test("Classic and Draft use explicit independent navigation modes", () => {
@@ -30,7 +30,7 @@ test("Team View is the default section and remains selectable", () => {
   const source = compact(gateway);
   const navSource = navigation;
   assert.ok(source.includes('useState<DrlCompetitionSection>("team")'));
-  assert.ok(navigation.includes('id:"team",label:"Team View"'));
+  assert.ok(navigation.includes('id:"team",label:"Team View & Roster"'));
   assert.ok(navSource.includes("onClick={()=>onChange(section.id)}"));
 });
 
