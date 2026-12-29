@@ -33,7 +33,7 @@ export function DrlCompetitionNavigation({ mode, active, onChange, onOpenInbox }
       <div className="drl-competition-navigation-items">
         {areas.map(area => {
           const selected = selectedArea === area.id;
-          const target: DrlCompetitionSection = area.id === "match-centre" ? "fixture" : area.id === "marketplace" ? "transactions" : area.id;
+          const target: DrlCompetitionSection = area.id === "match-centre" ? "fixture" : area.id === "marketplace" ? "transactions" : area.id === "standings" ? "standings" : "settings";
           return <button key={area.id} type="button" className={selected ? "drl-competition-nav-item active" : "drl-competition-nav-item"} onClick={() => onChange(target)} aria-current={selected ? "page" : undefined} title={area.description}><span>{area.label}</span><span className="drl-competition-nav-arrow" aria-hidden="true">→</span></button>;
         })}
         <button type="button" className="drl-competition-nav-item" onClick={onOpenInbox}><span>Inbox</span><span className="drl-competition-nav-arrow" aria-hidden="true">→</span></button>
