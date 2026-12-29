@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Navigation from "./navigation/Navigation";
 import type { SectionId } from "./navigation/navigation.types";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
