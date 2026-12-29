@@ -37,6 +37,8 @@ declare v_user uuid := auth.uid(); v_attempt smallint;
 begin
   if v_user is null then raise exception 'authentication_required'; end if;
   perform pg_advisory_xact_lock(hashtextextended(v_user::text,0));
+  update public.dfm_franchise_logo_generations g set status='failed',updated_at=now()
+    where g.user_id=v_user and g.status='generating' and g.created_at < now()-interval '20 minutes';
   delete from public.dfm_franchise_logo_generations g where g.user_id=v_user and g.status='failed';
   select coalesce(max(g.attempt_number),0)+1 into v_attempt
     from public.dfm_franchise_logo_generations g where g.user_id=v_user;
