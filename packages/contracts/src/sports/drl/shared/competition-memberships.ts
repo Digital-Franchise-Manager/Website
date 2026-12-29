@@ -1,4 +1,4 @@
-import { validateDrlDataProvenance, type DrlDataProvenance, type DrlDataState } from "./competition-data";
+import { validateDrlDataProvenance, type DrlDataProvenance, type DrlDataState } from "./competition-data.js";
 
 export type DrlClassicMembershipStatus = "invited" | "active" | "removed";
 export type DrlDraftMembershipStatus = "pending" | "active" | "removed";
