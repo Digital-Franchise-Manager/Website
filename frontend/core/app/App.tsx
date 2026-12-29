@@ -9,6 +9,7 @@ import CoachesLounge from "../coaches-lounge/CoachesLounge";
 import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import LogoStudio from "../franchise/logo-studio/LogoStudio";
+import StatCentre from "../franchise/StatCentre";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 
@@ -72,7 +73,8 @@ function AuthenticatedWorkspace() {
         <p className="landing-disclaimer">DFM is under development. Some areas are previews and may not yet be connected to live platform data or operational services.</p>
       </section> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
-      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "stat-centre" ? <ProtectedRoute><StatCentre /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
       {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}

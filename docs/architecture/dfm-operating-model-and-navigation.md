@@ -102,14 +102,15 @@ Win probabilities must be calculated from identified data inputs and model versi
 DRL retains separate Classic and Draft competition modes and their independent rules, ownership, roster, trading and settings workflows.
 
 The simplified competition navigation is:
-1. Team View & Roster: combined team and roster management; player cards, selections, captaincy, player profiles and player-specific statistics; Assistant Coach AI is integrated here.
+1. Team View & Roster: combined team and roster management; player cards, selections, captaincy and Assistant Coach AI.
 2. Match Centre: one page with Fixtures, Matchups, Live Match and Results as internal views.
 3. Marketplace: one page combining player marketplace, waivers and trades; Recruitment Scout is integrated here.
 4. Standings.
-5. Inbox.
-6. Settings.
+5. Stat Centre: a separate competition-wide player research and analysis destination, not part of the manager's own roster.
+6. Inbox.
+7. Settings.
 
-Remove standalone Venues and Statistics navigation. Venue information can appear in match details when relevant. Player statistics belong in the selected player's profile/card.
+Remove standalone Venues navigation; venue information can appear in match details when relevant. Stat Centre must include player-name search; filters for WFB, CTR, HLF, EDG, MID and HOK; club; Average; Total Points; Value; TPC (Total Price Change); PPM (Points Per Minute); and BE (Break Even); combined filters; sortable columns; player profiles with statistical history; side-by-side player comparison; and reset filters. It reads from the shared player catalogue and verified statistics/pricing read models. Do not fabricate missing values.
 
 ## Data and safety requirements
 
@@ -120,3 +121,8 @@ Remove standalone Venues and Statistics navigation. Venue information can appear
 - Upgrade tiers, costs, unlock conditions and economic effects must be configured in versioned game rules; no hard-coded fabricated prices or probabilities.
 - Production Supabase and Cloudflare configuration must remain unchanged during this implementation unless separately authorised.
 - A page shell or design preview must be labelled as such until its data source, business rules and permissions are connected and tested.
+
+
+## Stat Centre implementation boundary
+
+The first player Stat Centre workspace consumes the authenticated JARVIS player catalogue for player identity, club, eligible positions and current value. It provides search, position/club filtering, Classic value range filtering, sorting by supported catalogue fields, player profiles and up-to-three-player comparisons. Average, total points, TPC, PPM, BE and match-by-match history remain visibly unavailable until the relevant verified read-only statistics/pricing-history source is approved and connected. The historical fantasy-score dataset is staged behind service-role-only access; provider-source approval defaults to false, so the UI must not expose it until reuse rights and publication scope are reviewed and recorded. Draft must not expose Classic value, TPC, BE or Classic Bank. Disabled filters and blank table cells must not be presented as zero values. The Stat Centre is read-only and must not mutate rosters, trades, scoring, franchise finance or competition state.

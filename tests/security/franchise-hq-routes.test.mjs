@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   FRANCHISE_HQ_ROUTES,
   isFranchiseHqPath,
@@ -7,10 +8,10 @@ import {
   resolveFranchiseHqRoute
 } from "../../frontend/core/franchise/hqRoutes.ts";
 
-test("Franchise HQ exposes the complete 20-module route register", () => {
-  assert.equal(FRANCHISE_HQ_ROUTES.length, 20);
-  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.id)).size, 20);
-  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.label)).size, 20);
+test("Franchise HQ exposes the complete 21-module route register", () => {
+  assert.equal(FRANCHISE_HQ_ROUTES.length, 21);
+  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.id)).size, 21);
+  assert.equal(new Set(FRANCHISE_HQ_ROUTES.map(route => route.label)).size, 21);
 });
 
 test("canonical HQ routes resolve and preserve preview status", () => {
@@ -20,6 +21,8 @@ test("canonical HQ routes resolve and preserve preview status", () => {
   assert.equal(resolveFranchiseHqRoute("/hq/administration")?.id, "administration");
   assert.equal(resolveFranchiseHqRoute("/hq/logo-studio")?.id, "logo-studio");
   assert.equal(resolveFranchiseHqRoute("/hq/logo-studio")?.status, "implemented-preview");
+  assert.equal(resolveFranchiseHqRoute("/hq/stat-centre")?.id, "stat-centre");
+  assert.equal(resolveFranchiseHqRoute("/hq/stat-centre")?.status, "implemented-preview");
 });
 
 test("parameterised detail routes resolve without accepting incomplete paths", () => {
@@ -39,4 +42,10 @@ test("HQ path detection does not capture unrelated application routes", () => {
   assert.equal(isFranchiseHqPath("/hq/strategy"), true);
   assert.equal(isFranchiseHqPath("/stadium"), false);
   assert.equal(isFranchiseHqPath("/account"), false);
+});
+
+test("Stat Centre route renders its own protected workspace without Franchise Overview", async () => {
+  const app = await readFile(new URL("../../frontend/core/app/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /hqRoute\?\.id === "stat-centre" \? <ProtectedRoute><StatCentre \/><\/ProtectedRoute>/);
+  assert.match(app, /hqRoute\?\.id !== "logo-studio" && hqRoute\?\.id !== "stat-centre"/);
 });

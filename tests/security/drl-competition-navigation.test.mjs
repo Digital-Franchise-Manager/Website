@@ -8,7 +8,7 @@ const compact = (source) => source.replace(/\s+/g, "");
 
 test("DRL navigation defines all requested competition workspaces", () => {
   for (const label of [
-    "Team View & Roster", "Match Centre", "Marketplace", "Standings", "Settings",
+    "Team View & Roster", "Match Centre", "Marketplace", "Standings", "Stat Centre", "Settings",
   ]) {
     assert.ok(navigation.includes('label: "' + label + '"'), "Missing primary navigation area: " + label);
   }
