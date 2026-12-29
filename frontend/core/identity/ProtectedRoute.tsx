@@ -1,11 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
-import AccountProfileForm from "./AccountProfileForm";
-import { supabase } from "./supabase.client";
-
-type ProfileGate = "checking" | "ready" | "missing" | "unavailable";
 
 function MfaChallenge() {
   const { refreshAssurance, signOut } = useAuth();
@@ -69,31 +65,6 @@ function MfaChallenge() {
 export default function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, assurance, isLoading, refreshAssurance, signOut } = useAuth();
   const [showSignUp, setShowSignUp] = useState(false);
-  const [profileGate, setProfileGate] = useState<{ userId: string; status: ProfileGate } | null>(null);
-  const [profileRetry, setProfileRetry] = useState(0);
-
-  useEffect(() => {
-    if (!session || !supabase || assurance?.status !== "ready" || !session.user.email_confirmed_at) {
-      setProfileGate({ userId: session?.user.id ?? "", status: "checking" });
-      return;
-    }
-
-    let active = true;
-    void supabase.from("dfm_account_profiles")
-      .select("user_id")
-      .eq("user_id", session.user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (active) setProfileGate({ userId: session.user.id, status: error ? "unavailable" : data ? "ready" : "missing" });
-      }, () => {
-        if (active) setProfileGate({ userId: session.user.id, status: "unavailable" });
-      });
-
-    return () => { active = false; };
-  }, [session?.user.id, session?.access_token, assurance?.status, profileRetry]);
-
-  const currentProfileGate = profileGate && profileGate.userId === session?.user.id ? profileGate.status : "checking";
-
   if (isLoading || (session && assurance === null)) {
     return <div className="auth-loading" role="status">Checking secure session…</div>;
   }
@@ -122,23 +93,5 @@ export default function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
   if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") return <MfaChallenge />;
-  if (currentProfileGate === "checking") return <div className="auth-loading" role="status">Checking private account profile…</div>;
-  if (currentProfileGate === "missing") {
-    return (
-      <section className="page-content">
-        <AccountProfileForm onProvisioned={() => setProfileRetry((value) => value + 1)} />
-      </section>
-    );
-  }
-  if (currentProfileGate === "unavailable") {
-    return (
-      <section className="auth-panel">
-        <h2>Account profile check unavailable</h2>
-        <p className="auth-description">DFM cannot verify your private account profile. Protected workspace access remains blocked.</p>
-        <button className="primary-action" type="button" onClick={() => setProfileRetry((value) => value + 1)}>Retry profile check</button>
-        <button className="secondary-action" type="button" onClick={() => void signOut()}>Sign out</button>
-      </section>
-    );
-  }
   return <>{children}</>;
 }
