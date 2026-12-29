@@ -37,7 +37,7 @@ export default function LogoStudio() {
     if (readError) { setError("Your saved logo concepts could not be loaded."); return; }
     const rows = (data ?? []) as Batch[];
     const hydrated = await Promise.all(rows.map(async row => ({...row,concepts:await Promise.all((row.concepts ?? []).map(async item=>{
-      const {data:signed,error:signError}=await supabase.storage.from("dfm-franchise-logos").createSignedUrl(item.path,3600);
+      const {data:signed,error:signError}=await client.storage.from("dfm-franchise-logos").createSignedUrl(item.path,3600);
       if(signError) throw signError;
       return {...item,path:signed.signedUrl};
     }))})));
