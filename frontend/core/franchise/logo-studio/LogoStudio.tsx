@@ -37,8 +37,13 @@ export default function LogoStudio() {
       .in("status",["complete","selected"]).order("attempt_number",{ascending:true});
     if (readError) { setError("Your saved logo concepts could not be loaded."); return; }
     const rows = (data ?? []) as Batch[];
-    const selected = rows.find(row=>row.selected_concept_id)?.selected_concept_id ?? null;
-    setHistory({batches:rows,selectedConceptId:selected});
+    const hydrated = await Promise.all(rows.map(async row => ({...row,concepts:await Promise.all((row.concepts ?? []).map(async item=>{
+      const {data:signed,error:signError}=await supabase.storage.from("dfm-franchise-logos").createSignedUrl(item.path,3600);
+      if(signError) throw signError;
+      return {...item,path:signed.signedUrl};
+    }))})));
+    const selected = hydrated.find(row=>row.selected_concept_id)?.selected_concept_id ?? null;
+    setHistory({batches:hydrated,selectedConceptId:selected});
     setLoaded(true);
   },[user]);
 
@@ -49,13 +54,6 @@ export default function LogoStudio() {
   ),[history.batches]);
   const attemptsUsed = history.batches.length;
   const attemptsLeft = Math.max(0,3-attemptsUsed);
-
-  async function resolveImage(path:string):Promise<string> {
-    if (!supabase) return "";
-    const {data,error:signError}=await supabase.storage.from("dfm-franchise-logos").createSignedUrl(path,3600);
-    if(signError) throw signError;
-    return data.signedUrl;
-  }
 
   async function generate(event:FormEvent) {
     event.preventDefault();
