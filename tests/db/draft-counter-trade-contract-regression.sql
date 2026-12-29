@@ -133,7 +133,7 @@ begin
       where o.league_id = original.league_id
         and o.season_id = original.season_id
         and o.membership_id = original.sender_membership_id
-        and o.player_id = player_id
+        and o.player_id = v_player_id
         and o.released_at is null
     ) then raise exception 'requested_player_not_owned'; end if;
   end loop;
