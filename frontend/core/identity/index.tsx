@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useAuth } from "./AuthProvider";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
-import { authConfigurationError, supabase } from "./supabase.client";
+import { authConfigurationError } from "./supabase.client";
 
 export default function IdentityOverview() {
   const { user, assurance, isLoading, signOut } = useAuth();
