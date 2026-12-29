@@ -12,20 +12,23 @@ import LogoStudio from "../franchise/logo-studio/LogoStudio";
 import StatCentre from "../franchise/StatCentre";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
+import BottomNavigation from "./BottomNavigation";
 
-type AppSection = SectionId | "coaches" | "workforce";
-const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce" };
+type AppSection = SectionId | "coaches" | "workforce" | "match-centre";
+const sectionPaths: Record<AppSection, string> = { overview: "/", franchise: "/hq", stadium: "/stadium", drl: "/drl", account: "/account", coaches: "/inbox", workforce: "/hq/workforce", "match-centre": "/match-centre" };
 function sectionFromPath(path: string): AppSection | null {
   const normalised = normaliseAppPath(path);
   const exact = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0];
   if (exact) return exact;
   if (normalised === "/inbox") return "coaches";
+  if (normalised === "/competition") return "drl";
+  if (normalised === "/match-centre") return "match-centre";
   if (normalised.startsWith("/drl/")) return "drl";
   if (isFranchiseHqPath(normalised)) return normalised === "/hq/workforce" ? "workforce" : "franchise";
   return null;
 }
-const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management" };
-const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE" };
+const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management", "match-centre": "Match Centre" };
+const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE", "match-centre": "LIVE MATCH" };
 
 function AuthenticatedWorkspace() {
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
@@ -57,7 +60,7 @@ function AuthenticatedWorkspace() {
     <main className="main-panel">
       <header className="topbar">
         <div className="topbar-heading"><button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button><div className="topbar-title-group"><p className="breadcrumb">{breadcrumb}</p><h1>{pageTitle}</h1></div></div>
-        <div className="topbar-meta"><span className="environment-label">LOCAL PREVIEW</span><span className="context-label"><span className="context-indicator" />{activeContext}</span><button className={activeSection === "coaches" ? "topbar-inbox active" : "topbar-inbox"} type="button" onClick={() => navigate("coaches")} aria-label="Open Coaches Lounge">Inbox</button><button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button></div>
+        <div className="topbar-meta"><span className="environment-label">LOCAL PREVIEW</span><span className="context-label"><span className="context-indicator" />{activeContext}</span><button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button></div>
       </header>
       {!routeImplemented ? <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title"><p className="eyebrow">DFM v3.0 ROUTE</p><h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2><p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p><p className="footnote">Local preview — no live workflow or data operation is available at this destination.</p><button className="secondary-action" type="button" onClick={() => navigate("overview")}>Return to DFM overview</button></section> : null}
       {routeImplemented && activeSection === "overview" ? <section className="page-content landing-page">
@@ -77,10 +80,12 @@ function AuthenticatedWorkspace() {
       {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway onOpenCoachesLounge={() => navigate("coaches")} onContextChange={setDrlView} /> : null}
+      {routeImplemented && activeSection === "match-centre" ? <section className="page-content route-placeholder" aria-labelledby="match-centre-title"><p className="eyebrow">DIGITAL RUGBY LEAGUE</p><h2 id="match-centre-title">Match Centre</h2><p className="intro-copy">Your live match will appear here when you are participating in an active fixture. No active live match is currently available in this workspace.</p><button className="primary-action" type="button" onClick={() => navigatePath("/competition")}>View my competitions</button></section> : null}
       {routeImplemented && activeSection === "account" ? <IdentityOverview /> : null}
       {routeImplemented && activeSection === "stadium" ? <ProtectedRoute><section className="page-content"><StadiumPage /></section></ProtectedRoute> : null}
       {routeImplemented && activeSection === "coaches" ? <CoachesLounge /> : null}
     </main>
+    <BottomNavigation activePath={activePath} onNavigate={navigatePath} />
   </div>;
 }
 export default function App() {
