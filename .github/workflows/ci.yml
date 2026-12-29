@@ -106,3 +106,37 @@ jobs:
             exit 1
           fi
           npx --yes wrangler@4 deploy --config wrangler.jsonc
+
+  draft_rls_regression:
+    name: Draft league RLS PostgreSQL regression
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dfm_rls_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dfm_rls_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Reproduce and verify Draft league RLS correlation
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql "postgresql://postgres@localhost:5432/dfm_rls_test" \
+            --set=ON_ERROR_STOP=1 \
+            --file=tests/db/draft-league-rls-regression.sql
