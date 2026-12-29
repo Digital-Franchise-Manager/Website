@@ -68,7 +68,7 @@ declare
   original draft_counter_contract.proposals%rowtype;
   actor_membership integer;
   counter_id integer;
-  player_id text;
+  v_player_id text;
 begin
   if coalesce(cardinality(p_offered), 0) = 0
      or coalesce(cardinality(p_requested), 0) = 0
@@ -116,18 +116,18 @@ begin
     return 'expired';
   end if;
 
-  foreach player_id in array p_offered loop
+  foreach v_player_id in array p_offered loop
     if not exists (
       select 1 from draft_counter_contract.ownership o
       where o.league_id = original.league_id
         and o.season_id = original.season_id
         and o.membership_id = actor_membership
-        and o.player_id = player_id
+        and o.player_id = v_player_id
         and o.released_at is null
     ) then raise exception 'offered_player_not_owned'; end if;
   end loop;
 
-  foreach player_id in array p_requested loop
+  foreach v_player_id in array p_requested loop
     if not exists (
       select 1 from draft_counter_contract.ownership o
       where o.league_id = original.league_id
