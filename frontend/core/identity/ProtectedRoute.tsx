@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
+import { supabase } from "./supabase.client";
 
 function MfaChallenge() {
   const { refreshAssurance, signOut } = useAuth();
