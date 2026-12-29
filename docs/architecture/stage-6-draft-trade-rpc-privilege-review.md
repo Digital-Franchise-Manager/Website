@@ -102,8 +102,8 @@ Like cancellation, decline does not independently check season status, trade loc
 
 **Follow-up validation gaps**
 
-- It does not reject overlap between `p_offered_player_ids` and `p_requested_player_ids`. The acceptance RPC does reject overlap, so this can create a counter proposal that later cannot be accepted.
-- It does not compare the original proposal's `expires_at` with the current time before countering it. A stale proposal that remains pending can therefore be countered after its deadline, subject to the season still being active and unlocked.
+- The live function does not reject overlap between `p_offered_player_ids` and `p_requested_player_ids`. The acceptance RPC does reject overlap, so this can create a counter proposal that later cannot be accepted.
+- The live function does not compare the original proposal's `expires_at` with the current time before countering it. A stale proposal that remains pending can therefore be countered after its deadline, subject to the season still being active and unlocked.
 - It checks that the actor's membership is active, but it does not explicitly require the original sender membership to remain active and registered when creating the counter. It checks the sender's current player ownership instead. The acceptance RPC later requires both memberships active and both participants registered, but a counter can be created toward a sender who is no longer eligible.
 - It does not explicitly check the season's `max_roster_size` for the proposed counter. The acceptance RPC rechecks roster limits before any transfer, so this is primarily an early-validation and user-experience consistency gap, not evidence that acceptance bypasses the roster limit.
 - It does not implement a durable command receipt/idempotency key. A client retry after a successful counter whose response was lost will encounter the original trade as non-pending and will not receive the already-created counter ID from this RPC.
@@ -190,3 +190,28 @@ This review is documentation-only. It does not authorise or perform:
 - Auth, Storage, Edge Function, Cloudflare or deployment changes.
 
 Next safe engineering steps are to add source-contract tests for the counter validation requirements, design a disposable schema fixture that models the six Draft tables and grants, and prepare (but do not apply) a proposed grant-remediation migration for review. Any live database remediation remains a separately gated action after provenance and isolated testing are established.
+
+
+## 7. Live function versus repository migration discrepancy (verified 2026-12-29)
+
+A follow-up comparison queried the deployed function definition directly from the live Supabase catalog and compared it with the repository file `supabase/migrations/20261222133000_dfm_drl_draft_trade_responses.sql`.
+
+The repository migration source contains:
+- a cross-array overlap guard using `p_offered_player_ids && p_requested_player_ids`;
+- a check of `original.expires_at` that marks the original proposal expired and returns before creating a counter.
+
+The currently deployed live function definition contains neither of those two guards. The live function still checks that the *new counter expiry* is in the future, but that is not the same as checking whether the original proposal has expired.
+
+This means the repository's existing Node source-contract tests correctly pass against the checked-in migration file while not proving that production has those same guards. The repository migration reconciliation record also states that candidate source files are not proven equivalent to the original hosted SQL. Do not infer when or why the live function diverged, and do not apply or replay the candidate migration to production to try to repair it.
+
+**Corrected implementation priority:** a separately reviewed forward migration should bring the live function into line with the intended checks, but only after the current live definition, function dependencies, migration ledger and a verified isolated schema have been reconciled. Until then, record the two guards as present in repository candidate source but absent from the inspected deployed function.
+
+The live counter function also does not explicitly revalidate that the original sender membership is still active and registered before creating the counter. Acceptance performs later participant checks, but the counter-creation path should validate both parties' current eligibility.
+
+## 8. Privilege remediation test scope
+
+A disposable PostgreSQL regression fixture is being added to demonstrate two facts without connecting to production:
+1. RLS does not prevent a role with table-level `TRUNCATE` privilege from truncating an RLS-enabled table.
+2. Revoking `TRUNCATE` from a browser role and removing the corresponding owner-specific default privilege prevents that capability on subsequently created test tables.
+
+This fixture is a PostgreSQL semantics test only. It is not a reproduction of the complete Supabase role graph, and it does not prove that the browser-facing PostgREST API exposes arbitrary SQL execution. It must not be represented as a live exploit test or as evidence that the production grants have been fixed.
