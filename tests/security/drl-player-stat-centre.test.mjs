@@ -29,3 +29,9 @@ test("player Stat Centre supports reset, profiles and side-by-side comparison", 
   assert.match(source, /role="dialog"/);
   assert.match(source, /Match-by-match history/);
 });
+
+test("Draft Stat Centre does not render Classic-only price, TPC or BE metrics", () => {
+  assert.match(source, /const showClassicPricing = mode !== "draft"/);
+  assert.match(source, /showClassicPricing \? <><label><span>Minimum Classic value/);
+  assert.match(source, /Classic pricing metrics are shown only in the Classic Stat Centre/);
+});
