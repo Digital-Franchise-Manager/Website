@@ -172,6 +172,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql "postgresql://postgres@localhost:5432/dfm_privilege_test" \\
-            --set=ON_ERROR_STOP=1 \\
+          psql "postgresql://postgres@localhost:5432/dfm_privilege_test" \
+            --set=ON_ERROR_STOP=1 \
             --file=tests/db/draft-browser-privilege-regression.sql
