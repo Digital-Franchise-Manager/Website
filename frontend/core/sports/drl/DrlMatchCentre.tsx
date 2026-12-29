@@ -92,12 +92,13 @@ export default function DrlMatchCentre({ mode, section, competitionId, readModel
       return new Map(matchEnvelope.records.filter((item): item is Row => Boolean(item && typeof item === "object")).map(item => [asText(item.matchId, ""), item]));
     } catch { return new Map<string, Row>(); }
   }, [matchEnvelope, competitionId, mode]);
-  const rows = useMemo(() => records.filter((item): item is Row => Boolean(item && typeof item === "object"))
-    .map(item => recordSummary(section, item, matches))
+  const allRows = useMemo(() => records.filter((item): item is Row => Boolean(item && typeof item === "object"))
+    .map(item => recordSummary(section, item, matches)), [records, section, matches]);
+  const rows = useMemo(() => allRows
     .filter(item => round === "all" || String(item.round) === round)
     .filter(item => !query.trim() || [item.home, item.away, item.status, item.venue].some(text => text.toLowerCase().includes(query.trim().toLowerCase())))
-    .sort((a, b) => (a.round ?? 9999) - (b.round ?? 9999) || a.home.localeCompare(b.home)), [records, section, matches, round, query]);
-  const rounds = [...new Set(records.filter((item): item is Row => Boolean(item && typeof item === "object")).map(item => asNumber(item.round)).filter((item): item is number => item !== null))].sort((a, b) => a - b);
+    .sort((a, b) => (a.round ?? 9999) - (b.round ?? 9999) || a.home.localeCompare(b.home)), [allRows, round, query]);
+  const rounds = [...new Set(allRows.map(item => item.round).filter((item): item is number => item !== null))].sort((a, b) => a - b);
   const liveCount = rows.filter(item => item.status.toLowerCase().replaceAll(" ", "_") === "in_progress").length;
   return <section className="drl-match-centre" aria-labelledby="drl-match-centre-title">
     <div className="drl-match-centre-hero">
