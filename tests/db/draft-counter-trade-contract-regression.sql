@@ -55,6 +55,14 @@ values
   (101, 10, 7, 1, 2, array['P-OWNED-A'], array['P-OWNED-B'], now() - interval '1 hour'),
   (102, 10, 7, 4, 2, array['P-OWNED-A'], array['P-OWNED-B'], now() + interval '1 hour');
 
+-- Fresh proposal reserved for the two-session race test.
+insert into draft_counter_contract.proposals
+  (id, league_id, season_id, sender_membership_id, recipient_membership_id,
+   offered_player_ids, requested_player_ids, expires_at)
+overriding system value
+values
+  (103, 10, 7, 1, 2, array['P-OWNED-A'], array['P-OWNED-B'], now() + interval '1 hour');
+
 create function draft_counter_contract.counter_trade(
   p_trade_id integer,
   p_actor_user_id integer,
