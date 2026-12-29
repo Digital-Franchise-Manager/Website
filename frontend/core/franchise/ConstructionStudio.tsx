@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import ThreeConstructionViewport from "./ThreeConstructionViewport";
 import { DEFAULT_PRECINCT_ENVIRONMENT, PRECINCT_ENVIRONMENT_PROFILES, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
-import { resolveFacilityObject } from "./precinct/facilityRegistry";
+import { createFacilityObjectRegistry, resolveFacilityObject } from "./precinct/facilityRegistry";
 import {
   DFM_CATALOGUE,
   acquireConstructionAsset,
@@ -90,7 +90,8 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   );
   const selectedItem = DFM_CATALOGUE.find(item => item.id === catalogueId) ?? null;
   const selectedAsset = state.assets.find(asset => asset.id === selectedAssetId) ?? null;
-  const selectedFacility = selectedAsset ? resolveFacilityObject(selectedAsset) : null;
+  const facilityRegistry = useMemo(() => createFacilityObjectRegistry(DFM_CATALOGUE), []);
+  const selectedFacility = selectedAsset ? resolveFacilityObject(selectedAsset, facilityRegistry) : null;
 
   function updateFunds(field: "treasuryAUD" | "creditLimitAUD", value: string) {
     const amount = Math.max(0, Number(value) || 0);
