@@ -49,9 +49,9 @@ Deno.serve(async(req:Request):Promise<Response>=>{
   const concepts=[];
   for(let index=1;index<=9;index++){
    const prompt=makePrompt({brief,primaryName,secondaryName,primaryColour,secondaryColour,tertiaryColour,badge,shape,mascot,showName},index);
+   const form=new FormData(); form.set("prompt",prompt); form.set("width","1024"); form.set("height","1024");
    const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`,{
-    method:"POST",headers:{Authorization:`Bearer ${token}`,"Content-Type":"application/json"},
-    body:JSON.stringify({prompt,width:1024,height:1024})
+    method:"POST",headers:{Authorization:`Bearer ${token}`},body:form
    });
    if(!response.ok) throw new Error("image_model_request_failed");
    const payload=await response.json() as {success?:boolean;result?:{image?:string};errors?:unknown[]};
