@@ -17,7 +17,7 @@ function makePrompt(input:{brief:string;primaryName:string;secondaryName:string;
  const layout=input.badge==="yes"
   ? `Create a distinctive ${input.shape} rugby league franchise shield crest. The shield silhouette is the primary outer composition and the mascot/emblem is integrated into the crest.`
   : "Do not use a badge, crest, roundel or shield. Place the mascot or original generated artwork prominently ABOVE the typography, with clear separation.";
- const mascot=input.mascot==="yes"?"Make the mascot the dominant visual subject.":"Use an original sporting emblem or symbolic artwork; mascot is not required to dominate.";
+ const mascot=input.mascot==="yes"?`Make the registered franchise mascot “${input.secondaryName}” the dominant visual subject.`:"Use original sporting emblem artwork; the mascot does not need to dominate.";
  const names="Do not render any lettering, words, numbers or text in the artwork. The application will apply the exact franchise names as clean, correctly-spelled typography.";
  const palette=`Use this exact brand palette as closely as possible: primary ${input.primaryColour}, secondary ${input.secondaryColour}, tertiary ${input.tertiaryColour}. Avoid unrelated colours.`;
  return `Create a professional, production-quality Australian rugby league franchise logo concept. Concept variation ${variant} of 9: use a clearly different silhouette, mascot pose, emblem treatment and visual balance from the other concepts. ${layout} ${mascot} ${names} ${palette} ${input.brief} Crisp vector-like edges, strong silhouette, clean negative space, legible at small sizes, centred composition, no mockup, no merchandise, no watermark, no surrounding scene. Square image.`;
@@ -36,14 +36,15 @@ Deno.serve(async(req:Request):Promise<Response>=>{
  try { const raw=await req.text(); if(new TextEncoder().encode(raw).byteLength>4096) return json(413,{error:"request_too_large"}); body=JSON.parse(raw); }
  catch { return json(400,{error:"invalid_json"}); }
  if(body.action!=="generate") return json(400,{error:"unsupported_action"});
- const identity=(body.identity&&typeof body.identity==="object"?body.identity:{}) as Record<string,unknown>;
- const primaryName=safeText(identity.primaryName,60),secondaryName=safeText(identity.secondaryName,60);
- const primaryColour=safeText(identity.primaryColour,7),secondaryColour=safeText(identity.secondaryColour,7),tertiaryColour=safeText(identity.tertiaryColour,7);
- if(!primaryName||!secondaryName||!validColour(primaryColour)||!validColour(secondaryColour)||!validColour(tertiaryColour)) return json(400,{error:"valid_franchise_identity_required"});
  const badge=body.badge==="yes"?"yes":"no",shape=safeText(body.shieldShape,24)||"classic",mascot=body.mascotProminent==="yes"?"yes":"no",showName="yes",brief=safeText(body.prompt,900);
  const userClient=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:authorization}}});
  const {data:userData,error:userError}=await userClient.auth.getUser(authorization.slice(7));
  if(userError||!userData.user||userData.user.is_anonymous) return json(401,{error:"authentication_required"});
+ const metadata=userData.user.user_metadata??{};
+ const primaryName=safeText(metadata.franchise_primary_name,60),secondaryName=safeText(metadata.franchise_secondary_name,60);
+ const primaryColour=safeText(metadata.franchise_primary_colour,7),secondaryColour=safeText(metadata.franchise_secondary_colour,7);
+ const tertiaryColour=safeText(metadata.franchise_tertiary_colour,7)||"#FFFFFF";
+ if(!primaryName||!secondaryName||!validColour(primaryColour)||!validColour(secondaryColour)||!validColour(tertiaryColour)) return json(400,{error:"valid_franchise_identity_required"});
  const {data:reservation,error:reserveError}=await userClient.rpc("dfm_reserve_franchise_logo_generation",{p_prompt:brief});
  if(reserveError||!Array.isArray(reservation)||!reservation[0]) return json(409,{error:reserveError?.message?.includes("generation_limit")?"generation_limit_reached":"generation_reservation_failed"});
  const generationId=String(reservation[0].generation_id),attempt=Number(reservation[0].attempt_number);
