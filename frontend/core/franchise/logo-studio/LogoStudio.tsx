@@ -22,7 +22,6 @@ export default function LogoStudio() {
   const [hasShield,setHasShield] = useState<"yes"|"no">("yes");
   const [shieldShape,setShieldShape] = useState<string>("classic");
   const [mascotProminent,setMascotProminent] = useState<"yes"|"no">("yes");
-  const [showName,setShowName] = useState<"yes"|"no">("yes");
   const [prompt,setPrompt] = useState("");
   const [history,setHistory] = useState<History>({batches:[],selectedConceptId:null});
   const [loading,setLoading] = useState(false);
@@ -64,7 +63,7 @@ export default function LogoStudio() {
         body:{
           action:"generate",prompt:prompt.trim(),badge:hasShield,
           shieldShape:hasShield==="yes"?shieldShape:null,mascotProminent,
-          showName,identity:{primaryName,secondaryName,primaryColour,secondaryColour,tertiaryColour}
+          identity:{primaryName,secondaryName,primaryColour,secondaryColour,tertiaryColour}
         }
       });
       if(invokeError) throw invokeError;
@@ -97,8 +96,8 @@ export default function LogoStudio() {
       {hasShield==="yes"&&<div className="logo-shape-grid">{SHAPES.map(([value,label])=><label key={value} className={shieldShape===value?"selected":""}><input type="radio" name="shield-shape" checked={shieldShape===value} onChange={()=>setShieldShape(value)}/><span className={`logo-shape logo-shape-${value}`} aria-hidden="true"/><strong>{label}</strong></label>)}</div>}
       {hasShield==="no"&&<p className="logo-rule-note">Mascot or generated artwork will sit above the typography, with the primary name above the larger secondary name.</p>}</fieldset>
       <fieldset><legend>2. Should the mascot be prominent?</legend><div className="logo-yes-no"><label className={mascotProminent==="yes"?"selected":""}><input type="radio" checked={mascotProminent==="yes"} onChange={()=>setMascotProminent("yes")}/>Yes</label><label className={mascotProminent==="no"?"selected":""}><input type="radio" checked={mascotProminent==="no"} onChange={()=>setMascotProminent("no")}/>No</label></div></fieldset>
-      <fieldset><legend>3. Should the franchise names appear in the logo?</legend><div className="logo-yes-no"><label className={showName==="yes"?"selected":""}><input type="radio" checked={showName==="yes"} onChange={()=>setShowName("yes")}/>Yes</label><label className={showName==="no"?"selected":""}><input type="radio" checked={showName==="no"} onChange={()=>setShowName("no")}/>No</label></div>{showName==="no"&&<p className="logo-rule-note">The registered names remain available in the franchise identity, but the AI artwork will not include lettering.</p>}</fieldset>
-      <label className="logo-prompt-label">4. Describe the logo you want <span>Optional</span><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={4} maxLength={900} placeholder="Describe the mascot, personality, sporting elements, local identity, visual style or other details you would like the AI to explore…"/></label>
+      
+      <label className="logo-prompt-label">3. Describe the logo you want <span>Optional</span><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={4} maxLength={900} placeholder="Describe the mascot, personality, sporting elements, local identity, visual style or other details you would like the AI to explore…"/></label>
       <div className="logo-generation-footer"><div><strong>Generation allowance</strong><small>{attemptsUsed} of 3 generations used · {attemptsLeft} remaining</small><div className="logo-attempt-bars">{[1,2,3].map(n=><i key={n} className={n<=attemptsUsed?"used":""}/>)}</div></div><button className="primary-action" type="submit" disabled={!canGenerate}>{loading?"Generating nine concepts…":attemptsUsed===0?"Generate 9 logos":`Try again — 9 new logos`}</button></div>
       {attemptsLeft===0&&<p className="logo-rule-note" role="status">All three generation attempts have been used. Choose one of your generated logos below to complete your franchise identity.</p>}
       {error&&<p className="logo-error" role="alert">{error}</p>}
