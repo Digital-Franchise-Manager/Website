@@ -31,7 +31,7 @@ test("Team View is the default section and remains selectable", () => {
   const navSource = navigation;
   assert.ok(source.includes('useState<DrlCompetitionSection>("team")'));
   assert.ok(navigation.includes('id: "team", label: "Team View & Roster"'));
-  assert.ok(navSource.includes("onClick={()=>onChange(section.id)}"));
+  assert.ok(navSource.includes("onClick={() => onChange(target)"));
 });
 
 test("unconnected workspaces are labelled and do not fabricate competition data", () => {
