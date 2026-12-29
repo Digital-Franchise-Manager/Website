@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DEFAULT_PRECINCT_ENVIRONMENT, PRECINCT_ENVIRONMENT_PROFILES, getPrecinctEnvironmentProfile } from "../../frontend/core/franchise/precinct/environmentProfiles.ts";
+test("exactly six distinct precinct environments are registered",()=>{assert.deepEqual(PRECINCT_ENVIRONMENT_PROFILES.map(({id})=>id),["metro-cbd","suburban","coastal","regional","rural","remote-outback"]);assert.equal(new Set(PRECINCT_ENVIRONMENT_PROFILES.map(({id})=>id)).size,6);});
+test("each environment has a complete visual palette and landscape descriptors",()=>{for(const profile of PRECINCT_ENVIRONMENT_PROFILES){assert.ok(profile.label&&profile.description&&profile.landscape.length);for(const key of ["skyColor","fogColor","groundColor","gridPrimary","gridSecondary"])assert.equal(typeof profile[key],"number");}});
+test("visual presets contain no fabricated economy or property rules",()=>{for(const profile of PRECINCT_ENVIRONMENT_PROFILES)for(const key of ["purchasePriceAUD","leaseMonthlyAUD","landValueAUD","capacity","zoningApproval"])assert.equal(Object.hasOwn(profile,key),false);});
+test("suburban is the deterministic default and unknown IDs are rejected",()=>{assert.equal(DEFAULT_PRECINCT_ENVIRONMENT,"suburban");assert.equal(getPrecinctEnvironmentProfile("suburban").label,"Suburban");assert.throws(()=>getPrecinctEnvironmentProfile("unknown"),/Unknown precinct environment/);});
