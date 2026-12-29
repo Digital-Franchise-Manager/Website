@@ -13,9 +13,6 @@ const metricLabels: Record<MetricKey, string> = {
   ppm: "PPM",
   be: "BE",
 };
-const metricFields: Record<MetricKey, keyof DrlPlayer | null> = {
-  average: null, totalPoints: null, value: "price", tpc: null, ppm: null, be: null,
-};
 const positions = ["WFB", "CTR", "HLF", "EDG", "MID", "HOK"] as const;
 
 function money(value: number | null): string {
