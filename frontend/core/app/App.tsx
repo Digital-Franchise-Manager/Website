@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Navigation from "./navigation/Navigation";
 import type { SectionId } from "./navigation/navigation.types";
-import FranchiseNavigation from "./navigation/FranchiseNavigation";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
@@ -20,6 +19,8 @@ function sectionFromPath(path: string): AppSection | null {
   const normalised = normaliseAppPath(path);
   const exact = (Object.entries(sectionPaths) as [AppSection, string][]).find(([, route]) => route === normalised)?.[0];
   if (exact) return exact;
+  if (normalised === "/inbox") return "coaches";
+  if (normalised.startsWith("/drl/")) return "drl";
   if (isFranchiseHqPath(normalised)) return normalised === "/hq/workforce" ? "workforce" : "franchise";
   return null;
 }
@@ -57,8 +58,7 @@ function AuthenticatedWorkspace() {
     <aside className="sidebar">
       <button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button>
       <div className="sidebar-label">WORKSPACES</div>
-      <Navigation active={activeSection === "coaches" ? null : activeSection} onNavigate={navigate} />
-      {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} /> : null}
+      <Navigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} />
       <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
     </aside>
     <main className="main-panel">
