@@ -1,37 +1,113 @@
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAuth } from "../../identity/AuthProvider";
+import { supabase } from "../../identity/supabase.client";
 import "./logo-studio.css";
-type LogoType="crest"|"mascot"|"roundel"|"monogram"|"wordmark"|"abstract";
-type Style="aggressive"|"premium"|"modern"|"heritage";
-type Concept={id:number;name:string;layout:"shield"|"circle"|"wide"|"mark"};
-const types:[LogoType,string,string][]=[["crest","Shield / Crest","Traditional club identity"],["mascot","Mascot","Character-led sporting mark"],["roundel","Circular badge","Balanced club badge"],["monogram","Initials","Strong letter-based identity"],["wordmark","Typography","Franchise name takes focus"],["abstract","Abstract","Distinctive symbolic mark"]];
-const styles:[Style,string,string][]=[["aggressive","Aggressive","Powerful and competitive"],["premium","Elite","Refined and prestigious"],["modern","Modern","Clean, sharp and minimal"],["heritage","Heritage","Classic and timeless"]];
-function Artwork({layout,type,location,mascot,primary,secondary,accent}:{layout:Concept["layout"];type:LogoType;location:string;mascot:string;primary:string;secondary:string;accent:string}){
- const loc=(location||"YOUR CLUB").toUpperCase().slice(0,22),mas=(mascot||"FRANCHISE").toUpperCase().slice(0,16);
- return <svg viewBox="0 0 320 300" role="img" aria-label={loc+" "+mas+" logo concept"} className="logo-studio-art">
-  {layout==="circle"?<circle cx="160" cy="150" r="112" fill={primary} stroke={accent} strokeWidth="8"/>:layout==="wide"?<path d="M30 48H290L272 240H48Z" fill={primary} stroke={accent} strokeWidth="8"/>:layout==="mark"?<path d="M160 18L292 150 160 282 28 150Z" fill={primary} stroke={accent} strokeWidth="8"/>:<path d="M48 25H272L250 210 160 280 70 210Z" fill={primary} stroke={accent} strokeWidth="8"/>}
-  <path d="M78 72H242M88 220H232" stroke={secondary} strokeWidth="7" strokeLinecap="round"/>
-  {type==="mascot"?<g fill={secondary} stroke={accent} strokeWidth="4"><path d="M100 160L90 112 132 128Q160 98 188 128L230 112 220 160Q220 202 160 210Q100 202 100 160Z"/><circle cx="140" cy="158" r="7" fill={accent}/><circle cx="180" cy="158" r="7" fill={accent}/><path d="M145 180Q160 192 175 180" fill="none" stroke={accent} strokeWidth="5"/></g>:type==="abstract"?<path d="M105 190L145 95 165 150 200 88 218 190Z" fill={secondary} stroke={accent} strokeWidth="4"/>:<text x="160" y="172" textAnchor="middle" fill={secondary} stroke={accent} strokeWidth="1" fontSize={type==="monogram"?"68":"42"} fontWeight="900">{type==="monogram"?mas.slice(0,3):mas.slice(0,10)}</text>}
-  <text x="160" y="98" textAnchor="middle" fill={accent} fontSize="14" fontWeight="900" letterSpacing="2">{loc}</text><text x="160" y="250" textAnchor="middle" fill={accent} fontSize="11" fontWeight="800" letterSpacing="3">EST. • DFM</text>
- </svg>;
-}
-export default function LogoStudio(){
- const {user}=useAuth();const m=user?.user_metadata??{};
- const [location,setLocation]=useState(String(m.franchise_primary_name??""));const [mascot,setMascot]=useState(String(m.franchise_secondary_name??""));
- const [primary,setPrimary]=useState(String(m.franchise_primary_colour??"#173D2A"));const [secondary,setSecondary]=useState(String(m.franchise_secondary_colour??"#B7F000"));const [accent,setAccent]=useState(String(m.franchise_tertiary_colour??"#FFFFFF"));
- const [type,setType]=useState<LogoType>("crest");const [style,setStyle]=useState<Style>("aggressive");const [pose,setPose]=useState("AI decides");const [notes,setNotes]=useState("");const [ready,setReady]=useState(false);const [saved,setSaved]=useState<number[]>([]);const [selected,setSelected]=useState<number|null>(null);
- const concepts:Concept[]=[{id:1,name:"THE FOUNDATION",layout:"shield"},{id:2,name:"THE STANDARD",layout:"circle"},{id:3,name:"THE CONTENDER",layout:"wide"},{id:4,name:"THE SIGNATURE",layout:"mark"}];
- function exportSvg(id:number){const el=document.querySelector(`.logo-concept[data-concept="${id}"] svg`);if(!el)return;const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)],{type:"image/svg+xml"}));const a=document.createElement("a");a.href=url;a.download=`dfm-logo-concept-${id}.svg`;a.click();URL.revokeObjectURL(url);}
- function submit(e:FormEvent){e.preventDefault();setReady(true);setSelected(null);setSaved([]);}
- return <section className="page-content logo-studio"><header className="logo-studio-heading"><div><p className="eyebrow">FRANCHISE IDENTITY / CREATIVE STUDIO</p><h2>Build your franchise logo.</h2><p>Your registered franchise name and colours are loaded automatically.</p></div><span>DESIGN PREVIEW</span></header>
- <form className="logo-studio-brief" onSubmit={submit}><div className="logo-studio-fields"><label>Franchise location<input value={location} onChange={e=>setLocation(e.target.value)} maxLength={60} required/></label><label>Mascot / team name<input value={mascot} onChange={e=>setMascot(e.target.value)} maxLength={60} required/></label></div>
- <fieldset><legend>1. Choose your logo type</legend><div className="logo-choice-grid">{types.map(([v,label,note])=><label className={type===v?"logo-choice selected":"logo-choice"} key={v}><input type="radio" name="logo-type" checked={type===v} onChange={()=>setType(v)}/><strong>{label}</strong><small>{note}</small></label>)}</div></fieldset>
- <fieldset><legend>2. Choose the overall style</legend><div className="logo-choice-grid style-grid">{styles.map(([v,label,note])=><label className={style===v?"logo-choice selected":"logo-choice"} key={v}><input type="radio" name="logo-style" checked={style===v} onChange={()=>setStyle(v)}/><strong>{label}</strong><small>{note}</small></label>)}</div></fieldset>
- <fieldset><legend>3. Mascot presentation <span>(optional)</span></legend><select value={pose} onChange={e=>setPose(e.target.value)}>{["AI decides","Head only","Full body","Front-facing","Side profile","Three-quarter view","Action pose"].map(v=><option key={v}>{v}</option>)}</select></fieldset>
- <fieldset><legend>4. Extra details <span>(optional)</span></legend><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={3} maxLength={500} placeholder="A crown, local landmark, sporting equipment or preferred lettering treatment…"/></fieldset>
- <div className="logo-studio-colours"><div><strong>Franchise colours</strong><small>Adjustments apply to this preview only.</small></div>{[["Primary",primary,setPrimary],["Secondary",secondary,setSecondary],["Accent",accent,setAccent]].map(([label,value,setter])=><label key={label as string}>{label as string}<input type="color" value={value as string} onChange={e=>(setter as (v:string)=>void)(e.target.value)}/></label>)}</div>
- <button className="primary-action" type="submit">Create four logo directions ↗</button></form>
- {ready?<section className="logo-concepts"><div className="logo-concepts-heading"><div><p className="eyebrow">YOUR DESIGN DIRECTIONS</p><h3>Choose a direction to refine.</h3></div><span>4 LAYOUTS</span></div><div className="logo-concept-grid">{concepts.map(c=><article className={selected===c.id?"logo-concept approved":"logo-concept"} data-concept={c.id} key={c.id}><div className="logo-concept-preview"><Artwork layout={c.layout} type={type} location={location} mascot={mascot} primary={primary} secondary={secondary} accent={accent}/></div><h4>{c.name}</h4><p>{c.layout} · {style}</p><div className="logo-concept-actions"><button type="button" onClick={()=>setSaved(s=>s.includes(c.id)?s.filter(x=>x!==c.id):[...s,c.id])}>{saved.includes(c.id)?"★ Saved":"☆ Save"}</button><button type="button" onClick={()=>exportSvg(c.id)}>Export SVG</button><button type="button" onClick={()=>setSelected(c.id)}>{selected===c.id?"Selected":"Select"}</button></div></article>)}</div><p className="logo-studio-disclaimer">These are editable vector layout previews, not finished AI-generated artwork. AI image generation and persistent franchise asset approval are not connected yet. Selection and favourites remain in this browser session.</p></section>:<div className="logo-studio-empty"><span>✳</span><h3>Your logo concepts will appear here.</h3><p>Choose a logo type and visual direction, then create four layouts to compare.</p></div>}
- {selected!==null?<p className="logo-studio-selection" role="status">Concept {selected} selected for refinement. It has not been approved or saved as your official franchise logo.</p>:null}
- <div className="logo-studio-technical"><strong>Advanced design decisions handled automatically</strong><p>Composition, typography hierarchy, badge framing, contrast and sport-specific visual cues are treated as design parameters rather than extra compulsory questions.</p><small>Mascot pose: {pose}. Extra direction: {notes.trim()||"None supplied."}</small></div></section>;
+
+type Concept = { id: string; batch: number; imageUrl: string; prompt: string };
+type Batch = { id: string; attempt_number: number; status: string; concepts: Array<{id:string;path:string;prompt:string}>; selected_concept_id: string | null };
+type History = { batches: Batch[]; selectedConceptId: string | null };
+const SHAPES = [
+  ["classic","Traditional shield"],["angular","Angular shield"],["round","Rounded shield"],
+  ["pointed","Aggressive pointed shield"],["split","Split crest"],["heritage","Heritage crest"]
+] as const;
+
+export default function LogoStudio() {
+  const { user } = useAuth();
+  const metadata = user?.user_metadata ?? {};
+  const primaryName = String(metadata.franchise_primary_name ?? "").trim();
+  const secondaryName = String(metadata.franchise_secondary_name ?? "").trim();
+  const primaryColour = String(metadata.franchise_primary_colour ?? "#173D2A");
+  const secondaryColour = String(metadata.franchise_secondary_colour ?? "#B7F000");
+  const tertiaryColour = String(metadata.franchise_tertiary_colour ?? "#FFFFFF");
+  const [hasShield,setHasShield] = useState<"yes"|"no">("yes");
+  const [shieldShape,setShieldShape] = useState<string>("classic");
+  const [mascotProminent,setMascotProminent] = useState<"yes"|"no">("yes");
+  const [prompt,setPrompt] = useState("");
+  const [history,setHistory] = useState<History>({batches:[],selectedConceptId:null});
+  const [loading,setLoading] = useState(false);
+  const [saving,setSaving] = useState(false);
+  const [error,setError] = useState("");
+  const [loaded,setLoaded] = useState(false);
+
+  const refresh = useCallback(async () => {
+    if (!supabase || !user) return;
+    const client = supabase;
+    const {data,error:readError} = await client.from("dfm_franchise_logo_generations")
+      .select("id,attempt_number,status,concepts,selected_concept_id").eq("user_id",user.id)
+      .in("status",["complete","selected"]).order("attempt_number",{ascending:true});
+    if (readError) { setError("Your saved logo concepts could not be loaded."); return; }
+    const rows = (data ?? []) as Batch[];
+    const hydrated = await Promise.all(rows.map(async row => ({...row,concepts:await Promise.all((row.concepts ?? []).map(async item=>{
+      const {data:signed,error:signError}=await client.storage.from("dfm-franchise-logos").createSignedUrl(item.path,3600);
+      if(signError) throw signError;
+      return {...item,path:signed.signedUrl};
+    }))})));
+    const selected = hydrated.find(row=>row.selected_concept_id)?.selected_concept_id ?? null;
+    setHistory({batches:hydrated,selectedConceptId:selected});
+    setLoaded(true);
+  },[user]);
+
+  useEffect(()=>{ void refresh(); },[refresh]);
+
+  const concepts = useMemo<Concept[]>(()=>history.batches.flatMap(batch=>
+    (batch.concepts ?? []).map(item=>({id:item.id,batch:batch.attempt_number,imageUrl:item.path,prompt:item.prompt}))
+  ),[history.batches]);
+  const attemptsUsed = history.batches.length;
+  const attemptsLeft = Math.max(0,3-attemptsUsed);
+
+  async function generate(event:FormEvent) {
+    event.preventDefault();
+    if(!supabase || !user || loading || attemptsLeft===0) return;
+    setLoading(true);setError("");
+    try {
+      const {data,error:invokeError}=await supabase.functions.invoke("franchise-logo-generator",{
+        body:{
+          action:"generate",prompt:prompt.trim(),badge:hasShield,
+          shieldShape:hasShield==="yes"?shieldShape:null,mascotProminent,
+          identity:{primaryName,secondaryName,primaryColour,secondaryColour,tertiaryColour}
+        }
+      });
+      if(invokeError) throw invokeError;
+      if(data?.error) throw new Error(String(data.error));
+      await refresh();
+    } catch(e) {
+      setError(e instanceof Error?e.message:"Logo generation failed. Your attempt has not been charged.");
+    } finally {setLoading(false);}
+  }
+
+  async function selectLogo(conceptId:string) {
+    if(!supabase || saving) return;
+    setSaving(true);setError("");
+    try {
+      const {error:selectError}=await supabase.rpc("dfm_select_franchise_logo",{p_concept_id:conceptId});
+      if(selectError) throw selectError;
+      setHistory(current=>({...current,selectedConceptId:conceptId}));
+    } catch {setError("The selected logo could not be saved. Please try again.");}
+    finally {setSaving(false);}
+  }
+
+  const selected = concepts.find(item=>item.id===history.selectedConceptId);
+  const canGenerate = loaded && attemptsLeft>0 && !loading && Boolean(primaryName && secondaryName);
+
+  return <section className="page-content logo-studio">
+    <header className="logo-studio-heading"><div><p className="eyebrow">FRANCHISE IDENTITY / AI LOGO GENERATOR</p><h2>Create your franchise logo.</h2><p>Your registered franchise names and colours are applied automatically.</p></div><span>AI GENERATOR</span></header>
+    <form className="logo-studio-brief" onSubmit={generate}>
+      <div className="logo-studio-identity"><strong>YOUR REGISTERED IDENTITY</strong><div className="logo-studio-name-preview"><span>{primaryName||"Primary name"}</span><b>{secondaryName||"Secondary name"}</b></div><div className="logo-studio-swatches"><i style={{background:primaryColour}}/><i style={{background:secondaryColour}}/><i style={{background:tertiaryColour}}/></div><small>Primary name always appears above the larger secondary name.</small></div>
+      <fieldset><legend>1. Does your franchise require a badge or shield?</legend><div className="logo-yes-no"><label className={hasShield==="yes"?"selected":""}><input type="radio" checked={hasShield==="yes"} onChange={()=>setHasShield("yes")}/>Yes</label><label className={hasShield==="no"?"selected":""}><input type="radio" checked={hasShield==="no"} onChange={()=>setHasShield("no")}/>No</label></div>
+      {hasShield==="yes"&&<div className="logo-shape-grid">{SHAPES.map(([value,label])=><label key={value} className={shieldShape===value?"selected":""}><input type="radio" name="shield-shape" checked={shieldShape===value} onChange={()=>setShieldShape(value)}/><span className={`logo-shape logo-shape-${value}`} aria-hidden="true"/><strong>{label}</strong></label>)}</div>}
+      {hasShield==="no"&&<p className="logo-rule-note">Mascot or generated artwork will sit above the typography, with the primary name above the larger secondary name.</p>}</fieldset>
+      <fieldset><legend>2. Should the mascot be prominent?</legend><div className="logo-yes-no"><label className={mascotProminent==="yes"?"selected":""}><input type="radio" checked={mascotProminent==="yes"} onChange={()=>setMascotProminent("yes")}/>Yes</label><label className={mascotProminent==="no"?"selected":""}><input type="radio" checked={mascotProminent==="no"} onChange={()=>setMascotProminent("no")}/>No</label></div></fieldset>
+      
+      <label className="logo-prompt-label">3. Describe the logo you want <span>Optional</span><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={4} maxLength={900} placeholder="Describe the mascot, personality, sporting elements, local identity, visual style or other details you would like the AI to explore…"/></label>
+      <div className="logo-generation-footer"><div><strong>Generation allowance</strong><small>{attemptsUsed} of 3 generations used · {attemptsLeft} remaining</small><div className="logo-attempt-bars">{[1,2,3].map(n=><i key={n} className={n<=attemptsUsed?"used":""}/>)}</div></div><button className="primary-action" type="submit" disabled={!canGenerate}>{loading?"Generating nine concepts…":attemptsUsed===0?"Generate 9 logos":`Try again — 9 new logos`}</button></div>
+      {attemptsLeft===0&&<p className="logo-rule-note" role="status">All three generation attempts have been used. Choose one of your generated logos below to complete your franchise identity.</p>}
+      {error&&<p className="logo-error" role="alert">{error}</p>}
+    </form>
+    {concepts.length>0&&<section className="logo-concepts"><div className="logo-concepts-heading"><div><p className="eyebrow">YOUR GENERATED LOGOS</p><h3>Choose your official franchise logo.</h3></div><span>{concepts.length} / 27 CONCEPTS</span></div>
+      {history.batches.map(batch=><section className="logo-batch" key={batch.id}><h4>{batch.attempt_number===1?"Initial generation":`Retry ${batch.attempt_number-1}`}</h4><div className="logo-concept-grid">{(batch.concepts??[]).map(item=><article className={history.selectedConceptId===item.id?"logo-concept approved":"logo-concept"} key={item.id}><div className="logo-concept-preview"><img src={item.path} alt={`AI-generated franchise logo concept from generation ${batch.attempt_number}`} loading="lazy"/></div><div className="logo-concept-actions"><button type="button" disabled={saving} onClick={()=>void selectLogo(item.id)}>{history.selectedConceptId===item.id?"Selected as official logo":"Select this logo"}</button></div></article>)}</div></section>)}
+      <div className={selected?"logo-selection-confirmed":"logo-selection-required"} role="status">{selected?"Your official franchise logo has been selected.": "You must select exactly one logo from the generated concepts before completing franchise identity setup."}</div>
+    </section>}
+    {concepts.length===0&&loaded&&<div className="logo-studio-empty"><span>✳</span><h3>Your nine AI-generated concepts will appear here.</h3><p>Answer the short questions, describe your idea if you wish, then generate your first batch.</p></div>}
+    {!loaded&&<p className="logo-studio-loading">Loading your saved logo generations…</p>}
+  </section>;
 }
