@@ -544,3 +544,43 @@
     background-position:center top;
   }
 }
+
+/* DFM Match Centre — broadcast-style competition experience */
+.drl-match-centre{display:grid;gap:15px;min-width:0;overflow:hidden;padding:18px;border:1px solid var(--line);border-radius:var(--radius-md);background-color:#080d0b;background-image:linear-gradient(180deg,rgba(3,8,6,.7),rgba(3,8,6,.76) 52%,rgba(3,8,6,.88)),url("../assets/images/background/dfm_match_centre_landscape.jpg");background-position:center;background-size:cover;background-repeat:no-repeat}
+.drl-match-centre-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 2px 17px;border-bottom:1px solid rgba(165,230,53,.2)}
+.drl-match-centre-hero h2{margin:5px 0;color:var(--white);font-size:clamp(23px,3vw,32px);letter-spacing:-.035em}
+.drl-match-centre-hero p:not(.eyebrow){margin:0;color:#c0ccc2;font-size:11px}
+.drl-match-live-indicator{flex:0 0 auto;padding:8px 11px;border:1px solid rgba(165,230,53,.25);border-radius:5px;color:var(--lime);background:rgba(4,10,8,.8);font:800 9px var(--font-mono);letter-spacing:.08em}
+.drl-match-live-indicator.is-live{border-color:rgba(255,91,91,.55);color:#ff8b8b;background:rgba(65,10,10,.72)}
+.drl-match-centre .drl-match-centre-tabs{margin:0;background:rgba(4,10,8,.84);backdrop-filter:blur(9px)}
+.drl-match-centre-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) auto;align-items:end;gap:10px;padding:12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(4,10,8,.86);backdrop-filter:blur(9px)}
+.drl-match-centre-toolbar label{display:grid;gap:5px;min-width:0;color:#cbd6cd;font-size:10px;font-weight:700}
+.drl-match-centre-toolbar label span{color:var(--muted)}
+.drl-match-centre-toolbar input,.drl-match-centre-toolbar select{width:100%;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#0b100d;color:var(--white);font:inherit;font-size:11px}
+.drl-match-centre-toolbar button{min-height:40px}
+.drl-match-centre-status{display:grid;gap:5px;padding:11px 13px;border-left:2px solid var(--lime);background:rgba(4,10,8,.8)}
+.drl-match-centre-status>span{color:#e1c17d;font:800 9px var(--font-mono);letter-spacing:.08em;text-transform:uppercase}
+.drl-match-centre-status>span.is-available{color:var(--lime)}
+.drl-match-centre-status p{margin:0;color:#d1dbd2;font-size:10px;line-height:1.55}
+.drl-match-centre-status small{color:var(--muted);font-size:9px}
+.drl-match-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.drl-match-card{display:grid;gap:12px;min-width:0;padding:14px;border:1px solid rgba(165,230,53,.18);border-radius:var(--radius-sm);background:rgba(4,10,8,.9);backdrop-filter:blur(9px)}
+.drl-match-card-top,.drl-match-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drl-match-card-top>span:first-child{color:var(--lime);font:800 9px var(--font-mono);letter-spacing:.1em}
+.drl-match-status{padding:4px 7px;border:1px solid var(--line);border-radius:3px;color:#c7d1c8;font-size:8px;text-transform:uppercase}
+.drl-match-card-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.drl-match-card-teams>div:not(.drl-match-score){display:grid;gap:5px;min-width:0}
+.drl-match-card-teams>div:last-child{text-align:right}
+.drl-match-card-teams strong{overflow-wrap:anywhere;color:var(--white);font-size:12px}
+.drl-match-card-teams span{color:var(--muted);font:8px var(--font-mono);letter-spacing:.08em}
+.drl-match-score{display:flex;align-items:center;gap:7px;color:var(--lime);font:800 22px var(--font-mono);font-variant-numeric:tabular-nums}
+.drl-match-score i{color:var(--muted);font-style:normal;font-size:12px}
+.drl-match-card-meta{display:grid;gap:6px;color:#c0ccc2;font-size:9px}
+.drl-match-card-meta span{overflow-wrap:anywhere}
+.drl-match-card-footer{padding-top:8px;border-top:1px solid var(--line);color:var(--muted);font:8px var(--font-mono);letter-spacing:.05em;text-transform:uppercase}
+.drl-match-empty{display:grid;gap:8px;min-height:170px;align-content:center;padding:18px;border:1px solid var(--line);border-radius:var(--radius-sm);background:rgba(4,10,8,.86)}
+.drl-match-empty strong{color:var(--white);font-size:14px}
+.drl-match-empty p{max-width:620px;margin:0;color:#c0ccc2;font-size:11px;line-height:1.65}
+.drl-match-centre-boundary{margin:0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.6}
+@media(max-width:760px){.drl-match-card-grid{grid-template-columns:1fr}.drl-match-centre-toolbar{grid-template-columns:1fr 1fr}.drl-match-centre-toolbar label:first-child{grid-column:1/-1}.drl-match-centre-toolbar button{grid-column:1/-1}}
+@media(max-width:640px){.drl-match-centre{padding:12px;background-image:linear-gradient(180deg,rgba(3,8,6,.72),rgba(3,8,6,.78) 52%,rgba(3,8,6,.9)),url("../assets/images/background/dfm_match_centre_portrait.jpg");background-position:center top}.drl-match-centre-hero{align-items:flex-start;flex-direction:column}.drl-match-centre-toolbar{grid-template-columns:1fr}.drl-match-centre-toolbar label:first-child,.drl-match-centre-toolbar button{grid-column:auto}.drl-match-card{padding:12px}.drl-match-card-teams{gap:6px}.drl-match-card-teams strong{font-size:10px}.drl-match-score{gap:4px;font-size:18px}.drl-match-card-footer{align-items:flex-start;flex-direction:column}}
