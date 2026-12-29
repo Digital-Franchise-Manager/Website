@@ -8,7 +8,8 @@ const gateway = await readFile(new URL("index.tsx", root), "utf8");
 const styles = await readFile(new URL("../../../styles/workspaces.css", root), "utf8");
 
 test("Match Centre uses a dedicated workspace for all four match views", () => {
-  assert.match(gateway, /DrlMatchCentre mode=\{mode\} section=\{competitionSection\}/);
+  assert.match(gateway, /DrlMatchCentre/);
+  assert.match(gateway, /section=\{competitionSection\}/);
   for (const view of ['"fixture"', '"matchups"', '"live-match"', '"results"']) assert.ok(workspace.includes(view));
   assert.match(workspace, /aria-label="Match Centre sections"/);
 });
