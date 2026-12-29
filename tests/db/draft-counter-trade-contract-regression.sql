@@ -247,6 +247,52 @@ begin
 end;
 $test$;
 
+-- Fresh proposal reserved for the atomic rollback regression.
+insert into draft_counter_contract.proposals
+  (id, league_id, season_id, sender_membership_id, recipient_membership_id,
+   offered_player_ids, requested_player_ids, expires_at)
+overriding system value
+values
+  (104, 10, 7, 1, 2, array['P-OWNED-A'], array['P-OWNED-B'], now() + interval '1 hour');
+
+-- Force a failure after the counter INSERT but before the original status update.
+create function draft_counter_contract.fail_original_transition()
+returns trigger
+language plpgsql
+as $trigger$
+begin
+  if old.id = 104 and new.status = 'countered' then
+    raise exception 'injected_counter_transition_failure';
+  end if;
+  return new;
+end;
+$trigger$;
+
+create trigger fail_original_transition_before_update
+before update on draft_counter_contract.proposals
+for each row execute function draft_counter_contract.fail_original_transition();
+
+-- The failed counter must roll back both the inserted counter row and status change.
+do $test$
+begin
+  begin
+    perform draft_counter_contract.counter_trade(
+      104, 202, array['P-OWNED-B'], array['P-OWNED-A'], now() + interval '1 hour'
+    );
+    raise exception 'expected injected transition failure';
+  exception when others then
+    if sqlerrm <> 'injected_counter_transition_failure' then raise; end if;
+  end;
+
+  if (select status from draft_counter_contract.proposals where id = 104) <> 'pending' then
+    raise exception 'failed counter did not roll back original proposal status';
+  end if;
+  if (select count(*) from draft_counter_contract.proposals where countered_by_trade_id = 104) <> 0 then
+    raise exception 'failed counter left a partially inserted counter proposal';
+  end if;
+end;
+$test$;
+
 -- Hold the first counter transaction after its INSERT so a second session
 -- deterministically contends on the same original proposal row.
 create function draft_counter_contract.hold_first_counter()
