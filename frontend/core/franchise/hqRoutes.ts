@@ -18,7 +18,8 @@ export type FranchiseHqModuleId =
   | "construction"
   | "competitions"
   | "administration"
-  | "strategy";
+  | "strategy"
+  | "stat-centre";
 
 export type FranchiseHqRoute = {
   readonly id: FranchiseHqModuleId;
@@ -49,7 +50,8 @@ export const FRANCHISE_HQ_ROUTES: readonly FranchiseHqRoute[] = [
   { id: "construction", label: "Construction & Projects", description: "Project planning and delivery", path: "/hq/construction", pattern: /^\/hq\/construction(?:\/[^/]+)?$/, status: "specified" },
   { id: "competitions", label: "Competition Gateway", description: "Read-only competition access", path: "/hq/competitions", status: "specified" },
   { id: "administration", label: "System Administration", description: "Franchise-scoped administration", path: "/hq/administration", status: "specified" },
-  { id: "strategy", label: "Executive Strategy", description: "Executive planning and strategy", path: "/hq/strategy", status: "specified" }
+  { id: "strategy", label: "Executive Strategy", description: "Executive planning and strategy", path: "/hq/strategy", status: "specified" },
+  { id: "stat-centre", label: "Stat Centre", description: "Franchise, player, team and match statistics", path: "/hq/stat-centre", status: "implemented-preview" }
 ] as const;
 
 export function normaliseAppPath(path: string): string {
