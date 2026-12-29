@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import ThreeConstructionViewport from "./ThreeConstructionViewport";
+import { DEFAULT_PRECINCT_ENVIRONMENT, PRECINCT_ENVIRONMENT_PROFILES, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import {
   DFM_CATALOGUE,
   acquireConstructionAsset,
@@ -41,6 +42,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [hydrated, setHydrated] = useState(false);
   const [storageWritable, setStorageWritable] = useState(true);
   const [sceneTab, setSceneTab] = useState<"construction" | "masterplan">("construction");
+  const [environmentId, setEnvironmentId] = useState<PrecinctEnvironmentId>(DEFAULT_PRECINCT_ENVIRONMENT);
 
   useEffect(() => {
     setState(createInitialConstructionState(franchiseId));
@@ -218,11 +220,13 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             <button type="button" role="tab" aria-selected={sceneTab === "masterplan"} className={sceneTab === "masterplan" ? "active" : ""} onClick={() => setSceneTab("masterplan")}>Detailed facility masterplan</button>
           </div>
           <div className="construction-site-toolbar">
+            {sceneTab === "construction" && <label className="construction-environment-control">Environment <select aria-label="Precinct environment" value={environmentId} onChange={event => setEnvironmentId(event.target.value as PrecinctEnvironmentId)}>{PRECINCT_ENVIRONMENT_PROFILES.map(profile => <option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>}
             <b>{sceneTab === "construction" ? "3D PROPERTY CONSTRUCTION VIEW" : "DFM DETAILED FACILITY MASTERPLAN"}</b>
             <span>{sceneTab === "construction" ? `${state.property.width} m × ${state.property.depth} m · ${activeAssets.length} active assets` : "Read-only concept viewer · two matching rugby league fields"}</span>
           </div>
           {sceneTab === "construction" ? (
           <ThreeConstructionViewport
+            environmentId={environmentId}
             state={state}
             selectedItem={selectedItem}
             selectedAssetId={selectedAssetId}

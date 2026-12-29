@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { validateAssetPlacement, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
+import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 
 type Props = {
+  environmentId: PrecinctEnvironmentId;
   state: ConstructionState;
   selectedItem: CatalogueItem | null;
   selectedAssetId: string | null;
@@ -385,9 +387,12 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
   return group;
 }
 
-export default function ThreeConstructionViewport({ state, selectedItem, selectedAssetId, mode, placementMode, placementRotation, onBuild, onMove, onSelect }: Props) {
+export default function ThreeConstructionViewport({ environmentId, state, selectedItem, selectedAssetId, mode, placementMode, placementRotation, onBuild, onMove, onSelect }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const assetLayerRef = useRef<THREE.Group | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const groundMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
+  const gridMaterialRef = useRef<THREE.Material | THREE.Material[] | null>(null);
   const callbacksRef = useRef({ onBuild, onMove, onSelect });
   const stateRef = useRef({ state, selectedItem, selectedAssetId, mode, placementMode, placementRotation });
   useEffect(() => { callbacksRef.current = { onBuild, onMove, onSelect }; }, [onBuild, onMove, onSelect]);
@@ -397,6 +402,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     const host = hostRef.current;
     if (!host) return;
     const scene = new THREE.Scene();
+    sceneRef.current = scene;
     scene.background = new THREE.Color(0x9fc7d4);
     scene.fog = new THREE.Fog(0x9fc7d4, 360, 900);
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1600);
@@ -429,7 +435,9 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     sun.shadow.camera.bottom = -300;
     scene.add(sun);
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), makeMaterial(0x557a4e));
+    const groundMaterial = makeMaterial(0x557a4e) as THREE.MeshStandardMaterial;
+    groundMaterialRef.current = groundMaterial;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), groundMaterial);
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.22;
     ground.receiveShadow = true;
@@ -440,6 +448,7 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
     grid.position.y = -0.08;
     grid.material.transparent = true;
     grid.material.opacity = 0.2;
+    gridMaterialRef.current = grid.material;
     scene.add(grid);
 
     const propertyEdge = new THREE.LineSegments(
@@ -584,6 +593,9 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
       assetLayerRef.current = null;
+      sceneRef.current = null;
+      groundMaterialRef.current = null;
+      gridMaterialRef.current = null;
       scene.traverse(object => {
         if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
           object.geometry.dispose();
@@ -595,6 +607,22 @@ export default function ThreeConstructionViewport({ state, selectedItem, selecte
       renderer.domElement.remove();
     };
   }, []);
+
+  useEffect(() => {
+    const profile = getPrecinctEnvironmentProfile(environmentId);
+    const scene = sceneRef.current;
+    if (scene) {
+      scene.background = new THREE.Color(profile.skyColor);
+      if (scene.fog instanceof THREE.Fog) scene.fog.color.setHex(profile.fogColor);
+    }
+    groundMaterialRef.current?.color.setHex(profile.groundColor);
+    const grid = gridMaterialRef.current;
+    if (grid) {
+      const materials = Array.isArray(grid) ? grid : [grid];
+      if (materials[0] instanceof THREE.LineBasicMaterial) materials[0].color.setHex(profile.gridPrimary);
+      if (materials[1] instanceof THREE.LineBasicMaterial) materials[1].color.setHex(profile.gridSecondary);
+    }
+  }, [environmentId]);
 
   useEffect(() => {
     const layer = assetLayerRef.current;
