@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import Navigation from "./navigation/Navigation";
 import type { SectionId } from "./navigation/navigation.types";
-import FranchiseNavigation from "./navigation/FranchiseNavigation";
 import FranchiseOverview from "../franchise";
 import IdentityOverview from "../identity";
 import ProtectedRoute from "../identity/ProtectedRoute";
@@ -60,7 +59,6 @@ function AuthenticatedWorkspace() {
       <button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("overview")} aria-label="Return to DFM overview"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button>
       <div className="sidebar-label">WORKSPACES</div>
       <Navigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} />
-      {activeSection === "franchise" || activeSection === "stadium" || activeSection === "workforce" ? <FranchiseNavigation activePath={normaliseAppPath(activePath)} onNavigate={navigatePath} /> : null}
       <div className="sidebar-footer"><span className="status-dot" /><span>Local preview</span></div>
     </aside>
     <main className="main-panel">
