@@ -66,10 +66,18 @@ export default function SignUp({ onBackToSignIn }: Props) {
     event.preventDefault(); setError(null); setMessage(null);
     if (!/^\d{6}$/.test(verificationCode)) { setError("Enter the six-digit code from your email."); return; }
     setBusy(true);
+    // Set the destination before Supabase emits the signed-in auth event.
+    // App reads the current path when it mounts the authenticated workspace.
+    const previousPath = window.location.pathname;
+    window.history.replaceState(window.history.state, "", "/hq/logo-studio");
     const result = await verifyEmail(email, verificationCode);
     setBusy(false);
-    if (result.error) { setError(result.error); return; }
-    setMessage("Email verified. Opening your DFM account…");
+    if (result.error) {
+      window.history.replaceState(window.history.state, "", previousPath);
+      setError(result.error);
+      return;
+    }
+    setMessage("Email verified. Opening your Logo Design Studio…");
   }
 
   async function handleResend() {
