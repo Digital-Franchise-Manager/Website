@@ -15,10 +15,8 @@ create table if not exists public.dfm_franchise_logo_generations (
 alter table public.dfm_franchise_logo_generations enable row level security;
 create policy "Users can read own logo generations" on public.dfm_franchise_logo_generations
   for select to authenticated using (auth.uid() = user_id);
-create policy "Users can update own logo generations" on public.dfm_franchise_logo_generations
-  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 revoke all on public.dfm_franchise_logo_generations from anon;
-grant select, update on public.dfm_franchise_logo_generations to authenticated;
+grant select on public.dfm_franchise_logo_generations to authenticated;
 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
 values ('dfm-franchise-logos','dfm-franchise-logos',false,5242880,array['image/png'])
@@ -45,7 +43,7 @@ begin
   if v_attempt > 3 then raise exception 'generation_limit_reached'; end if;
   insert into public.dfm_franchise_logo_generations(user_id,attempt_number,prompt)
     values(v_user,v_attempt,left(coalesce(p_prompt,''),900))
-    returning id, public.dfm_franchise_logo_generations.attempt_number into generation_id,attempt_number;
+    returning dfm_franchise_logo_generations.id, dfm_franchise_logo_generations.attempt_number into generation_id,attempt_number;
   return next;
 end $$;
 
