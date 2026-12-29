@@ -19,7 +19,7 @@ revoke all on public.dfm_franchise_logo_generations from anon;
 grant select on public.dfm_franchise_logo_generations to authenticated;
 
 insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
-values ('dfm-franchise-logos','dfm-franchise-logos',false,5242880,array['image/png'])
+values ('dfm-franchise-logos','dfm-franchise-logos',false,5242880,array['image/svg+xml'])
 on conflict (id) do nothing;
 
 create policy "Franchise owners can read own generated logos" on storage.objects
