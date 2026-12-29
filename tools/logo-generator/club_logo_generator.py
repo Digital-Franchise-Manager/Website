@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from html import escape as xml_escape
 import os
 import re
 from dataclasses import dataclass
@@ -149,10 +150,10 @@ def _hex(color: Color) -> str:
 def generate_svg_logo(spec: LogoSpec, size: int = 1024) -> str:
     """Generate a transparent-background SVG with shield/roundel/wordmark geometry."""
     p, s, a = map(_hex, (spec.primary, spec.secondary, spec.accent))
-    title = spec.team_name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    title = xml_escape(spec.team_name, quote=True)
     lines = title.splitlines()[:3]
     name_y = 430 - (len(lines) - 1) * 34
-    name_svg = "".join(f'<text x="512" y="{name_y + i*68}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="2" fill="{a}">{line}</text>' for i, line in enumerate(lines))
+    name_svg = "".join(f'<text x="512" y="{name_y + i*68}" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="62" font-weight="900" letter-spacing="2" fill="{a}">{xml_escape(line, quote=True)}</text>' for i, line in enumerate(lines))
     if spec.logo_type in ("roundel", "circle"):
         shape = f'<circle cx="512" cy="500" r="390" fill="{p}" stroke="{a}" stroke-width="24"/><circle cx="512" cy="500" r="350" fill="none" stroke="{s}" stroke-width="16"/>'
     elif spec.logo_type in ("wordmark", "wide"):
@@ -163,7 +164,7 @@ def generate_svg_logo(spec: LogoSpec, size: int = 1024) -> str:
         shape = f'<path d="M170 110H854L930 300 850 760 512 940 174 760 94 300Z" fill="{p}" stroke="{a}" stroke-width="24"/><path d="M170 220H854M205 735H819" stroke="{s}" stroke-width="18"/>'
     mascot_mark = f'<path d="M330 600L280 475 405 510Q512 405 619 510L744 475 694 600Q680 735 512 760Q344 735 330 600Z" fill="{s}" stroke="{a}" stroke-width="16"/>' if spec.logo_type == "mascot" else ""
     stars = "".join(f'<path d="M{430+i*55} 285l12 25 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4Z" fill="{s}"/>' for i in range(min(spec.stars, 5)))
-    tag = spec.tag.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    tag = xml_escape(spec.tag, quote=True)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 1024 1024" role="img" aria-label="{title} franchise logo">
 {shape}{stars}{mascot_mark}{name_svg}
 <text x="512" y="835" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="34" font-weight="800" letter-spacing="5" fill="{a}">{tag}</text>
