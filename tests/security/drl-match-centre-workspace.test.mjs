@@ -23,7 +23,7 @@ test("Match Centre validates competition-scoped read models before rendering", (
 test("Match Centre supports team and venue search, round filtering and reset", () => {
   assert.match(workspace, /Search teams or venues/);
   assert.match(workspace, /All rounds/);
-  assert.match(workspace, /setQuery\(""); setRound\("all"\)/);
+  assert.ok(workspace.includes('setQuery(""); setRound("all");'));
 });
 
 test("Match Centre presents fixture metadata, scores, status and result publication", () => {
