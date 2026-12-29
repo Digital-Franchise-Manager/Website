@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { validateAssetPlacement, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
+import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
 
 type Props = {
   environmentId: PrecinctEnvironmentId;
@@ -61,15 +62,14 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
 
   if (["facility-training-field", "facility-secondary-field", "facility-mini-field"].includes(asset.catalogueId)) {
     const f = asset.footprint;
-    const goalOffset = f.width > 100 ? f.width * (50 / 116) : f.width * 0.4;
-    addBox("Playing surface", 0, 0.02, 0, f.width, 0.12, f.depth, grass);
-    for (const x of [-f.width / 2, -goalOffset, -f.width * 0.34, -f.width * 0.17, 0, f.width * 0.17, f.width * 0.34, goalOffset, f.width / 2]) {
-      const mark = addBox("Field marking", x, 0.105, 0, 0.16, 0.025, f.depth, line);
-      if (Math.abs(x) > f.width * 0.3 && Math.abs(x) < f.width * 0.4) mark.material = makeMaterial(0xd64235);
-    }
-    for (const z of [-f.depth / 2, f.depth / 2]) addBox("Touchline", 0, 0.105, z, f.width, 0.025, 0.16, line);
-    for (const x of [-goalOffset, goalOffset]) {
-      addBox("Goal line", x, 0.11, 0, 0.2, 0.025, 68, line);
+    const field = getRugbyFieldLayout(f.width, f.depth);
+    addBox("Playing surface", 0, 0.02, 0, field.overallLength, 0.12, field.width, grass);
+    for (const x of field.endLineOffsets) addBox("In-goal end line", x, 0.105, 0, 0.18, 0.025, field.width, line);
+    for (const x of field.tenMetreLineOffsets) addBox("Ten metre field marking", x, 0.105, 0, 0.12, 0.025, field.width, line);
+    addBox("Halfway line", field.halfwayOffset, 0.105, 0, 0.2, 0.025, field.width, line);
+    for (const z of [-field.width / 2, field.width / 2]) addBox("Touchline", 0, 0.105, z, field.overallLength, 0.025, 0.16, line);
+    for (const x of field.goalLineOffsets) {
+      addBox("Goal line", x, 0.11, 0, 0.24, 0.025, field.width, line);
       for (const z of [-2.75, 2.75]) addBox("Goal upright", x, 8, z, 0.32, 16, 0.32, makeMaterial(0xf5f2e5));
       addBox("Goal crossbar", x, 3, 0, 0.32, 0.32, 5.5, makeMaterial(0xf5f2e5));
     }
