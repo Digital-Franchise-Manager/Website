@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DrlPlayerStatCentre from "../sports/drl/players/DrlPlayerStatCentre";
 
 type StatScope = "players" | "teams" | "matches" | "franchises";
 const scopes: { id: StatScope; label: string; description: string }[] = [
@@ -21,13 +22,13 @@ export default function StatCentre() {
       <div className="drl-competition-navigation-items" role="group" aria-label="Statistics categories">
         {scopes.map(item => <button key={item.id} type="button" className={scope === item.id ? "drl-competition-nav-item active" : "drl-competition-nav-item"} onClick={() => setScope(item.id)} aria-pressed={scope === item.id}><span>{item.label}</span><span aria-hidden="true">→</span></button>)}
       </div>
-      <section className="drl-module-workspace" aria-labelledby="dfm-stat-scope-title">
+      {scope === "players" ? <DrlPlayerStatCentre /> : <section className="drl-module-workspace" aria-labelledby="dfm-stat-scope-title">
         <div className="drl-module-heading"><div><p className="eyebrow">STATISTICS / {active.label.toUpperCase()}</p><h3 id="dfm-stat-scope-title">{active.label}</h3><p>{active.description}</p></div><span className="state-label">Source not connected</span></div>
         <div className="drl-module-empty" role="status">
           <strong>Verified statistics are not currently available in this workspace.</strong>
           <p>When the authorised read-only statistics source is connected, this area will show sourced records, competition and season filters, ranking tables and player or team comparisons. No sample figures or fabricated rankings are displayed.</p>
         </div>
-      </section>
+      </section>}
       <p className="footnote">Statistics are informational only. This workspace does not execute trades, change rosters, award points or modify franchise or competition records.</p>
     </section>
   );
