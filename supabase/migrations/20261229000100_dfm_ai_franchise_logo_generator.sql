@@ -79,7 +79,7 @@ begin
   if auth.uid() is null then raise exception 'authentication_required'; end if;
   select g.id into v_generation from public.dfm_franchise_logo_generations g
     where g.user_id=auth.uid() and g.status in ('complete','selected')
-      and exists(select 1 from jsonb_array_elements(g.concepts) c where c->>'id'=p_concept_id::text)
+      and exists(select 1 from jsonb_array_elements(g.concepts) as concept(value) where concept.value->>'id'=p_concept_id::text)
     limit 1;
   if v_generation is null then raise exception 'logo_concept_not_found'; end if;
   update public.dfm_franchise_logo_generations set status='complete',selected_concept_id=null,updated_at=now()
