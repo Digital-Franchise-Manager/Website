@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
+import { type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionState } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
 import { createPrecinctEnvironmentScenery } from "./precinct/environmentScenery";
@@ -12,11 +12,6 @@ type Props = {
   selectedItem: CatalogueItem | null;
   buildingPlan: BuildingPlan | null;
   selectedAssetId: string | null;
-  mode: ConstructionMode;
-  placementMode: PlacementMode;
-  placementRotation: number;
-  onBuild: (itemId: string, x: number, z: number) => void;
-  onMove: (assetId: string, x: number, z: number) => void;
   onSelect: (assetId: string) => void;
 };
 
