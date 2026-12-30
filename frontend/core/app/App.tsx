@@ -12,6 +12,7 @@ import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import LogoStudio from "../franchise/logo-studio/LogoStudio";
 import StatCentre from "../franchise/StatCentre";
+import ConstructionStudio from "../franchise/ConstructionStudio";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 import BottomNavigation from "./BottomNavigation";
