@@ -165,3 +165,21 @@ test("planner respects footprints, collisions and property limits, and fails clo
   const blocked = { ...state, assets: [...state.assets, { ...state.assets[0], id: "blocker", position: { x: 0, z: 0, rotation: 0 }, footprint: { width: 520, depth: 420, height: 1 } }] };
   assert.throws(() => planBuildingLocation(blocked, item), /could not find a compliant location/);
 });
+
+test("masterplan planner uses named site zones and keeps allocations outside protected facilities", () => {
+  const state = createInitialConstructionState("franchise-001");
+  const item = DFM_CATALOGUE.find(entry => entry.id === "facility-gym");
+  const plan = planBuildingLocation(state, item);
+  assert.match(plan.zone, /development campus/);
+  assert.equal(validateAssetPlacement(state, item, plan.position).valid, true);
+  assert.ok(Math.abs(plan.position.x) > 120 || plan.position.z > 150);
+});
+
+test("starter property footprints align with the DFM precinct concept layout", () => {
+  const state = createInitialConstructionState("franchise-001");
+  assert.deepEqual(state.assets.map(asset => [asset.id, asset.position.x, asset.position.z]), [
+    ["starter-clubhouse", -12, -143],
+    ["starter-main-field", 0, -58],
+    ["starter-small-carpark", -105, -145],
+  ]);
+});

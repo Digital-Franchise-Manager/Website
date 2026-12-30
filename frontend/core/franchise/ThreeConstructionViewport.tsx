@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { validateAssetPlacement, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
+import { validateAssetPlacement, type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
 import { createPrecinctEnvironmentScenery } from "./precinct/environmentScenery";
@@ -10,6 +10,7 @@ type Props = {
   environmentId: PrecinctEnvironmentId;
   state: ConstructionState;
   selectedItem: CatalogueItem | null;
+  buildingPlan: BuildingPlan | null;
   selectedAssetId: string | null;
   mode: ConstructionMode;
   placementMode: PlacementMode;
@@ -391,6 +392,7 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
 export default function ThreeConstructionViewport({ environmentId, state, selectedItem, selectedAssetId, mode, placementMode, placementRotation, onBuild, onMove, onSelect }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const assetLayerRef = useRef<THREE.Group | null>(null);
+  const planPreviewRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const groundMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const gridMaterialRef = useRef<THREE.Material | THREE.Material[] | null>(null);
@@ -465,11 +467,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     scene.add(assetLayer);
     assetLayerRef.current = assetLayer;
 
-    const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-    placementPlane.rotation.x = -Math.PI / 2;
-    placementPlane.position.y = 0.01;
-    scene.add(placementPlane);
-
     const preview = new THREE.Group();
     const previewMesh = new THREE.Mesh(
       new THREE.BoxGeometry(1, 1, 1),
@@ -482,6 +479,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     preview.add(previewMesh, previewEdges);
     preview.visible = false;
     scene.add(preview);
+    planPreviewRef.current = preview;
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -500,36 +498,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
 
     let pointerDown: { x: number; y: number } | null = null;
     const onPointerDown = (event: PointerEvent) => { pointerDown = { x: event.clientX, y: event.clientY }; };
-    const onPointerMove = (event: PointerEvent) => {
-      const current = stateRef.current;
-      const asset = current.state.assets.find(entry => entry.id === current.selectedAssetId);
-      const footprint = current.mode === "BUILD" ? current.selectedItem?.footprint : current.mode === "EDIT" ? asset?.footprint : undefined;
-      if (!footprint || (current.mode !== "BUILD" && current.mode !== "EDIT")) {
-        preview.visible = false;
-        return;
-      }
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(placementPlane, false)[0];
-      if (!hit) { preview.visible = false; return; }
-      const x = current.placementMode === "GRID" ? Math.round(hit.point.x / current.state.gridSize) * current.state.gridSize : hit.point.x;
-      const z = current.placementMode === "GRID" ? Math.round(hit.point.z / current.state.gridSize) * current.state.gridSize : hit.point.z;
-      const rotation = current.mode === "BUILD" ? current.placementRotation : asset?.position.rotation ?? 0;
-      const validation = validateAssetPlacement(current.state, { footprint }, { x, z, rotation }, current.mode === "EDIT" ? current.selectedAssetId ?? undefined : undefined);
-      const width = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.width : footprint.depth;
-      const depth = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.depth : footprint.width;
-      const previewHeight = Math.max(footprint.height, 0.16);
-      preview.scale.set(width, previewHeight, depth);
-      previewMesh.position.y = 0.5;
-      previewEdges.position.y = 0.5;
-      (previewMesh.material as THREE.MeshBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
-      (previewEdges.material as THREE.LineBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
-      preview.position.set(x, 0, z);
-      preview.rotation.y = rotation;
-      preview.visible = true;
-    };
     const onPointerUp = (event: PointerEvent) => {
       if (!pointerDown || Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 7) {
         pointerDown = null;
@@ -540,7 +508,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const current = stateRef.current;
       const hits = raycaster.intersectObjects(assetLayer.children, true);
       const selected = hits.find(hit => {
         let object: THREE.Object3D | null = hit.object;
@@ -558,17 +525,11 @@ export default function ThreeConstructionViewport({ environmentId, state, select
           return;
         }
       }
-      const groundHit = raycaster.intersectObject(placementPlane, false)[0];
-      if (!groundHit) return;
-      const x = current.placementMode === "GRID" ? Math.round(groundHit.point.x / current.state.gridSize) * current.state.gridSize : groundHit.point.x;
-      const z = current.placementMode === "GRID" ? Math.round(groundHit.point.z / current.state.gridSize) * current.state.gridSize : groundHit.point.z;
-      if (current.mode === "BUILD" && current.selectedItem) callbacksRef.current.onBuild(current.selectedItem.id, x, z);
-      else if (current.mode === "EDIT" && current.selectedAssetId) callbacksRef.current.onMove(current.selectedAssetId, x, z);
+      // Ground taps never create or move assets; planner approval is the only build path.
+      return;
     };
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("pointerleave", () => { preview.visible = false; });
 
     let documentVisible = !document.hidden;
     const animate = () => {
@@ -591,11 +552,11 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
       assetLayerRef.current = null;
       sceneRef.current = null;
+      planPreviewRef.current = null;
       groundMaterialRef.current = null;
       gridMaterialRef.current = null;
       environmentLayerRef.current = null;
@@ -647,6 +608,19 @@ export default function ThreeConstructionViewport({ environmentId, state, select
   }, [environmentId]);
 
   useEffect(() => {
+    const preview = planPreviewRef.current;
+    if (!preview) return;
+    if (!buildingPlan || !selectedItem || buildingPlan.itemId !== selectedItem.id) { preview.visible = false; return; }
+    const width = Math.abs(Math.cos(buildingPlan.rotation)) > 0.5 ? selectedItem.footprint.width : selectedItem.footprint.depth;
+    const depth = Math.abs(Math.cos(buildingPlan.rotation)) > 0.5 ? selectedItem.footprint.depth : selectedItem.footprint.width;
+    const height = Math.max(selectedItem.footprint.height, 0.2);
+    preview.scale.set(width, height, depth);
+    preview.position.set(buildingPlan.position.x, height / 2, buildingPlan.position.z);
+    preview.rotation.y = buildingPlan.rotation;
+    preview.visible = true;
+  }, [buildingPlan, selectedItem]);
+
+  useEffect(() => {
     const layer = assetLayerRef.current;
     if (!layer) return;
     for (const child of [...layer.children]) {
@@ -668,5 +642,5 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     }
   }, [state.assets, selectedAssetId]);
 
-  return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit, scroll to zoom, and tap the ground to build or move assets." />;
+  return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit and scroll or pinch to zoom. Building locations are allocated by the DFM Building Planner." />;
 }

@@ -103,7 +103,9 @@ The selected object determines the management workspace:
 - Vacant parcel: planning constraints, compatible catalogue and development proposal; no purchase or construction is executed by scene placement alone.
 - Catalogue selection submits a request to the deterministic precinct Building Planner. The planner searches only designated development zones and validates footprint, property bounds and collision clearance against existing assets.
 - Users may approve or cancel the proposed planner location. Ground taps cannot place catalogue assets directly. If no compliant position exists, the planner rejects the request with an explanation.
-- The current planner zones and dimensions are prototype planning coordinates, not a surveyed civil/site plan; they must be replaced by approved precinct masterplan data before production use.
+- A shared `backend/core/construction/precinct-layout.ts` defines the concept site envelope, protected facility footprints and designated development zones in the same coordinate frame as the detailed masterplan scene. The zones are indicative concept geometry, not surveyed civil/site data or statutory zoning; they require design verification before production use.
+- The Three.js construction viewport renders the current planner proposal as a translucent footprint preview. Ground taps cannot place or move assets; only explicit approval of a planner-generated proposal commits a local prototype asset.
+- Starter facility coordinates are aligned to the detailed masterplan concept: main field at (0, -58), clubhouse at (-12, -143), and carpark at (-105, -145). The second field remains at (0, 58) in the masterplan scene; the starter-state model currently represents only the main field.
 
 ## 8. Delivery stages
 
@@ -156,6 +158,6 @@ The selected object determines the management workspace:
 
 ## 10. Existing prototype limitations to resolve
 
-The current Construction Studio uses browser local storage, exposes prototype treasury/credit fields and allows user-entered purchase/lease/finance quotes. The 3D viewport contains a useful Three.js facility model but is not yet a complete six-environment franchise precinct. The detailed masterplan HTML is a separate read-only reference iframe. These are prototype boundaries, not completed production workflows.
+The current Construction Studio uses browser local storage, exposes prototype treasury/credit fields and allows user-entered purchase/lease/finance quotes. The 3D viewport contains a useful Three.js facility model but is not yet a complete six-environment franchise precinct. The detailed masterplan HTML remains a separate read-only reference iframe; its concept geometry is represented by the shared typed site-layout definition used by the planner. These are prototype boundaries, not completed production workflows.
 
 This specification intentionally separates visual implementation from financial and persistence authority so that the precinct can progress without silently converting local prototype state into live franchise operations.
