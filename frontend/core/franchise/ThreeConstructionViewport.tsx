@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { validateAssetPlacement, type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
+import { type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
 import { createPrecinctEnvironmentScenery } from "./precinct/environmentScenery";
@@ -389,7 +389,7 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
   return group;
 }
 
-export default function ThreeConstructionViewport({ environmentId, state, selectedItem, selectedAssetId, mode, placementMode, placementRotation, onBuild, onMove, onSelect }: Props) {
+export default function ThreeConstructionViewport({ environmentId, state, selectedItem, buildingPlan, selectedAssetId, onSelect }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const assetLayerRef = useRef<THREE.Group | null>(null);
   const planPreviewRef = useRef<THREE.Group | null>(null);
@@ -397,10 +397,8 @@ export default function ThreeConstructionViewport({ environmentId, state, select
   const groundMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const gridMaterialRef = useRef<THREE.Material | THREE.Material[] | null>(null);
   const environmentLayerRef = useRef<THREE.Group | null>(null);
-  const callbacksRef = useRef({ onBuild, onMove, onSelect });
-  const stateRef = useRef({ state, selectedItem, selectedAssetId, mode, placementMode, placementRotation });
-  useEffect(() => { callbacksRef.current = { onBuild, onMove, onSelect }; }, [onBuild, onMove, onSelect]);
-  useEffect(() => { stateRef.current = { state, selectedItem, selectedAssetId, mode, placementMode, placementRotation }; }, [state, selectedItem, selectedAssetId, mode, placementMode]);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -521,7 +519,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
         let object: THREE.Object3D | null = selected.object;
         while (object && object !== assetLayer && !object.userData.assetId) object = object.parent;
         if (object?.userData.assetId) {
-          callbacksRef.current.onSelect(String(object.userData.assetId));
+          onSelectRef.current(String(object.userData.assetId));
           return;
         }
       }
