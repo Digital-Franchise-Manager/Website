@@ -204,7 +204,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
         <aside className="construction-catalogue">
           <div className="construction-panel-title"><h3>{department === "HOME" ? "Franchise HOME" : "Purchase catalogue"}</h3><span>{department === "HOME" ? `${ownedAssets.length} owned assets` : `${DFM_CATALOGUE.filter(item => item.department !== "HOME").length} prototype items`}</span></div>
           <div className="construction-departments">
-            {departments.map(item => <button type="button" key={item} className={department === item ? "active" : ""} onClick={() => { setDepartment(item); setCatalogueId(null); }}>{item}</button>)}
+            {departments.map(item => <button type="button" key={item} className={department === item ? "active" : ""} onClick={() => { setDepartment(item); setCatalogueId(null); setBuildingPlan(null); }}>{item}</button>)}
           </div>
           <input className="construction-search" aria-label={department === "HOME" ? "Search owned assets" : "Search catalogue"} placeholder={department === "HOME" ? "Search owned property…" : "Search catalogue…"} value={search} onChange={event => setSearch(event.target.value)} />
           {department === "HOME" ? <div className="construction-item-list">
@@ -238,12 +238,13 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             environmentId={environmentId}
             state={state}
             selectedItem={selectedItem}
+            buildingPlan={buildingPlan}
             selectedAssetId={selectedAssetId}
             mode={state.mode}
             placementMode={state.placementMode}
             placementRotation={placementRotation}
             onBuild={() => { setMessage("Direct placement is disabled. Use the Building Planner proposal and approval."); }}
-            onMove={handleMoveAt}
+            onMove={() => { setMessage("Manual movement is disabled. Request a new compliant location through the Building Planner."); }}
             onSelect={selectAsset}
           />
           ) : (
