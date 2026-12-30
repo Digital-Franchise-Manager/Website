@@ -229,9 +229,6 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             selectedItem={selectedItem}
             buildingPlan={buildingPlan}
             selectedAssetId={selectedAssetId}
-            mode={state.mode}
-            placementMode={state.placementMode}
-            placementRotation={placementRotation}
             onSelect={selectAsset}
           />
           ) : (
