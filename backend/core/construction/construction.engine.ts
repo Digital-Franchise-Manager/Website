@@ -238,6 +238,34 @@ export function validateAssetPlacement(state: ConstructionState, item: Pick<Cata
   }
   return { valid: true };
 }
+
+export interface BuildingPlan { itemId: string; position: SitePosition; zone: string; rotation: number; }
+
+/** Deterministic precinct planner: allocates only within designated development zones. */
+export function planBuildingLocation(state: ConstructionState, item: CatalogueItem, rotation = 0): BuildingPlan {
+  const zones = [
+    { name: "North development campus", minX: -220, maxX: 220, minZ: -205, maxZ: -175 },
+    { name: "South development campus", minX: -220, maxX: 220, minZ: 105, maxZ: 195 },
+    { name: "East development corridor", minX: 125, maxX: 245, minZ: -155, maxZ: 95 },
+    { name: "West development corridor", minX: -245, maxX: -125, minZ: -155, maxZ: 95 },
+  ];
+  const width = Math.abs(Math.cos(rotation)) > 0.5 ? item.footprint.width : item.footprint.depth;
+  const depth = Math.abs(Math.cos(rotation)) > 0.5 ? item.footprint.depth : item.footprint.width;
+  for (const zone of zones) {
+    const startX = Math.ceil((zone.minX + width / 2) / state.gridSize) * state.gridSize;
+    const endX = Math.floor((zone.maxX - width / 2) / state.gridSize) * state.gridSize;
+    const startZ = Math.ceil((zone.minZ + depth / 2) / state.gridSize) * state.gridSize;
+    const endZ = Math.floor((zone.maxZ - depth / 2) / state.gridSize) * state.gridSize;
+    for (let z = startZ; z <= endZ; z += state.gridSize) {
+      for (let x = startX; x <= endX; x += state.gridSize) {
+        const position = { x, z, rotation };
+        if (validateAssetPlacement(state, item, position).valid) return { itemId: item.id, position, zone: zone.name, rotation };
+      }
+    }
+  }
+  throw new Error(`The precinct planner could not find a compliant location for ${item.name}. Existing precinct structures, access clearances and development-zone limits must be reviewed first.`);
+}
+
 export function placeConstructionAsset(state: ConstructionState, itemId: string, position: SitePosition, id: string): ConstructionState {
   if (state.mode !== "BUILD") throw new Error("Switch to Build mode before placing an item.");
   const item = DFM_CATALOGUE.find((entry) => entry.id === itemId);
