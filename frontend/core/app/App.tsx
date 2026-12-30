@@ -33,7 +33,7 @@ function sectionFromPath(path: string): AppSection | null {
 const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management", "match-centre": "Match Centre" };
 const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE", "match-centre": "LIVE MATCH" };
 
-function AuthenticatedWorkspace() {
+function AuthenticatedWorkspace({ userId }: { userId: string }) {
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
   const [activeSection, setActiveSection] = useState<AppSection>(() => sectionFromPath(window.location.pathname || "/") ?? "overview");
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
