@@ -9,6 +9,8 @@ import {
   demolishConstructionAsset,
   editConstructionAsset,
   placeConstructionAsset,
+  planBuildingLocation,
+  type BuildingPlan,
   setConstructionMode,
   setPlacementMode,
   type AcquisitionMethod,
@@ -31,6 +33,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
   const [department, setDepartment] = useState<ConstructionDepartment>("HOME");
   const [search, setSearch] = useState("");
   const [catalogueId, setCatalogueId] = useState<string | null>(null);
+  const [buildingPlan, setBuildingPlan] = useState<BuildingPlan | null>(null);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [placementRotation, setPlacementRotation] = useState(0);
   const [method, setMethod] = useState<AcquisitionMethod>("PURCHASE");
@@ -98,26 +101,28 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     setState(current => ({ ...current, [field]: amount }));
   }
 
-  function handleBuildAt(itemId: string, x: number, z: number) {
+  function approveBuildingPlan() {
+    if (!buildingPlan || !selectedItem || buildingPlan.itemId !== selectedItem.id) return;
+    try {
+      const assetId = crypto.randomUUID();
+      let next = placeConstructionAsset(state, selectedItem.id, buildingPlan.position, assetId);
+      next = acquireConstructionAsset(next, assetId, {
+        method, amountAUD: Number(price), depositAUD: Number(deposit), monthlyAUD: Number(monthly),
+        termMonths: Number(term), interestRateAnnual: Number(interest),
+      }, crypto.randomUUID());
+      setState(next); setSelectedAssetId(assetId); setBuildingPlan(null);
+      setMessage(`${selectedItem.name} approved in ${buildingPlan.zone}; acquisition recorded in the local prototype.`);
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Planner proposal could not be approved."); }
+  }
+
+  function requestBuildingPlan(itemId: string) {
     const item = DFM_CATALOGUE.find(entry => entry.id === itemId);
     if (!item) return;
     try {
-      const assetId = crypto.randomUUID();
-      let next = placeConstructionAsset(state, itemId, { x, z, rotation: placementRotation }, assetId);
-      next = acquireConstructionAsset(next, assetId, {
-        method,
-        amountAUD: Number(price),
-        depositAUD: Number(deposit),
-        monthlyAUD: Number(monthly),
-        termMonths: Number(term),
-        interestRateAnnual: Number(interest),
-      }, crypto.randomUUID());
-      setState(next);
-      setSelectedAssetId(assetId);
-      setMessage(`${item.name} placed in the 3D property and ${method.toLowerCase()} transaction recorded.`);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Construction action could not be completed.");
-    }
+      const plan = planBuildingLocation(state, item, placementRotation);
+      setBuildingPlan(plan);
+      setMessage(`${item.name}: planner proposed ${plan.zone} at (${plan.position.x} m, ${plan.position.z} m). Approve or cancel the proposal.`);
+    } catch (error) { setBuildingPlan(null); setMessage(error instanceof Error ? error.message : "No compliant precinct location is available."); }
   }
 
   function handleMoveAt(assetId: string, x: number, z: number) {
@@ -208,13 +213,14 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             </button>)}
             {homeAssets.length === 0 && <p className="construction-empty">No owned assets match this search.</p>}
           </div> : <div className="construction-item-list">
-            {items.map(item => <button type="button" key={item.id} className={catalogueId === item.id ? "construction-item selected" : "construction-item"} onClick={() => { setCatalogueId(item.id); setMessage(`${item.name} selected. Tap the property plan to place it.`); }}>
+            {items.map(item => <button type="button" key={item.id} className={catalogueId === item.id ? "construction-item selected" : "construction-item"} onClick={() => { setCatalogueId(item.id); requestBuildingPlan(item.id); }}>
               <span className="construction-item-name">{item.name}</span><span className="construction-item-category">{item.category}</span><small>{item.footprint.width} × {item.footprint.depth} m{item.provisionalDimensions ? " · provisional footprint" : ""}</small>
             </button>)}
             {items.length === 0 && <p className="construction-empty">No matching catalogue items.</p>}
           </div>}
           {department === "HOME" && <div className="construction-item-details"><b>Owned property portfolio</b><p>HOME contains every facility, asset and infrastructure item the franchise currently owns, including financed assets. Leased items are excluded. Select an item to inspect it in the property scene.</p></div>}
-          {selectedItem && <div className="construction-item-details"><b>{selectedItem.name}</b><p>{selectedItem.description}</p><span>Construction estimate: {selectedItem.constructionDays} days</span></div>}
+          {selectedItem && <div className="construction-item-details"><b>{selectedItem.name}</b><p>{selectedItem.description}</p><span>Construction estimate: {selectedItem.constructionDays} days</span>
+            {buildingPlan && buildingPlan.itemId === selectedItem.id && <div className="building-plan-proposal" role="group" aria-label="Building planner proposal"><strong>Planner proposal</strong><p>{buildingPlan.zone}</p><p>Location: {buildingPlan.position.x} m east/west, {buildingPlan.position.z} m north/south · {Math.round(buildingPlan.rotation * 180 / Math.PI)}°</p><button type="button" onClick={approveBuildingPlan}>Approve planned location</button><button type="button" onClick={() => { setBuildingPlan(null); setMessage("Building plan cancelled. No asset was placed."); }}>Cancel plan</button></div>}</div>}
         </aside>
 
         <div className="construction-site-column">
@@ -236,7 +242,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             mode={state.mode}
             placementMode={state.placementMode}
             placementRotation={placementRotation}
-            onBuild={handleBuildAt}
+            onBuild={() => { setMessage("Direct placement is disabled. Use the Building Planner proposal and approval."); }}
             onMove={handleMoveAt}
             onSelect={selectAsset}
           />

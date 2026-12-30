@@ -11,6 +11,7 @@ import {
   editConstructionAsset,
   demolishConstructionAsset,
   acquireConstructionAsset,
+  planBuildingLocation,
 } from "../../backend/dist/core/construction/construction.engine.js";
 
 test("purchase catalogue separates facilities, commercial assets and infrastructure with unique valid entries", () => {
@@ -143,4 +144,24 @@ test("construction snapshot reader rejects invalid asset values and oversized pa
   const invalidEnvelope = JSON.stringify({ schemaVersion: CONSTRUCTION_SNAPSHOT_VERSION, savedAt: new Date().toISOString(), state: invalid });
   assert.equal(decodeConstructionSnapshot(invalidEnvelope, "franchise-001").ok, false);
   assert.equal(decodeConstructionSnapshot("x".repeat(5 * 1024 * 1024 + 1), "franchise-001").ok, false);
+});
+
+
+test("precinct planner allocates a compliant location inside a designated development zone", () => {
+  const state = createInitialConstructionState("franchise-001");
+  const item = DFM_CATALOGUE.find(entry => entry.id === "facility-gym");
+  const plan = planBuildingLocation(state, item);
+  assert.equal(plan.itemId, item.id);
+  assert.ok(plan.zone.includes("development"));
+  assert.equal(validateAssetPlacement(state, item, plan.position).valid, true);
+  assert.notDeepEqual(plan.position, { x: 100, z: 0, rotation: 0 });
+});
+
+test("planner respects footprints, collisions and property limits, and fails closed when no zone is available", () => {
+  const state = createInitialConstructionState("franchise-001");
+  const item = DFM_CATALOGUE.find(entry => entry.id === "facility-gym");
+  const plan = planBuildingLocation(state, item, Math.PI / 2);
+  assert.equal(validateAssetPlacement(state, item, plan.position).valid, true);
+  const blocked = { ...state, assets: [...state.assets, { ...state.assets[0], id: "blocker", position: { x: 0, z: 0, rotation: 0 }, footprint: { width: 520, depth: 420, height: 1 } }] };
+  assert.throws(() => planBuildingLocation(blocked, item), /could not find a compliant location/);
 });
