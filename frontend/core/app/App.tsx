@@ -12,6 +12,7 @@ import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import LogoStudio from "../franchise/logo-studio/LogoStudio";
 import StatCentre from "../franchise/StatCentre";
+import ConstructionStudio from "../franchise/ConstructionStudio";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 import BottomNavigation from "./BottomNavigation";
@@ -33,6 +34,7 @@ const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", fr
 const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE", "match-centre": "LIVE MATCH" };
 
 function AuthenticatedWorkspace() {
+  const { user } = useAuth();
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
   const [activeSection, setActiveSection] = useState<AppSection>(() => sectionFromPath(window.location.pathname || "/") ?? "overview");
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
@@ -80,7 +82,9 @@ function AuthenticatedWorkspace() {
       </section> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "stat-centre" ? <ProtectedRoute><StatCentre /></ProtectedRoute> : null}
-      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "construction" ? <ProtectedRoute><ConstructionStudio franchiseId={user?.id ?? "authenticated-local-preview"} /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "dashboard" ? <ProtectedRoute><FranchiseOverview /><section className="page-content"><button className="landing-primary" type="button" onClick={() => navigatePath("/hq/construction")}>Open 3D Construction &amp; Development <span aria-hidden="true">↗</span></button></section></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" && hqRoute?.id !== "construction" && hqRoute?.id !== "dashboard" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway initialView={activePath === "/competition/classic" ? "classic" : activePath === "/competition/draft" ? "draft" : "gateway"} onOpenCoachesLounge={() => navigate("coaches")} onContextChange={view => { setDrlView(view); if (view === "classic" || view === "draft") setSelectedDrlMode(view); navigatePath(view === "classic" || view === "draft" ? `/competition/${view}` : "/competition"); }} /> : null}
       {routeImplemented && activeSection === "match-centre" ? <section className="page-content"><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => navigatePath("/competition")}>← Choose competition</button><span className="state-label">{selectedDrlMode === "classic" ? "CLASSIC CUP" : "DRAFT PREMIERSHIP"}</span></div><DrlMatchCentre mode={selectedDrlMode} section={matchCentreSection} onSectionChange={setMatchCentreSection} /></section> : null}
