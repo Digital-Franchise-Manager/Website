@@ -503,36 +503,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
 
     let pointerDown: { x: number; y: number } | null = null;
     const onPointerDown = (event: PointerEvent) => { pointerDown = { x: event.clientX, y: event.clientY }; };
-    const onPointerMove = (event: PointerEvent) => {
-      const current = stateRef.current;
-      const asset = current.state.assets.find(entry => entry.id === current.selectedAssetId);
-      const footprint = current.mode === "BUILD" ? current.selectedItem?.footprint : current.mode === "EDIT" ? asset?.footprint : undefined;
-      if (!footprint || (current.mode !== "BUILD" && current.mode !== "EDIT")) {
-        preview.visible = false;
-        return;
-      }
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObject(placementPlane, false)[0];
-      if (!hit) { preview.visible = false; return; }
-      const x = current.placementMode === "GRID" ? Math.round(hit.point.x / current.state.gridSize) * current.state.gridSize : hit.point.x;
-      const z = current.placementMode === "GRID" ? Math.round(hit.point.z / current.state.gridSize) * current.state.gridSize : hit.point.z;
-      const rotation = current.mode === "BUILD" ? current.placementRotation : asset?.position.rotation ?? 0;
-      const validation = validateAssetPlacement(current.state, { footprint }, { x, z, rotation }, current.mode === "EDIT" ? current.selectedAssetId ?? undefined : undefined);
-      const width = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.width : footprint.depth;
-      const depth = Math.abs(Math.cos(rotation)) > 0.5 ? footprint.depth : footprint.width;
-      const previewHeight = Math.max(footprint.height, 0.16);
-      preview.scale.set(width, previewHeight, depth);
-      previewMesh.position.y = 0.5;
-      previewEdges.position.y = 0.5;
-      (previewMesh.material as THREE.MeshBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
-      (previewEdges.material as THREE.LineBasicMaterial).color.setHex(validation.valid ? lime : 0xff5555);
-      preview.position.set(x, 0, z);
-      preview.rotation.y = rotation;
-      preview.visible = true;
-    };
     const onPointerUp = (event: PointerEvent) => {
       if (!pointerDown || Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 7) {
         pointerDown = null;
@@ -561,15 +531,10 @@ export default function ThreeConstructionViewport({ environmentId, state, select
           return;
         }
       }
-      const groundHit = raycaster.intersectObject(placementPlane, false)[0];
-      if (!groundHit) return;
-      const x = current.placementMode === "GRID" ? Math.round(groundHit.point.x / current.state.gridSize) * current.state.gridSize : groundHit.point.x;
-      const z = current.placementMode === "GRID" ? Math.round(groundHit.point.z / current.state.gridSize) * current.state.gridSize : groundHit.point.z;
-      if (current.mode === "BUILD" && current.selectedItem) callbacksRef.current.onBuild(current.selectedItem.id, x, z);
-      else if (current.mode === "EDIT" && current.selectedAssetId) callbacksRef.current.onMove(current.selectedAssetId, x, z);
+      // Ground taps never create or move assets; planner approval is the only build path.
+      return;
     };
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    renderer.domElement.addEventListener("pointermove", onPointerMove);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
     renderer.domElement.addEventListener("pointerleave", () => { preview.visible = false; });
 
@@ -594,7 +559,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
       assetLayerRef.current = null;
