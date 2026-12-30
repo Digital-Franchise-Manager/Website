@@ -49,3 +49,16 @@ test("Stat Centre route renders its own protected workspace without Franchise Ov
   assert.match(app, /hqRoute\?\.id === "stat-centre" \? <ProtectedRoute><StatCentre \/><\/ProtectedRoute>/);
   assert.match(app, /hqRoute\?\.id !== "logo-studio" && hqRoute\?\.id !== "stat-centre"/);
 });
+
+test("Construction & Projects route is available as an implemented preview", () => {
+  assert.equal(resolveFranchiseHqRoute("/hq/construction")?.id, "construction");
+  assert.equal(resolveFranchiseHqRoute("/hq/construction/project-123")?.status, "implemented-preview");
+});
+
+test("Construction route mounts the protected 3D editor and dashboard entry point", async () => {
+  const app = await readFile(new URL("../../frontend/core/app/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /import ConstructionStudio from "\.\.\/franchise\/ConstructionStudio"/);
+  assert.match(app, /hqRoute\?\.id === "construction" \? <ProtectedRoute><section className="page-content"><ConstructionStudio franchiseId=\{userId\} \/><\/section><\/ProtectedRoute>/);
+  assert.match(app, /navigatePath\("\/hq\/construction"\)/);
+  assert.match(app, /AuthenticatedWorkspace userId=\{session\.user\.id\}/);
+});
