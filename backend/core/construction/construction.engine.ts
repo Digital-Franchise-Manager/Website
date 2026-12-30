@@ -1,3 +1,4 @@
+import { DFM_PRECINCT_DEVELOPMENT_ZONES, DFM_PRECINCT_PROPERTY } from "./precinct-layout";
 export type ConstructionDepartment = "HOME" | "FACILITY" | "ASSETS" | "INFRASTRUCTURE";
 export type ConstructionMode = "BUILD" | "EDIT" | "DEMOLISH";
 export type PlacementMode = "GRID" | "FREE";
@@ -205,12 +206,12 @@ export function createInitialConstructionState(franchiseId: string, treasuryAUD 
   });
   return {
     franchiseId,
-    property: { width: 520, depth: 420, units: "metres", dimensionsProvisional: true },
+    property: { width: DFM_PRECINCT_PROPERTY.width, depth: DFM_PRECINCT_PROPERTY.depth, units: "metres", dimensionsProvisional: true },
     treasuryAUD, creditLimitAUD: 0, mode: "BUILD", placementMode: "GRID", gridSize: 1,
     assets: [
-      starter("starter-clubhouse", "home-clubhouse-basic", "Clubhouse · Change Rooms · Canteen", "HOME", { x: 0, z: -112, rotation: 0 }, { width: 30, depth: 16, height: 6 }),
-      starter("starter-main-field", "facility-training-field", "Main Rugby League Field", "FACILITY", { x: 0, z: -35, rotation: 0 }, { width: 116, depth: 68, height: 0.12 }),
-      starter("starter-small-carpark", "infra-carpark", "Small Car Park", "INFRASTRUCTURE", { x: 0, z: -155, rotation: 0 }, { width: 30, depth: 18, height: 0.18 }),
+      starter("starter-clubhouse", "home-clubhouse-basic", "Clubhouse · Change Rooms · Canteen", "HOME", { x: -12, z: -143, rotation: 0 }, { width: 30, depth: 16, height: 6 }),
+      starter("starter-main-field", "facility-training-field", "Main Rugby League Field", "FACILITY", { x: 0, z: -58, rotation: 0 }, { width: 116, depth: 68, height: 0.12 }),
+      starter("starter-small-carpark", "infra-carpark", "Small Car Park", "INFRASTRUCTURE", { x: -105, z: -145, rotation: 0 }, { width: 30, depth: 18, height: 0.18 }),
     ],
     transactions: [],
   };
@@ -243,23 +244,20 @@ export interface BuildingPlan { itemId: string; position: SitePosition; zone: st
 
 /** Deterministic precinct planner: allocates only within designated development zones. */
 export function planBuildingLocation(state: ConstructionState, item: CatalogueItem, rotation = 0): BuildingPlan {
-  const zones = [
-    { name: "North development campus", minX: -220, maxX: 220, minZ: -205, maxZ: -175 },
-    { name: "South development campus", minX: -220, maxX: 220, minZ: 105, maxZ: 195 },
-    { name: "East development corridor", minX: 125, maxX: 245, minZ: -155, maxZ: 95 },
-    { name: "West development corridor", minX: -245, maxX: -125, minZ: -155, maxZ: 95 },
-  ];
+  const zones = DFM_PRECINCT_DEVELOPMENT_ZONES.filter(zone => !zone.allowedDepartments || zone.allowedDepartments.includes(item.department));
   const width = Math.abs(Math.cos(rotation)) > 0.5 ? item.footprint.width : item.footprint.depth;
   const depth = Math.abs(Math.cos(rotation)) > 0.5 ? item.footprint.depth : item.footprint.width;
   for (const zone of zones) {
-    const startX = Math.ceil((zone.minX + width / 2) / state.gridSize) * state.gridSize;
-    const endX = Math.floor((zone.maxX - width / 2) / state.gridSize) * state.gridSize;
-    const startZ = Math.ceil((zone.minZ + depth / 2) / state.gridSize) * state.gridSize;
-    const endZ = Math.floor((zone.maxZ - depth / 2) / state.gridSize) * state.gridSize;
+    const minX = zone.x - zone.width / 2, maxX = zone.x + zone.width / 2;
+    const minZ = zone.z - zone.depth / 2, maxZ = zone.z + zone.depth / 2;
+    const startX = Math.ceil((minX + width / 2) / state.gridSize) * state.gridSize;
+    const endX = Math.floor((maxX - width / 2) / state.gridSize) * state.gridSize;
+    const startZ = Math.ceil((minZ + depth / 2) / state.gridSize) * state.gridSize;
+    const endZ = Math.floor((maxZ - depth / 2) / state.gridSize) * state.gridSize;
     for (let z = startZ; z <= endZ; z += state.gridSize) {
       for (let x = startX; x <= endX; x += state.gridSize) {
         const position = { x, z, rotation };
-        if (validateAssetPlacement(state, item, position).valid) return { itemId: item.id, position, zone: zone.name, rotation };
+        if (validateAssetPlacement(state, item, position).valid) return { itemId: item.id, position, zone: zone.label, rotation };
       }
     }
   }
