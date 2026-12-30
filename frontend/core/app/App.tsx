@@ -12,6 +12,7 @@ import PublicLanding from "./PublicLanding";
 import WorkforceManagement from "../franchise/workforce/WorkforceManagement";
 import LogoStudio from "../franchise/logo-studio/LogoStudio";
 import StatCentre from "../franchise/StatCentre";
+import ConstructionStudio from "../franchise/ConstructionStudio";
 import { isFranchiseHqPath, normaliseAppPath, resolveFranchiseHqRoute } from "../franchise/hqRoutes";
 import { useAuth } from "../identity/AuthProvider";
 import BottomNavigation from "./BottomNavigation";
@@ -32,7 +33,7 @@ function sectionFromPath(path: string): AppSection | null {
 const sectionTitles: Record<AppSection, string> = { overview: "DFM overview", franchise: "Franchise HQ", drl: "Digital Rugby League", account: "Account", stadium: "Stadium", coaches: "Coaches Lounge", workforce: "Workforce Management", "match-centre": "Match Centre" };
 const contextLabels: Record<AppSection, string> = { overview: "PLATFORM OVERVIEW", franchise: "HQ TREASURY", stadium: "STADIUM FINANCES", drl: "CHOOSE COMPETITION MODE", account: "ACCOUNT", coaches: "MESSAGES", workforce: "FRANCHISE WORKFORCE", "match-centre": "LIVE MATCH" };
 
-function AuthenticatedWorkspace() {
+function AuthenticatedWorkspace({ userId }: { userId: string }) {
   const [activePath, setActivePath] = useState(() => window.location.pathname || "/");
   const [activeSection, setActiveSection] = useState<AppSection>(() => sectionFromPath(window.location.pathname || "/") ?? "overview");
   const [drlView, setDrlView] = useState<"gateway" | "classic" | "draft" | "recruitment">("gateway");
@@ -80,7 +81,9 @@ function AuthenticatedWorkspace() {
       </section> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "stat-centre" ? <ProtectedRoute><StatCentre /></ProtectedRoute> : null}
-      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "construction" ? <ProtectedRoute><section className="page-content"><ConstructionStudio franchiseId={userId} /></section></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "dashboard" ? <ProtectedRoute><FranchiseOverview /><section className="page-content"><div className="hq-construction-entry"><div><p className="eyebrow">FRANCHISE PROPERTY DEVELOPMENT</p><h2>Explore your 3D precinct</h2><p>Open the interactive construction editor and detailed rugby league facility masterplan.</p></div><button type="button" className="secondary-action" onClick={() => navigatePath("/hq/construction")}>Open Construction & Development ↗</button></div></section></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" && hqRoute?.id !== "construction" && hqRoute?.id !== "dashboard" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway initialView={activePath === "/competition/classic" ? "classic" : activePath === "/competition/draft" ? "draft" : "gateway"} onOpenCoachesLounge={() => navigate("coaches")} onContextChange={view => { setDrlView(view); if (view === "classic" || view === "draft") setSelectedDrlMode(view); navigatePath(view === "classic" || view === "draft" ? `/competition/${view}` : "/competition"); }} /> : null}
       {routeImplemented && activeSection === "match-centre" ? <section className="page-content"><div className="drl-workspace-actions"><button className="back-link" type="button" onClick={() => navigatePath("/competition")}>← Choose competition</button><span className="state-label">{selectedDrlMode === "classic" ? "CLASSIC CUP" : "DRAFT PREMIERSHIP"}</span></div><DrlMatchCentre mode={selectedDrlMode} section={matchCentreSection} onSectionChange={setMatchCentreSection} /></section> : null}
@@ -95,5 +98,5 @@ export default function App() {
   const { session, isLoading } = useAuth();
   if (isLoading) return <div className="public-loading" role="status">Preparing your DFM experience…</div>;
   if (!session) return <PublicLanding />;
-  return <ProtectedRoute><AuthenticatedWorkspace /></ProtectedRoute>;
+  return <ProtectedRoute><AuthenticatedWorkspace userId={session.user.id} /></ProtectedRoute>;
 }
