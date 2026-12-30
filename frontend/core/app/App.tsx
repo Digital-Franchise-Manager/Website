@@ -81,6 +81,7 @@ function AuthenticatedWorkspace({ userId }: { userId: string }) {
       </section> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "stat-centre" ? <ProtectedRoute><StatCentre /></ProtectedRoute> : null}
+      {routeImplemented && activeSection === "franchise" && hqRoute?.id === "construction" ? <ProtectedRoute><section className="page-content"><ConstructionStudio franchiseId={userId} /></section></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id !== "logo-studio" && hqRoute?.id !== "stat-centre" ? <ProtectedRoute><FranchiseOverview /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "workforce" ? <ProtectedRoute><WorkforceManagement /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "drl" ? <DrlGateway initialView={activePath === "/competition/classic" ? "classic" : activePath === "/competition/draft" ? "draft" : "gateway"} onOpenCoachesLounge={() => navigate("coaches")} onContextChange={view => { setDrlView(view); if (view === "classic" || view === "draft") setSelectedDrlMode(view); navigatePath(view === "classic" || view === "draft" ? `/competition/${view}` : "/competition"); }} /> : null}
