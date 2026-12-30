@@ -101,6 +101,9 @@ The selected object determines the management workspace:
 - Training grounds: upcoming matchups and coach material only when competition read models are connected.
 - Commercial facilities: staffing, operating status, maintenance and revenue only when the appropriate server-side contracts exist.
 - Vacant parcel: planning constraints, compatible catalogue and development proposal; no purchase or construction is executed by scene placement alone.
+- Catalogue selection submits a request to the deterministic precinct Building Planner. The planner searches only designated development zones and validates footprint, property bounds and collision clearance against existing assets.
+- Users may approve or cancel the proposed planner location. Ground taps cannot place catalogue assets directly. If no compliant position exists, the planner rejects the request with an explanation.
+- The current planner zones and dimensions are prototype planning coordinates, not a surveyed civil/site plan; they must be replaced by approved precinct masterplan data before production use.
 
 ## 8. Delivery stages
 
