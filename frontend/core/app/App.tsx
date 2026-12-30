@@ -98,5 +98,5 @@ export default function App() {
   const { session, isLoading } = useAuth();
   if (isLoading) return <div className="public-loading" role="status">Preparing your DFM experience…</div>;
   if (!session) return <PublicLanding />;
-  return <ProtectedRoute><AuthenticatedWorkspace /></ProtectedRoute>;
+  return <ProtectedRoute><AuthenticatedWorkspace userId={session.user.id} /></ProtectedRoute>;
 }
