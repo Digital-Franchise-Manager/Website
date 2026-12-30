@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { validateAssetPlacement, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
+import { validateAssetPlacement, type BuildingPlan, type CatalogueItem, type ConstructionAsset, type ConstructionMode, type ConstructionState, type PlacementMode } from "../../../backend/core/construction/construction.engine";
 import { getPrecinctEnvironmentProfile, type PrecinctEnvironmentId } from "./precinct/environmentProfiles";
 import { getRugbyFieldLayout } from "./precinct/rugbyFieldGeometry";
 import { createPrecinctEnvironmentScenery } from "./precinct/environmentScenery";
@@ -10,6 +10,7 @@ type Props = {
   environmentId: PrecinctEnvironmentId;
   state: ConstructionState;
   selectedItem: CatalogueItem | null;
+  buildingPlan: BuildingPlan | null;
   selectedAssetId: string | null;
   mode: ConstructionMode;
   placementMode: PlacementMode;
@@ -391,6 +392,7 @@ function createAssetModel(asset: ConstructionAsset): THREE.Group {
 export default function ThreeConstructionViewport({ environmentId, state, selectedItem, selectedAssetId, mode, placementMode, placementRotation, onBuild, onMove, onSelect }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const assetLayerRef = useRef<THREE.Group | null>(null);
+  const planPreviewRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const groundMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
   const gridMaterialRef = useRef<THREE.Material | THREE.Material[] | null>(null);
@@ -482,6 +484,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     preview.add(previewMesh, previewEdges);
     preview.visible = false;
     scene.add(preview);
+    planPreviewRef.current = preview;
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -596,6 +599,7 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       controls.dispose();
       assetLayerRef.current = null;
       sceneRef.current = null;
+      planPreviewRef.current = null;
       groundMaterialRef.current = null;
       gridMaterialRef.current = null;
       environmentLayerRef.current = null;
@@ -647,6 +651,19 @@ export default function ThreeConstructionViewport({ environmentId, state, select
   }, [environmentId]);
 
   useEffect(() => {
+    const preview = planPreviewRef.current;
+    if (!preview) return;
+    if (!buildingPlan || !selectedItem || buildingPlan.itemId !== selectedItem.id) { preview.visible = false; return; }
+    const width = Math.abs(Math.cos(buildingPlan.rotation)) > 0.5 ? selectedItem.footprint.width : selectedItem.footprint.depth;
+    const depth = Math.abs(Math.cos(buildingPlan.rotation)) > 0.5 ? selectedItem.footprint.depth : selectedItem.footprint.width;
+    const height = Math.max(selectedItem.footprint.height, 0.2);
+    preview.scale.set(width, height, depth);
+    preview.position.set(buildingPlan.position.x, height / 2, buildingPlan.position.z);
+    preview.rotation.y = buildingPlan.rotation;
+    preview.visible = true;
+  }, [buildingPlan, selectedItem]);
+
+  useEffect(() => {
     const layer = assetLayerRef.current;
     if (!layer) return;
     for (const child of [...layer.children]) {
@@ -668,5 +685,5 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     }
   }, [state.assets, selectedAssetId]);
 
-  return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit, scroll to zoom, and tap the ground to build or move assets." />;
+  return <div ref={hostRef} className="construction-three-viewport" aria-label="Interactive three-dimensional franchise property. Drag to orbit and scroll or pinch to zoom. Building locations are allocated by the DFM Building Planner." />;
 }
