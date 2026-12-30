@@ -125,18 +125,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     } catch (error) { setBuildingPlan(null); setMessage(error instanceof Error ? error.message : "No compliant precinct location is available."); }
   }
 
-  function handleMoveAt(assetId: string, x: number, z: number) {
-    const asset = state.assets.find(entry => entry.id === assetId);
-    if (!asset) return;
-    try {
-      setState(current => editConstructionAsset(current, assetId, { ...asset.position, x, z }));
-      setMessage(`${asset.name} moved in the 3D property.`);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Asset could not be moved.");
-    }
-  }
-
-    function rotateSelection() {
+  function rotateSelection() {
     if (state.mode === "BUILD" && selectedItem) {
       setPlacementRotation(current => current + Math.PI / 2);
       setMessage(`${selectedItem.name} placement rotated 90 degrees.`);
@@ -160,7 +149,7 @@ export default function ConstructionStudio({ franchiseId }: Props) {
     const asset = state.assets.find(entry => entry.id === assetId);
     if (!asset) return;
     if (state.mode === "DEMOLISH") setMessage(`Selected ${asset.name}. Review the details, then confirm demolition.`);
-    else if (state.mode === "EDIT") setMessage(`Selected ${asset.name}. Tap a new location in the 3D property to move it.`);
+    else if (state.mode === "EDIT") setMessage(`Selected ${asset.name}. Manual movement is disabled; placement is controlled by the Building Planner.`);
     else setMessage(`${asset.name} · ${asset.ownership} · ${asset.status.replaceAll("_", " ")}`);
   }
 
@@ -243,8 +232,6 @@ export default function ConstructionStudio({ franchiseId }: Props) {
             mode={state.mode}
             placementMode={state.placementMode}
             placementRotation={placementRotation}
-            onBuild={() => { setMessage("Direct placement is disabled. Use the Building Planner proposal and approval."); }}
-            onMove={() => { setMessage("Manual movement is disabled. Request a new compliant location through the Building Planner."); }}
             onSelect={selectAsset}
           />
           ) : (
