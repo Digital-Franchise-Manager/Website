@@ -467,11 +467,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     scene.add(assetLayer);
     assetLayerRef.current = assetLayer;
 
-    const placementPlane = new THREE.Mesh(new THREE.PlaneGeometry(520, 420), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-    placementPlane.rotation.x = -Math.PI / 2;
-    placementPlane.position.y = 0.01;
-    scene.add(placementPlane);
-
     const preview = new THREE.Group();
     const previewMesh = new THREE.Mesh(
       new THREE.BoxGeometry(1, 1, 1),
@@ -513,7 +508,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
       pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const current = stateRef.current;
       const hits = raycaster.intersectObjects(assetLayer.children, true);
       const selected = hits.find(hit => {
         let object: THREE.Object3D | null = hit.object;
@@ -536,7 +530,6 @@ export default function ThreeConstructionViewport({ environmentId, state, select
     };
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("pointerleave", () => { preview.visible = false; });
 
     let documentVisible = !document.hidden;
     const animate = () => {
