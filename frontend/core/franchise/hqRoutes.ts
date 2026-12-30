@@ -47,7 +47,7 @@ export const FRANCHISE_HQ_ROUTES: readonly FranchiseHqRoute[] = [
   { id: "procurement", label: "Procurement", description: "Purchasing and supplier workflows", path: "/hq/procurement", status: "specified" },
   { id: "documents", label: "Document Management", description: "Controlled franchise documents", path: "/hq/documents", status: "specified" },
   { id: "departments", label: "Departments", description: "Department structure and operations", path: "/hq/departments", status: "specified" },
-  { id: "construction", label: "Construction & Projects", description: "Project planning and delivery", path: "/hq/construction", pattern: /^\/hq\/construction(?:\/[^/]+)?$/, status: "specified" },
+  { id: "construction", label: "Construction & Projects", description: "Interactive 3D precinct, facility construction and project development", path: "/hq/construction", pattern: /^\/hq\/construction(?:\/[^/]+)?$/, status: "implemented-preview" },
   { id: "competitions", label: "Competition Gateway", description: "Read-only competition access", path: "/hq/competitions", status: "specified" },
   { id: "administration", label: "System Administration", description: "Franchise-scoped administration", path: "/hq/administration", status: "specified" },
   { id: "strategy", label: "Executive Strategy", description: "Executive planning and strategy", path: "/hq/strategy", status: "specified" },
