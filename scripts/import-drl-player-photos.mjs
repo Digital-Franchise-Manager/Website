@@ -11,6 +11,7 @@ const COMPETITION = "DRL";
 const CONCURRENCY = 6;
 
 export function parseCsv(source) {
+  source = source.replace(/^\uFEFF/, "");
   const rows = [];
   let row = [], field = "", quoted = false;
   for (let i = 0; i < source.length; i += 1) {

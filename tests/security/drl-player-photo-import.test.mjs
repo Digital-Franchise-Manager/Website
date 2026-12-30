@@ -7,6 +7,11 @@ test("parses quoted CSV values and escaped quotes", () => {
   assert.equal(rows[0].last_name, 'O"Brien');
 });
 
+test("strips a UTF-8 BOM from the mapping CSV header", () => {
+  const rows = parseCsv("\uFEFFplayer_id,target_object_path,mime_type,sha256\n500002,players/500002.webp,image/webp,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n");
+  assert.equal(rows[0].player_id, "500002");
+});
+
 test("validates the player photo manifest structure", () => {
   const rows = [{
     player_id: "500002",
