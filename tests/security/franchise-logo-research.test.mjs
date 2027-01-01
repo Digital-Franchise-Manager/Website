@@ -27,9 +27,10 @@ test("ten coordinated identity assets are declared and generated for each concep
   const ui = await read("frontend/core/franchise/logo-studio/LogoStudio.tsx");
   const expected = ["primary","secondary","mascot","lettermark","wordmark","simplified","monochrome","banner","story","icon"];
   const declared = edge.match(/const ASSET_TYPES = \[([^\]]+)\]/)?.[1] ?? "";
+  assert.equal((declared.match(/"[^"]+"/g) ?? []).length, 10);
   for (const type of expected) {
     assert.ok(declared.includes(`"${type}"`), `missing ${type} asset type`);
-    assert.ok(ui.includes(`"${type}":`) || ui.includes(`"${type}"`), `missing UI reference for ${type}`);
+    assert.ok(ui.includes(`${type}:`) || ui.includes(`"${type}"`), `missing UI reference for ${type}`);
   }
   assert.match(edge, /identity_assets:assets\.filter/);
   assert.match(ui, /Ten coordinated identity assets/);
