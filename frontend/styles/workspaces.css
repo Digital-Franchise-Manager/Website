@@ -744,3 +744,18 @@
   .drl-player-card-stat > span { font-size: 6px; }
   .drl-player-card-stat > input { height: 19px; }
 }
+
+
+/* Stat value fields remain usable but have no visible box outline on the card. */
+.drl-player-card-stat > input {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.drl-player-card-stat > input:focus,
+.drl-player-card-stat > input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
