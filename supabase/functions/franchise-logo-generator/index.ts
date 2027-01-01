@@ -133,12 +133,19 @@ Deno.serve(async(req:Request):Promise<Response>=>{
   locality:safeText(rawContext.locality,120),heritage:safeText(rawContext.heritage,250)
  };
  if(!researchContext.country||!researchContext.sport||!researchContext.competition) return json(400,{error:"domestic_competition_context_required"});
- const badge=body.badge==="yes"?"yes":"no";
+ const logoType=safeText(body.primaryLogoType,32);
+ const allowedLogoTypes=new Set(["mascot-wordmark","mascot-wordmark-badge","lettermark-badge","lettermark"]);
+ if(!allowedLogoTypes.has(logoType)) return json(400,{error:"valid_primary_logo_type_required"});
+ const wordmarkPlacement=body.wordmarkPlacement==="above-mascot"?"above-mascot":"below-mascot";
+ const badgeShape=body.lettermarkBadgeShape==="circle"?"circle":"shield";
+ const lettermarkOrientation=["vertical","diagonal"].includes(String(body.lettermarkOrientation))?String(body.lettermarkOrientation):"horizontal";
+ const badge=logoType==="mascot-wordmark-badge"||logoType==="lettermark-badge"?"yes":"no";
  const requestedShape=safeText(body.shieldShape,24);
  const shape=SHAPES.has(requestedShape)?requestedShape:"classic";
- const mascot=body.mascotProminent==="yes"?"yes":"no";
+ const mascot="yes";
  const creativePrompt=safeText(body.prompt,900);
- const brief=buildResearchBrief(researchContext,creativePrompt);
+ const compositionNote="Primary logo type: "+logoType+". Wordmark placement: "+wordmarkPlacement+". Lettermark badge: "+badgeShape+". Lettermark orientation: "+lettermarkOrientation+". Unbadged mascot logos always place mascot above wordmark. Badge mascot logos place the wordmark "+wordmarkPlacement+" the mascot. Lettermark logos must show the full Primary Name and Secondary Name in addition to the initials or registered abbreviation. No metallic finishes.";
+ const brief=buildResearchBrief(researchContext,creativePrompt+" "+compositionNote);
  const userClient=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:authorization}}});
  const {data:userData,error:userError}=await userClient.auth.getUser(authorization.slice(7));
  if(userError||!userData.user||userData.user.is_anonymous) return json(401,{error:"authentication_required"});
