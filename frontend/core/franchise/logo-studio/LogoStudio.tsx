@@ -23,15 +23,24 @@ async function renderPngDataUrl(svgUrl:string,width:number,height:number):Promis
   const response=await fetch(svgUrl);
   if(!response.ok) throw new Error("Logo asset could not be read.");
   const svg=await response.text();
-  const bitmap=await createImageBitmap(new Blob([svg],{type:"image/svg+xml"}));
-  const canvas=document.createElement("canvas");
-  canvas.width=width;canvas.height=height;
-  const context=canvas.getContext("2d");
-  if(!context) { bitmap.close(); throw new Error("PNG rendering is unavailable."); }
-  context.clearRect(0,0,width,height);
-  context.drawImage(bitmap,0,0,width,height);
-  bitmap.close();
-  return canvas.toDataURL("image/png");
+  const svgUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  const image=new Image();
+  try {
+    await new Promise<void>((resolve,reject)=>{
+      image.onload=()=>resolve();
+      image.onerror=()=>reject(new Error("Logo preview could not be rendered."));
+      image.src=svgUrl;
+    });
+    const canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    const context=canvas.getContext("2d");
+    if(!context) throw new Error("PNG rendering is unavailable.");
+    context.clearRect(0,0,width,height);
+    context.drawImage(image,0,0,width,height);
+    return canvas.toDataURL("image/png");
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
 }
 
 export default function LogoStudio() {
