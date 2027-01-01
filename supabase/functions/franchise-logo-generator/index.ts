@@ -26,13 +26,12 @@ function safeInitials(name:string):string {
  return name.split(/\s+/).filter(Boolean).slice(0,4).map(word=>Array.from(word)[0]??"").join("").toUpperCase().slice(0,4);
 }
 function imageElement(imageBase64:string,x:number,y:number,width:number,height:number,filter=""):string {
- return `<image x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" ${filter? `filter="${filter}"`:""} href="data:image/png;base64,${imageBase64}"/>`;
+ return `<image x="${x}" y="${y}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid meet" ${filter? `style="filter:${filter}"`:""} href="data:image/png;base64,${imageBase64}"/>`;
 }
 function textElement(text:string,x:number,y:number,size:number,fill:string,maxWidth:number,anchor="middle"):string {
  return `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Arial,sans-serif" font-size="${size}" font-weight="900" fill="${fill}" textLength="${maxWidth}" lengthAdjust="spacingAndGlyphs">${xml(text)}</text>`;
 }
 function composeIdentityAsset(imageBase64:string,primaryName:string,secondaryName:string,primaryColour:string,secondaryColour:string,type:AssetType):AssetDefinition {
- const p=xml(primaryName.slice(0,60)),s=xml(secondaryName.slice(0,60));
  const initials=xml(safeInitials(secondaryName));
  let width=1024,height=1024,viewBox="0 0 1024 1024",body="";
  const names=(primaryY:number,secondaryY:number,primarySize=46,secondarySize=82,primaryFill=primaryColour,secondaryFill=secondaryColour,primaryWidth=850,secondaryWidth=900)=>
@@ -174,10 +173,12 @@ Deno.serve(async(req:Request):Promise<Response>=>{
     return {type:asset.type,path,width:asset.width,height:asset.height};
    }));
    const assets:Array<{type:string;path:string;width:number;height:number}>=[];
+   let uploadFailed=false;
    for(const result of uploads) {
     if(result.status==="fulfilled") { assets.push(result.value);paths.push(result.value.path); }
-    else throw new Error("logo_asset_storage_failed");
+    else uploadFailed=true;
    }
+   if(uploadFailed) throw new Error("logo_asset_storage_failed");
    const primary=assets.find(asset=>asset.type==="primary");
    if(!primary) throw new Error("primary_logo_asset_missing");
    concepts.push({
