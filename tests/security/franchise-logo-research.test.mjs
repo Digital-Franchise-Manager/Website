@@ -48,7 +48,7 @@ test("generated asset uploads remain private and server credentials are not retu
   const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
   assert.match(edge, /const BUCKET = "dfm-franchise-logos"/);
   assert.match(edge, /Deno\.env\.get\("CLOUDFLARE_API_TOKEN"\)/);
-  assert.match(edge, /storage\\.from\\(BUCKET\\)\\.upload/);
+  assert.ok(edge.includes("storage.from(BUCKET).upload"));
   assert.doesNotMatch(edge, /service_role|CLOUDFLARE_API_TOKEN.*json\(/i);
   assert.match(edge, /Promise\.allSettled/);
   assert.match(edge, /storage\.from\(BUCKET\)\.remove\(paths\)/);
