@@ -123,3 +123,15 @@ Required verification:
 10. Verify the franchise-onboarding function still rejects users with no selected logo.
 11. Perform Android and iOS responsive, keyboard and screen-reader checks.
 12. Do not deploy, apply migrations, alter production Supabase, or change Cloudflare configuration as part of these checks.
+
+
+## Official primary logo composition rules
+
+The Logo Studio offers exactly four primary logo types:
+
+1. **Mascot + Wordmark** — no enclosing badge. The mascot or visual feature is always above the wordmark. Primary Name appears underneath in smaller lettering; Secondary Name appears below it in larger lettering.
+2. **Mascot + Wordmark + Shaped Badge** — the mascot and full wordmark are contained within a shaped badge. The user chooses whether the wordmark is above or below the mascot.
+3. **Lettermark + Shaped Badge** — circular or shield-shaped badge, with horizontal, vertical or diagonal lettermark orientation. The full team name remains present. Circular badge typography places Primary Name along the upper 180-degree arc and Secondary Name along the lower 180-degree arc.
+4. **Lettermark** — standalone lettering without an enclosing badge. Primary Name and Secondary Name appear underneath the lettermark.
+
+Lettermark text defaults to the first letter of Primary Name plus the first letter of Secondary Name. The registered team abbreviation is an optional replacement, not additional lettering. Metallic finishes are prohibited. The AI derives an original mascot or visual feature from the registered team identity rather than requiring an animal-category selection.
