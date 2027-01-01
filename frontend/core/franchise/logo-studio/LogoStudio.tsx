@@ -48,6 +48,7 @@ export default function LogoStudio() {
   const metadata = user?.user_metadata ?? {};
   const primaryName = String(metadata.franchise_primary_name ?? "").trim();
   const secondaryName = String(metadata.franchise_secondary_name ?? "").trim();
+  const registeredAbbreviation = String(metadata.franchise_team_abbreviation ?? "").trim().toUpperCase();
   const primaryColour = String(metadata.franchise_primary_colour ?? "#173D2A");
   const secondaryColour = String(metadata.franchise_secondary_colour ?? "#B7F000");
   const tertiaryColour = String(metadata.franchise_tertiary_colour ?? "#FFFFFF");
@@ -57,9 +58,12 @@ export default function LogoStudio() {
   const [division,setDivision] = useState("");
   const [locality,setLocality] = useState("");
   const [heritage,setHeritage] = useState("");
-  const [hasShield,setHasShield] = useState<"yes"|"no">("yes");
+  const [primaryLogoType,setPrimaryLogoType] = useState<"mascot-wordmark"|"mascot-wordmark-badge"|"lettermark-badge"|"lettermark">("mascot-wordmark");
+  const [wordmarkPlacement,setWordmarkPlacement] = useState<"below-mascot"|"above-mascot">("below-mascot");
+  const [lettermarkBadgeShape,setLettermarkBadgeShape] = useState<"circle"|"shield">("shield");
   const [shieldShape,setShieldShape] = useState<string>("classic");
-  const [mascotProminent,setMascotProminent] = useState<"yes"|"no">("yes");
+  const [lettermarkOrientation,setLettermarkOrientation] = useState<"horizontal"|"vertical"|"diagonal">("horizontal");
+  const [useRegisteredAbbreviation,setUseRegisteredAbbreviation] = useState(false);
   const [prompt,setPrompt] = useState("");
   const [history,setHistory] = useState<History>({batches:[],selectedConceptId:null});
   const [loading,setLoading] = useState(false);
@@ -118,8 +122,8 @@ export default function LogoStudio() {
     try {
       const {data,error:invokeError}=await supabase.functions.invoke("franchise-logo-generator",{
         body:{
-          action:"generate",prompt:prompt.trim(),badge:hasShield,
-          shieldShape:hasShield==="yes"?shieldShape:null,mascotProminent,
+          action:"generate",prompt:prompt.trim(),primaryLogoType,wordmarkPlacement,
+          lettermarkBadgeShape,lettermarkOrientation,useRegisteredAbbreviation,
           researchContext:{
             country:country.trim(),sport:sport.trim(),competition:competition.trim(),
             division:division.trim(),locality:locality.trim(),heritage:heritage.trim()
@@ -177,10 +181,19 @@ export default function LogoStudio() {
           <label className="logo-research-wide">Local heritage and identity notes <textarea maxLength={500} rows={3} value={heritage} onChange={e=>setHeritage(e.target.value)} placeholder="Optional documented local history, landscape, community references or cultural consultation notes."/></label>
         </div>
       </fieldset>
-      <fieldset><legend>2. Does your franchise require a badge or shield?</legend><div className="logo-yes-no"><label className={hasShield==="yes"?"selected":""}><input type="radio" checked={hasShield==="yes"} onChange={()=>setHasShield("yes")}/>Yes</label><label className={hasShield==="no"?"selected":""}><input type="radio" checked={hasShield==="no"} onChange={()=>setHasShield("no")}/>No</label></div>
-      {hasShield==="yes"&&<div className="logo-shape-grid">{SHAPES.map(([value,label])=><label key={value} className={shieldShape===value?"selected":""}><input type="radio" name="shield-shape" checked={shieldShape===value} onChange={()=>setShieldShape(value)}/><span className={`logo-shape logo-shape-${value}`} aria-hidden="true"/><strong>{label}</strong></label>)}</div>}
-      {hasShield==="no"&&<p className="logo-rule-note">Use an open mascot or emblem composition with the primary franchise name above the larger secondary name.</p>}</fieldset>
-      <fieldset><legend>3. Should the mascot be prominent?</legend><div className="logo-yes-no"><label className={mascotProminent==="yes"?"selected":""}><input type="radio" checked={mascotProminent==="yes"} onChange={()=>setMascotProminent("yes")}/>Yes</label><label className={mascotProminent==="no"?"selected":""}><input type="radio" checked={mascotProminent==="no"} onChange={()=>setMascotProminent("no")}/>No</label></div></fieldset>
+      <fieldset className="logo-type-fieldset"><legend>2. Select your primary logo type</legend>
+        <p className="logo-fieldset-note">Choose one of the four official DFM primary logo compositions. The generator applies your registered team names and colours automatically.</p>
+        <div className="logo-type-options">
+          <label className={primaryLogoType==="mascot-wordmark"?"logo-type-option selected":"logo-type-option"}><input type="radio" name="primary-logo-type" checked={primaryLogoType==="mascot-wordmark"} onChange={()=>setPrimaryLogoType("mascot-wordmark")}/><span className="logo-type-number">01</span><strong>Mascot + Wordmark</strong><small>Mascot always above the wordmark. Primary Name smaller, Secondary Name larger underneath. No enclosing badge.</small></label>
+          <label className={primaryLogoType==="mascot-wordmark-badge"?"logo-type-option selected":"logo-type-option"}><input type="radio" name="primary-logo-type" checked={primaryLogoType==="mascot-wordmark-badge"} onChange={()=>setPrimaryLogoType("mascot-wordmark-badge")}/><span className="logo-type-number">02</span><strong>Mascot + Wordmark + Shaped Badge</strong><small>Full team name and mascot contained within a shaped badge.</small></label>
+          <label className={primaryLogoType==="lettermark-badge"?"logo-type-option selected":"logo-type-option"}><input type="radio" name="primary-logo-type" checked={primaryLogoType==="lettermark-badge"} onChange={()=>setPrimaryLogoType("lettermark-badge")}/><span className="logo-type-number">03</span><strong>Lettermark + Shaped Badge</strong><small>Prominent initials or registered abbreviation with the full team name integrated into the badge.</small></label>
+          <label className={primaryLogoType==="lettermark"?"logo-type-option selected":"logo-type-option"}><input type="radio" name="primary-logo-type" checked={primaryLogoType==="lettermark"} onChange={()=>setPrimaryLogoType("lettermark")}/><span className="logo-type-number">04</span><strong>Lettermark</strong><small>Standalone initials or registered abbreviation, with Primary Name and Secondary Name underneath. No enclosing badge.</small></label>
+        </div>
+        {primaryLogoType==="mascot-wordmark-badge"&&<div className="logo-composition-controls"><h4>Wordmark placement</h4><div className="logo-yes-no"><label className={wordmarkPlacement==="below-mascot"?"selected":""}><input type="radio" name="wordmark-placement" checked={wordmarkPlacement==="below-mascot"} onChange={()=>setWordmarkPlacement("below-mascot")}/>Wordmark below mascot</label><label className={wordmarkPlacement==="above-mascot"?"selected":""}><input type="radio" name="wordmark-placement" checked={wordmarkPlacement==="above-mascot"} onChange={()=>setWordmarkPlacement("above-mascot")}/>Wordmark above mascot</label></div><div className="logo-shape-grid">{SHAPES.map(([value,label])=><label key={value} className={shieldShape===value?"selected":""}><input type="radio" name="mascot-badge-shape" checked={shieldShape===value} onChange={()=>setShieldShape(value)}/><span className={`logo-shape logo-shape-${value}`} aria-hidden="true"/><strong>{label}</strong></label>)}</div></div>}
+        {primaryLogoType==="lettermark-badge"&&<div className="logo-composition-controls"><h4>Badge shape</h4><div className="logo-yes-no"><label className={lettermarkBadgeShape==="circle"?"selected":""}><input type="radio" name="lettermark-badge-shape" checked={lettermarkBadgeShape==="circle"} onChange={()=>setLettermarkBadgeShape("circle")}/>Circular badge</label><label className={lettermarkBadgeShape==="shield"?"selected":""}><input type="radio" name="lettermark-badge-shape" checked={lettermarkBadgeShape==="shield"} onChange={()=>setLettermarkBadgeShape("shield")}/>Shield-shaped badge</label></div><h4>Lettering orientation</h4><div className="logo-yes-no">{(["horizontal","vertical","diagonal"] as const).map(value=><label key={value} className={lettermarkOrientation===value?"selected":""}><input type="radio" name="lettermark-orientation" checked={lettermarkOrientation===value} onChange={()=>setLettermarkOrientation(value)}/>{value[0].toUpperCase()+value.slice(1)}</label>)}</div></div>}
+        {(primaryLogoType==="lettermark-badge"||primaryLogoType==="lettermark")&&<div className="logo-composition-controls"><h4>Lettermark text</h4><p className="logo-rule-note">Default initials are the first letters of the Primary Name and Secondary Name. You can use the registered team abbreviation instead{registeredAbbreviation? ` (${registeredAbbreviation})` : ""}.</p><label className="logo-abbreviation-choice"><input type="checkbox" checked={useRegisteredAbbreviation} disabled={!registeredAbbreviation} onChange={event=>setUseRegisteredAbbreviation(event.target.checked)}/>Use registered team abbreviation instead of initials{!registeredAbbreviation&&" (no registered abbreviation found in account metadata)"}</label></div>}
+      </fieldset>
+      <fieldset><legend>3. Mascot interpretation</legend><p className="logo-fieldset-note">The AI interprets your Primary and Secondary Names to create an original mascot or visual feature where appropriate. It may use an abstract, geographic, weather or heraldic feature when the team identity calls for one.</p></fieldset>
       <label className="logo-prompt-label">4. Creative direction <span>Optional</span><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} rows={4} maxLength={900} placeholder="Describe the mascot, personality, sporting elements, local identity, visual style or other details you would like explored…"/></label>
       <div className="logo-generation-footer"><div><strong>Generation allowance</strong><small>{attemptsUsed} of 3 generations used · {attemptsLeft} remaining</small><div className="logo-attempt-bars">{[1,2,3].map(n=><i key={n} className={n<=attemptsUsed?"used":""}/>)}</div></div><button className="primary-action" type="submit" disabled={!canGenerate}>{loading?"Generating nine concepts and identity assets…":attemptsUsed===0?"Generate 9 concepts":`Try again — 9 new concepts`}</button></div>
       {attemptsLeft===0&&<p className="logo-rule-note" role="status">All three generation attempts have been used. Select one concept to complete your franchise identity.</p>}
