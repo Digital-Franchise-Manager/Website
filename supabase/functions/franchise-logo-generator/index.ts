@@ -57,7 +57,7 @@ function composeIdentityAsset(imageBase64:string,primaryName:string,secondaryNam
    body=imageElement(imageBase64,160,160,704,704);
    break;
   case "monochrome":
-   body=imageElement(imageBase64,120,40,784,760,"grayscale(1)")+
+   body=imageElement(imageBase64,120,40,784,760,"grayscale(1) brightness(0)")+
      textElement(primaryName,512,850,46,"#111111",850)+textElement(secondaryName,512,960,82,"#111111",900);
    break;
   case "banner":
