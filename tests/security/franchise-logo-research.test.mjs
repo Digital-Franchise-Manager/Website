@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const root = new URL("../../", import.meta.url);
+const read = path => readFile(new URL(path, root), "utf8");
+
+test("Logo Studio requires domestic professional competition context", async () => {
+  const ui = await read("frontend/core/franchise/logo-studio/LogoStudio.tsx");
+  assert.match(ui, /Country <input required/);
+  assert.match(ui, /Sport <input required/);
+  assert.match(ui, /Domestic competition <input required/);
+  assert.match(ui, /researchContext:/);
+  assert.match(ui, /International representative teams, World Cups and Olympic teams are excluded/);
+});
+
+test("generation prompt excludes international identities and protected team imitation", async () => {
+  const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
+  assert.match(edge, /DOMESTIC PROFESSIONAL COMPETITION ONLY/);
+  assert.match(edge, /World Cup team, Olympic team/);
+  assert.match(edge, /Do not copy, trace, imitate or closely resemble any existing professional team logo/);
+  assert.match(edge, /Do not invent sacred or restricted symbols/);
+});
+
+test("ten coordinated identity assets are declared and generated for each concept", async () => {
+  const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
+  const ui = await read("frontend/core/franchise/logo-studio/LogoStudio.tsx");
+  const expected = ["primary","secondary","mascot","lettermark","wordmark","simplified","monochrome","banner","story","icon"];
+  const declared = edge.match(/const ASSET_TYPES = \[([^\]]+)\]/)?.[1] ?? "";
+  for (const type of expected) {
+    assert.ok(declared.includes(`"${type}"`), `missing ${type} asset type`);
+    assert.ok(ui.includes(`"${type}":`) || ui.includes(`"${type}"`), `missing UI reference for ${type}`);
+  }
+  assert.match(edge, /identity_assets:assets\.filter/);
+  assert.match(ui, /Ten coordinated identity assets/);
+});
+
+test("SVG assets use transparent canvases and browser previews are PNG", async () => {
+  const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
+  const ui = await read("frontend/core/franchise/logo-studio/LogoStudio.tsx");
+  assert.match(edge, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.doesNotMatch(edge, /<rect[^>]+fill="#ffffff"/i);
+  assert.match(ui, /canvas\.toDataURL\("image\/png"\)/);
+  assert.match(ui, /downloadPng\(asset:IdentityAsset\)/);
+});
+
+test("generated asset uploads remain private and server credentials are not returned", async () => {
+  const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
+  assert.match(edge, /const BUCKET = "dfm-franchise-logos"/);
+  assert.match(edge, /Deno\.env\.get\("CLOUDFLARE_API_TOKEN"\)/);
+  assert.match(edge, /createSignedUrl/);
+  assert.doesNotMatch(edge, /service_role|CLOUDFLARE_API_TOKEN.*json\(/i);
+  assert.match(edge, /Promise\.allSettled/);
+  assert.match(edge, /storage\.from\(BUCKET\)\.remove\(paths\)/);
+});
+
+test("research integration does not add a Supabase migration or production deployment", async () => {
+  const docs = await read("docs/features/dfm-ai-franchise-logo-generator.md");
+  assert.match(docs, /No new table, column, policy, bucket or migration is introduced/);
+  assert.match(docs, /Do not apply migrations, deploy the Edge Function/);
+  assert.match(docs, /Cloudflare configuration and production deployment are explicitly outside this change/);
+});
