@@ -19,6 +19,21 @@ const ASSET_LABELS:Record<string,string> = {
   monochrome:"One-colour mark", banner:"Banner logo", story:"Story logo", icon:"Icon logo"
 };
 
+async function renderPngDataUrl(svgUrl:string,width:number,height:number):Promise<string> {
+  const response=await fetch(svgUrl);
+  if(!response.ok) throw new Error("Logo asset could not be read.");
+  const svg=await response.text();
+  const bitmap=await createImageBitmap(new Blob([svg],{type:"image/svg+xml"}));
+  const canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d");
+  if(!context) { bitmap.close(); throw new Error("PNG rendering is unavailable."); }
+  context.clearRect(0,0,width,height);
+  context.drawImage(bitmap,0,0,width,height);
+  bitmap.close();
+  return canvas.toDataURL("image/png");
+}
+
 export default function LogoStudio() {
   const { user } = useAuth();
   const metadata = user?.user_metadata ?? {};
@@ -54,13 +69,17 @@ export default function LogoStudio() {
     const hydrated = await Promise.all(rows.map(async row => ({
       ...row,
       concepts:await Promise.all((row.concepts ?? []).map(async item=>{
-        const assetPaths = [{type:"primary",path:item.path,width:1024,height:1024},...(item.identity_assets ?? [])];
-        const signedAssets = await Promise.all(assetPaths.map(async asset=>{
-          const {data:signed,error:signError}=await client.storage.from("dfm-franchise-logos").createSignedUrl(asset.path,3600);
-          if(signError) throw signError;
-          return {...asset,path:signed.signedUrl};
-        }));
-        return {...item,path:signedAssets[0].path,identity_assets:signedAssets.slice(1)};
+        const {data:signed,error:signError}=await client.storage.from("dfm-franchise-logos").createSignedUrl(item.path,3600);
+        if(signError) throw signError;
+        const primaryPng=await renderPngDataUrl(signed.signedUrl,1024,1024);
+        const identityAssets=row.selected_concept_id===item.id
+          ? await Promise.all((item.identity_assets ?? []).map(async asset=>{
+              const {data:assetSigned,error:assetError}=await client.storage.from("dfm-franchise-logos").createSignedUrl(asset.path,3600);
+              if(assetError) throw assetError;
+              return {...asset,path:await renderPngDataUrl(assetSigned.signedUrl,asset.width,asset.height)};
+            }))
+          : [];
+        return {...item,path:primaryPng,identity_assets:[{type:"primary",path:primaryPng,width:1024,height:1024},...identityAssets]};
       }))
     })));
     const selected = hydrated.find(row=>row.selected_concept_id)?.selected_concept_id ?? null;
@@ -112,7 +131,7 @@ export default function LogoStudio() {
     try {
       const {error:selectError}=await supabase.rpc("dfm_select_franchise_logo",{p_concept_id:conceptId});
       if(selectError) throw selectError;
-      setHistory(current=>({...current,selectedConceptId:conceptId}));
+      await refresh();
     } catch {setError("The selected logo could not be saved. Please try again.");}
     finally {setSaving(false);}
   }
@@ -120,24 +139,15 @@ export default function LogoStudio() {
   async function downloadPng(asset:IdentityAsset) {
     try {
       const response=await fetch(asset.path);
-      if(!response.ok) throw new Error("Asset download failed.");
-      const blob=await response.blob();
-      const bitmap=await createImageBitmap(blob);
-      const canvas=document.createElement("canvas");
-      canvas.width=asset.width;canvas.height=asset.height;
-      const context=canvas.getContext("2d");
-      if(!context) throw new Error("PNG export is unavailable in this browser.");
-      context.clearRect(0,0,canvas.width,canvas.height);
-      context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      bitmap.close();
-      const png=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(new Error("PNG export failed.")),"image/png"));
+      if(!response.ok) throw new Error("PNG asset could not be read.");
+      const png=await response.blob();
       const url=URL.createObjectURL(png);
       const anchor=document.createElement("a");
       anchor.href=url;anchor.download=`dfm-${asset.type}.png`;
       document.body.appendChild(anchor);anchor.click();anchor.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setError("The transparent PNG export could not be created. Please reopen the asset and try again.");
+      setError("The transparent PNG export could not be downloaded. Please reopen the asset and try again.");
     }
   }
 
