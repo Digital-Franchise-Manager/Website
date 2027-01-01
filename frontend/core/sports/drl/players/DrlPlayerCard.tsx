@@ -30,6 +30,14 @@ export default function DrlPlayerCard({ player, selected, onSelect }: Props) {
           <span>{player.status}{player.isBye ? " · Bye" : ""}{player.isLocked ? " · Locked" : ""}</span>
           <strong>{player.price == null ? "Value unavailable" : `$${player.price.toLocaleString("en-AU")}`}</strong>
         </div>
+        <div className="drl-player-card-stats" aria-label="Player statistics">
+          {["AUD", "TPM", "EPC", "BE", "AVG", "MIN", "PTS", "GP", "POD", "TTI", "TTO", "PR"].map(stat => (
+            <label className="drl-player-card-stat" key={stat}>
+              <span>{stat}</span>
+              <input type="text" value="" readOnly aria-label={`${stat} value unavailable`} />
+            </label>
+          ))}
+        </div>
         <button type="button" className={selected ? "drl-player-card-action selected" : "drl-player-card-action"} disabled={selected || player.isLocked} onClick={() => onSelect(player)}>
           {selected ? "Selected" : player.isLocked ? "Locked" : "Select player"}
         </button>
