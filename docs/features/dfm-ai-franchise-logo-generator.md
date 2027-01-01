@@ -1,24 +1,27 @@
 # DFM Research-Integrated Franchise Logo Generator
 
-## Purpose and research basis
+## Research basis and implementation boundary
 
-The Logo Studio uses the *Sports Franchise Branding Encyclopedia — Revised Edition* (12 November 2026) as a design and production reference. The report is an editorial reference, not a formal certification standard or a live catalogue of team marks. Its recommendations are treated as professional design guidance, not universal laws.
+This integration applies the DFM *Software Engineering Research Report* dated 16 December 2026 to the existing franchise Logo Studio. The report is an engineering reference for DFM's React/Vite/TypeScript, Supabase, Cloudflare and GitHub architecture. It is not a sports-logo catalogue or a source of existing team artwork.
 
-The implementation applies these report principles:
+The implementation follows the report's recommendations that are applicable to this feature:
 
-- A sports identity is a controlled family of marks, not one isolated logo.
-- Begin with a brief covering sport, audience, competitive level, geography, local identity, intended uses and rights constraints.
-- Prioritise a recognisable silhouette, coherent shape language, optical balance, negative space and detail that survives small-size use.
-- Treat shield geometry, mascot archetypes, grids and typography as creative tools rather than mandatory formulas.
-- Distinguish the primary mark, secondary mark, mascot, lettermark, wordmark, simplified mark and one-colour mark.
-- Consider mobile, broadcast, jersey, cap, signage and licensing contexts separately.
-- Require human review for cultural suitability, trademark clearance and manufacturing readiness.
+- Keep the feature inside the existing modular monolith and its franchise bounded context; do not introduce a new microservice.
+- Keep the React UI typed, responsive and mobile-first.
+- Validate all request fields on the server; client validation is usability only.
+- Authenticate requests with Supabase JWT validation and use the authenticated user as the sole ownership source.
+- Keep Cloudflare credentials server-side and return only generic client errors.
+- Reuse the existing private Storage bucket, RLS policies and JSONB generation ledger rather than introducing an unapproved schema change.
+- Retain a per-user generation cap and serialized database reservation.
+- Add focused automated security and regression tests.
+- Keep all changes within the $0 AUD budget and stop rather than silently introducing paid services.
+- Protect `main`, work on a feature branch and require CI/review before any merge.
 
-The research reference is not copied into the prompt as a list of existing team logos. The generator uses the design principles above and asks for original artwork. It must not trace, imitate or closely reproduce an existing professional team's identity.
+The supplied report recommends temporal throttling for heavy endpoints and monitoring of request/error rates. The current database reservation already serializes each user's generation requests and limits successful batches to three. It does not implement a global or time-window Cloudflare WAF rule. Adding a durable temporal limiter or Cloudflare WAF configuration would require a separately approved database or Cloudflare change and is intentionally outside this source-only task.
 
-## Domestic competition scope
+## Domestic competition context
 
-Every generation request now requires:
+Every generation request requires:
 
 - Country.
 - Sport.
@@ -26,7 +29,7 @@ Every generation request now requires:
 
 Optional context includes division/tier, franchise home city or region, and local heritage notes. The generation prompt explicitly excludes national representative teams, international teams, World Cup teams, Olympic teams and international tournament identities.
 
-Local history and cultural information supplied by a user is treated as a design input, not as independently verified fact. The generator must not invent historical claims or sacred/restricted cultural motifs. Where Indigenous or community-associated references are proposed, appropriate consultation and permission must occur before commercial use.
+The domestic scope is supplied by the user. The feature does not claim to independently verify that a named competition is professional or domestic. Any later live research connector or verified competition registry would require its own evidence, data and security review.
 
 ## User experience
 
@@ -40,31 +43,53 @@ Local history and cultural information supplied by a user is treated as a design
 - A failed batch is marked failed and does not consume an allowance.
 - All successful batches remain visible and exactly one concept can be selected as the official logo.
 - Franchise onboarding continues to require one selected concept.
-- SVG source assets remain stored in the private bucket. The browser renders each approved asset to PNG for preview and individual download.
+- SVG source assets remain stored in the private bucket. The browser renders assets to PNG for preview and individual download.
+
+## Architecture and data flow
+
+The feature remains in the existing React 19/Vite/TypeScript frontend and existing Supabase Edge Function. It does not add a new backend service or change the domain boundary.
+
+1. The authenticated React client collects domestic competition context and sends a bounded request to the existing Edge Function.
+2. The Edge Function validates the request size, action, required context and allowed shield shape.
+3. The Edge Function validates the bearer token with Supabase Auth and obtains the authenticated user's registered franchise names and colours from the user record.
+4. The existing database reservation RPC serializes the user's generation request and enforces the existing three-successful-batch limit.
+5. The Edge Function calls Cloudflare Workers AI server-side and composes the returned artwork into ten SVG identity variants for each of nine concepts.
+6. Assets are uploaded to the existing private Storage bucket under the authenticated user's own folder.
+7. The existing completion RPC stores nine concept records in the existing JSONB field. Each record contains the primary asset path and an `identity_assets` array.
+8. The frontend obtains short-lived signed URLs for the authenticated user's assets, renders PNG previews locally and offers individual PNG downloads.
+
+The existing migration's completion function validates that exactly nine concepts are saved. The new asset variants are nested within each concept's existing JSONB object; no new table or column is required.
 
 ## Composition and output
 
-The image model is instructed to create isolated artwork without lettering, words, numbers, scenes, mockups or watermarks. The application applies the exact registered franchise names as SVG typography for applicable lockups. The primary name remains above the larger secondary name.
+The SVG canvas has no background rectangle. The image model is instructed to create isolated artwork without lettering, words, numbers, scenes, mockups or watermarks. The application applies the exact registered franchise names as SVG typography for applicable lockups. The primary name remains above the larger secondary name.
 
-The SVG canvas has no background rectangle. PNG export is rendered in the browser from the SVG source, preserving canvas transparency and any alpha transparency present in the generated artwork. Image models can still produce unwanted background pixels despite prompt instructions; generated artwork must therefore be visually inspected and rejected or corrected if it is not genuinely transparent. The application must not describe an opaque background as transparent.
+PNG rendering occurs in the browser. It preserves canvas transparency and any alpha transparency present in the generated artwork. Image models can still produce unwanted background pixels despite prompt instructions; generated artwork must therefore be visually inspected and rejected or corrected if it is not genuinely transparent. The application must not describe an opaque background as transparent.
 
-The ten assets are derived from each concept's artwork and use the registered palette. The wordmark, lettermark, mascot and simplified mark have intentionally different information density and application roles. The banner and story assets use landscape and portrait canvases respectively. The icon uses a reduced-detail square canvas.
+The ten assets are derived from each concept's artwork and use the registered palette. The banner and story assets use landscape and portrait canvases respectively. The icon uses a reduced square canvas. The generated assets are design previews and editable SVG masters, not certified print or embroidery production files.
 
-## Runtime configuration
+## Security controls
 
-The Supabase Edge Function `franchise-logo-generator` requires these server-side secrets:
+- User identity is obtained from the validated bearer token; the client cannot provide an owner ID.
+- Franchise names and palette values are read from the authenticated user record, not trusted from the request body.
+- Research context and creative prompt fields are length-limited and control characters are removed.
+- The Cloudflare token remains server-side and is never returned to the browser.
+- SVG text is XML-escaped and generated artwork is embedded as base64 image data rather than interpreted as executable markup.
+- Generated files remain in the existing private bucket and use the existing owner-scoped Storage policies.
+- The three-batch reservation is enforced by the existing database function, including its per-user advisory lock.
+- Errors returned to the client are generic; internal stack traces and provider credentials are not returned.
+- The request body has an 8 KiB limit and image payloads are size-checked before asset composition.
+- The feature does not add public asset URLs, new public endpoints or new credential-bearing frontend variables.
 
-- `CLOUDFLARE_ACCOUNT_ID`
-- `CLOUDFLARE_API_TOKEN` (Workers AI inference permission only)
-- `DFM_ALLOWED_ORIGIN` (the exact permitted frontend origin)
+## Mobile and accessibility
 
-Supabase supplies `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the Edge Function runtime. Never add the Cloudflare token to a `VITE_` variable or commit it to source control.
+The Logo Studio uses responsive grid layouts and reflows the research fields and identity assets for narrow screens. Inputs remain labelled, native form controls are used, and generated images receive descriptive alternative text. PNG rendering uses the browser's Image and Canvas APIs rather than relying on hover-only interaction.
 
-The model is Cloudflare Workers AI `@cf/black-forest-labs/flux-2-klein-4b`. The function calls the model server-side, uploads generated SVG assets into the private `dfm-franchise-logos` Storage bucket, and returns no public asset URLs. The browser receives short-lived signed URLs only for the authenticated owner's assets.
+The report calls for Android and iOS verification, keyboard navigation and screen-reader testing. Those device-level checks remain part of the required QA process and are not claimed as completed by a source review.
 
-## Cost and limits
+## Cost and infrastructure
 
-The generator keeps the existing nine inference calls per batch and three successful batches per user. It does not introduce a paid provider, paid plan upgrade or new external research service. Cloudflare free allocation limits still apply; when the free allocation is exhausted, generation may fail rather than silently moving the project to paid usage. Account-level free-tier availability must be checked by the project owner before any production activation.
+The feature does not introduce a paid provider, paid plan upgrade, new external research service or new infrastructure resource. Cloudflare Workers AI free allocation limits still apply; when the free allocation is exhausted, generation may fail rather than silently moving the project to paid usage.
 
 Each concept now has ten SVG compositions embedding the concept artwork. This increases private Storage use relative to the previous one-SVG-per-concept implementation. Monitor free-tier storage limits before enabling large-scale use. No production service or account setting is changed by this source-code integration.
 
@@ -72,33 +97,29 @@ Each concept now has ten SVG compositions embedding the concept artwork. This in
 
 The existing migration remains the schema source: `20261229000100_dfm_ai_franchise_logo_generator.sql`.
 
-The existing JSONB `concepts` field stores each concept's primary path and an `identity_assets` array. No new table, column, policy, bucket or migration is introduced by this integration. The existing bucket permits SVG objects; browser-side PNG exports are downloads and are not written back to Storage.
+No new table, column, policy, bucket or migration is introduced by this integration. The existing bucket permits SVG objects; browser-side PNG exports are downloads and are not written back to Storage.
 
 This repository has an existing Supabase migration-source reconciliation hold documented in `supabase/migrations/README.md`. Do not apply migrations, deploy the Edge Function, change secrets, or run a production migration push until that hold is resolved and separate production approval is obtained.
 
 Cloudflare configuration and production deployment are explicitly outside this change. The integration changes source code only.
 
-## Security and rights controls
+## GitHub and verification
 
-- User identity is obtained from the validated bearer token; the client cannot provide an owner ID.
-- Franchise names and palette values are read from the authenticated user record, not trusted from the request body.
-- Research context and creative prompt fields are length-limited and control characters are removed.
-- The Cloudflare token remains server-side.
-- SVG text is XML-escaped and generated artwork is embedded as base64 data rather than interpreted as executable markup.
-- Generated files remain in the private bucket and use owner-scoped Storage policies.
-- The design prompt forbids copying existing team marks, league marks, sponsors, uniforms, player likenesses and third-party artwork.
-- Trademark and cultural clearance are not automated. Human review is required before commercial release.
+The changes are isolated on `feat/dfm-logo-research-integration` and proposed in draft PR #154 against `main`. The branch is not merged. The PR is draft-only and no deployment workflow was triggered.
 
-## Verification checklist
+The report requires tests to actually execute and explicitly prohibits claiming a pass without a run. No GitHub Actions workflow run or commit status was returned for the branch/PR during this verification pass. Therefore the tests below are added but are not yet reported as passing.
 
-1. Run the repository frontend typecheck and production build.
-2. Run the security test suite, including the research integration tests.
-3. Verify that the UI requires country, sport and domestic competition.
-4. Verify that all ten identity asset types are generated and linked to each of the nine concepts.
-5. Verify the SVG roots contain no opaque background rectangle and the browser exports PNG.
-6. Inspect output alpha channels; reject concepts whose embedded artwork has an unwanted solid background.
+Required verification:
+
+1. Run `npm run typecheck`.
+2. Run `npm run build`.
+3. Run `npm run test:security`, including `tests/security/franchise-logo-research.test.mjs`.
+4. Verify that the UI requires country, sport and domestic competition.
+5. Verify that all ten identity asset types are generated and linked to each of the nine concepts.
+6. Verify the SVG roots contain no opaque background rectangle and browser PNG exports preserve alpha transparency.
 7. Verify failed partial uploads are removed and the generation reservation is released.
 8. Verify retries stop after three successful batches, including concurrent requests.
 9. Verify one user cannot list or sign another user's assets or select another user's concept.
 10. Verify the franchise-onboarding function still rejects users with no selected logo.
-11. Do not deploy, apply migrations, alter production Supabase, or change Cloudflare configuration as part of these checks.
+11. Perform Android and iOS responsive, keyboard and screen-reader checks.
+12. Do not deploy, apply migrations, alter production Supabase, or change Cloudflare configuration as part of these checks.
