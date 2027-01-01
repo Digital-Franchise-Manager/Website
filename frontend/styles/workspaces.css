@@ -584,3 +584,84 @@
 .drl-match-centre-boundary{margin:0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:9px;line-height:1.6}
 @media(max-width:760px){.drl-match-card-grid{grid-template-columns:1fr}.drl-match-centre-toolbar{grid-template-columns:1fr 1fr}.drl-match-centre-toolbar label:first-child{grid-column:1/-1}.drl-match-centre-toolbar button{grid-column:1/-1}}
 @media(max-width:640px){.drl-match-centre{padding:12px;background-image:linear-gradient(180deg,rgba(3,8,6,.72),rgba(3,8,6,.78) 52%,rgba(3,8,6,.9)),url("../assets/images/background/dfm_match_centre_portrait.jpg");background-position:center top}.drl-match-centre-hero{align-items:flex-start;flex-direction:column}.drl-match-centre-toolbar{grid-template-columns:1fr}.drl-match-centre-toolbar label:first-child,.drl-match-centre-toolbar button{grid-column:auto}.drl-match-card{padding:12px}.drl-match-card-teams{gap:6px}.drl-match-card-teams strong{font-size:10px}.drl-match-score{gap:4px;font-size:18px}.drl-match-card-footer{align-items:flex-start;flex-direction:column}}
+
+/* DFM master player-card silhouette — traced from the supplied 864 × 1152 px reference. */
+.drl-player-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.drl-player-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 270px;
+  aspect-ratio: 864 / 1152;
+  margin-inline: auto;
+  color: #080b08;
+}
+.drl-player-card-shape {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.drl-player-card-outline {
+  fill: #bff5e7;
+  stroke: #b7f000;
+  stroke-width: 9;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.drl-player-card-content {
+  position: absolute;
+  inset: 3.5% 11% 4.5%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 4% 2% 2%;
+  text-align: center;
+}
+.drl-player-card-crest {
+  display: grid;
+  place-items: center;
+  width: 34%;
+  aspect-ratio: 1;
+  border: 2px solid #080b08;
+  border-radius: 42% 42% 48% 48%;
+  background: #a8e6cf;
+  color: #080b08;
+  font-size: clamp(13px, 2vw, 20px);
+  font-weight: 900;
+  letter-spacing: -.08em;
+}
+.drl-player-card-photo {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  min-height: 0;
+  flex: 1 1 auto;
+  margin-top: 5%;
+  overflow: hidden;
+  background: linear-gradient(145deg, rgba(8,11,8,.12), rgba(8,11,8,.02));
+  color: #080b08;
+  font-size: clamp(25px, 5vw, 44px);
+  font-weight: 850;
+}
+.drl-player-card-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.drl-player-card-identity { display: grid; gap: 3px; width: 100%; margin-top: 4%; }
+.drl-player-card-identity strong { overflow-wrap: anywhere; font-size: clamp(11px, 1.4vw, 15px); line-height: 1.1; font-weight: 900; }
+.drl-player-card-identity span { font-size: clamp(9px, 1.1vw, 11px); font-weight: 750; }
+.drl-player-card-identity small { font-size: clamp(8px, 1vw, 10px); font-weight: 700; }
+.drl-player-card-meta { display: flex; justify-content: space-between; gap: 5px; width: 100%; margin-top: 5%; font-size: clamp(8px, 1vw, 10px); font-weight: 750; }
+.drl-player-card-action { width: 100%; min-height: 30px; margin-top: 5%; border: 1px solid #080b08; border-radius: 4px; background: #080b08; color: #fff; font-size: 10px; font-weight: 800; }
+.drl-player-card-action.selected { border-color: #557a38; background: #557a38; }
+.drl-player-card-action:disabled { cursor: not-allowed; opacity: .72; }
+@media (max-width: 520px) {
+  .drl-player-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .drl-player-card-content { inset-inline: 10%; }
+}
