@@ -15,7 +15,7 @@ export default function DrlPlayerCard({ player, selected, onSelect }: Props) {
         <path className="drl-player-card-outline" d={MASTER_CARD_PATH} />
       </svg>
       <div className="drl-player-card-content">
-        <div className="drl-player-card-crest" aria-hidden="true">DRL</div>
+        <img className="drl-player-card-crest" src="/assets/images/identity/drl_main_logo.jpg" alt="Digital Rugby League crest" />
         <div className="drl-player-card-photo">
           {player.photoUrl
             ? <img src={player.photoUrl} alt="" loading="lazy" referrerPolicy="no-referrer" />
