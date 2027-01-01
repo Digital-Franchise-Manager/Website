@@ -19,17 +19,17 @@ const ASSET_LABELS:Record<string,string> = {
   monochrome:"One-colour mark", banner:"Banner logo", story:"Story logo", icon:"Icon logo"
 };
 
-async function renderPngDataUrl(svgUrl:string,width:number,height:number):Promise<string> {
-  const response=await fetch(svgUrl);
+async function renderPngDataUrl(signedUrl:string,width:number,height:number):Promise<string> {
+  const response=await fetch(signedUrl);
   if(!response.ok) throw new Error("Logo asset could not be read.");
   const svg=await response.text();
-  const svgUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  const objectUrl=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
   const image=new Image();
   try {
     await new Promise<void>((resolve,reject)=>{
       image.onload=()=>resolve();
       image.onerror=()=>reject(new Error("Logo preview could not be rendered."));
-      image.src=svgUrl;
+      image.src=objectUrl;
     });
     const canvas=document.createElement("canvas");
     canvas.width=width;canvas.height=height;
@@ -39,7 +39,7 @@ async function renderPngDataUrl(svgUrl:string,width:number,height:number):Promis
     context.drawImage(image,0,0,width,height);
     return canvas.toDataURL("image/png");
   } finally {
-    URL.revokeObjectURL(svgUrl);
+    URL.revokeObjectURL(objectUrl);
   }
 }
 
