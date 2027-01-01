@@ -665,3 +665,97 @@
   .drl-player-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .drl-player-card-content { inset-inline: 10%; }
 }
+
+
+/* Official DRL crest: miniature, proportionally scaled and centred above the player portrait. */
+.drl-player-card-crest {
+  display: block;
+  flex: 0 0 auto;
+  width: 18%;
+  max-width: 46px;
+  height: auto;
+  aspect-ratio: 1166 / 1390;
+  object-fit: contain;
+  margin: 0 auto 3.5%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  /* Suppress the source image's black field against the white card while retaining its artwork. */
+  mix-blend-mode: screen;
+  filter: grayscale(1) brightness(1.35) contrast(.78);
+}
+
+
+/* Clean DFM base player card: no decorative artwork; compact stat labels above value fields. */
+.drl-player-card-outline {
+  fill: #ffffff;
+  stroke: #ffffff;
+  stroke-width: 14;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.drl-player-card-content {
+  color: #080b08;
+}
+.drl-player-card-crest {
+  width: 15%;
+  max-width: 38px;
+  margin-bottom: 3%;
+}
+.drl-player-card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px 6px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 5%;
+}
+.drl-player-card-stat {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+}
+.drl-player-card-stat > span {
+  overflow: hidden;
+  color: #080b08;
+  font-size: clamp(6px, .65vw, 8px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: .015em;
+  text-align: center;
+  white-space: nowrap;
+}
+.drl-player-card-stat > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 2px 3px;
+  border: 1px solid rgba(8,11,8,.32);
+  border-radius: 3px;
+  background: #ffffff;
+  color: #080b08;
+  font: 700 9px/1 var(--font-sans);
+  text-align: center;
+}
+@media (max-width: 520px) {
+  .drl-player-card-stat > span { font-size: 6px; }
+  .drl-player-card-stat > input { height: 19px; }
+}
+
+
+/* Stat value fields remain usable but have no visible box outline on the card. */
+.drl-player-card-stat > input {
+  border: 0;
+  outline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.drl-player-card-stat > input:focus,
+.drl-player-card-stat > input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
