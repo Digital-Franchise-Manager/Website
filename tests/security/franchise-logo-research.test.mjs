@@ -86,3 +86,19 @@ test("research integration does not add a Supabase migration or production deplo
   assert.match(docs, /Do not apply migrations, deploy the Edge Function/);
   assert.match(docs, /Cloudflare configuration and production deployment are explicitly outside this change/);
 });
+
+test("primary logo type selection and composition rules are explicit", async () => {
+  const ui = await read("frontend/core/franchise/logo-studio/LogoStudio.tsx");
+  const edge = await read("supabase/functions/franchise-logo-generator/index.ts");
+  for (const type of ["mascot-wordmark", "mascot-wordmark-badge", "lettermark-badge", "lettermark"]) {
+    assert.ok(ui.includes(type), `UI is missing ${type}`);
+    assert.ok(edge.includes(type), `server is missing ${type}`);
+  }
+  assert.match(ui, /Wordmark below mascot/);
+  assert.match(ui, /Wordmark above mascot/);
+  assert.match(ui, /Circular badge/);
+  assert.match(ui, /Shield-shaped badge/);
+  assert.match(ui, /Use registered team abbreviation/);
+  assert.match(edge, /valid_primary_logo_type_required/);
+  assert.match(edge, /Lettermark logos must show the full Primary Name and Secondary Name/);
+});
