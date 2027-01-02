@@ -12,7 +12,7 @@ export interface DrlPlayer {
   readonly isBye: boolean;
   readonly isLocked: boolean;
   readonly photoUrl: string | null;
-  readonly profileUrl: string | null;
+  readonly profileUrl: string | null;\n  /** Career NRL appearances used to select the eight player-card artwork tiers. */\n  readonly nrlGamesPlayed?: number | null;
   /** Optional identity assets supplied by an enriched player catalogue. */
   readonly clubLogoUrl?: string | null;
   readonly stateOfOriginLogoUrl?: string | null;

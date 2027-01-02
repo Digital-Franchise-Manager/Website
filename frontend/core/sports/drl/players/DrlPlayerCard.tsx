@@ -21,14 +21,14 @@ export default function DrlPlayerCard({ player, selected, onSelect }: Props) {
   const primaryPosition = player.primaryPosition ?? player.positions[0] ?? "—";
   const secondaryPosition = player.secondaryPosition ?? player.positions.find(position => position !== primaryPosition);
   const available = player.availability === "available" || player.status.toLowerCase() === "playing";
-  const availabilityLabel = player.availabilityLabel ?? (player.isLocked ? "Locked" : player.isBye ? "Bye" : available ? "Available" : player.status);
+  const availabilityLabel = player.availabilityLabel ?? (player.isLocked ? "Locked" : player.isBye ? "Bye" : available ? "Available" : player.status);\n  const games = player.nrlGamesPlayed;\n  const tier = games == null ? "unclassified" : games <= 1 ? "rookie" : games <= 49 ? "prospect" : games <= 99 ? "contender" : games <= 149 ? "established" : games <= 199 ? "veteran" : games <= 249 ? "champion" : games <= 299 ? "icon" : "legend";
 
   return (
-    <article className={`drl-player-card${selected ? " is-selected" : ""}`} aria-label={`${player.name} player card`}>
-      <svg className="drl-player-card-shape" viewBox="0 0 864 1152" preserveAspectRatio="none" aria-hidden="true">
+    <article className={`drl-player-card drl-player-card--${tier}${selected ? " is-selected" : ""}`} aria-label={`${player.name} player card`}>
+      <svg className="drl-player-card-shape" viewBox="0 0 864 1152" preserveAspectRatio="none" aria-hidden="true">\n        <defs><linearGradient id="dfm-card-mint-lime-gradient" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stopColor="#45e0c1"/><stop offset="48%" stopColor="#a9ef22"/><stop offset="100%" stopColor="#48e3bd"/></linearGradient></defs>
         <path className="drl-player-card-outline" d={MASTER_CARD_PATH} />
       </svg>
-      <div className="drl-player-card-content">
+      <div className="drl-player-card-artwork" aria-hidden="true" />\n      <div className="drl-player-card-content">
         <img className="drl-player-card-crest" src="/assets/images/identity/drl_main_logo.jpg" alt="Digital Rugby League crest" />
 
         <div className="drl-player-card-identity">
