@@ -52,7 +52,7 @@ function AuthenticatedWorkspace({ userId }: { userId: string }) {
   function navigatePath(nextPath: string) {
     const normalised = normaliseAppPath(nextPath);
     if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
-    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
+    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "drl");
   }
   function navigate(section: AppSection) {
     navigatePath(sectionPaths[section]);
