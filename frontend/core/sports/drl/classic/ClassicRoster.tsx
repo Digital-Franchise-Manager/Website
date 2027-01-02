@@ -37,12 +37,12 @@ function EmptySlotCard({ label, player, selected, onClick, onRemove }: EmptySlot
 }
 
 const STARTER_ROWS = [
-  { id: "back-three", slotIds: ["starter-WFB-1", "starter-WFB-2", "starter-WFB-3"] },
-  { id: "centres", slotIds: ["starter-CTR-1", "starter-CTR-2"] },
-  { id: "halves", slotIds: ["starter-HLF-1", "starter-HLF-2"] },
-  { id: "edges", slotIds: ["starter-EDG-1", "starter-EDG-2"] },
-  { id: "middles", slotIds: ["starter-MID-1", "starter-MID-2", "starter-MID-3"] },
   { id: "hooker", slotIds: ["starter-HOK-1"] },
+  { id: "middles", slotIds: ["starter-MID-1", "starter-MID-2", "starter-MID-3"] },
+  { id: "edges", slotIds: ["starter-EDG-1", "starter-EDG-2"] },
+  { id: "halves", slotIds: ["starter-HLF-1", "starter-HLF-2"] },
+  { id: "centres", slotIds: ["starter-CTR-1", "starter-CTR-2"] },
+  { id: "back-three", slotIds: ["starter-WFB-1", "starter-WFB-2", "starter-WFB-3"] },
 ] as const;
 
 export default function ClassicRoster() {
