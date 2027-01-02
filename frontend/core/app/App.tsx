@@ -52,7 +52,7 @@ function AuthenticatedWorkspace({ userId }: { userId: string }) {
   function navigatePath(nextPath: string) {
     const normalised = normaliseAppPath(nextPath);
     if (window.location.pathname !== normalised) window.history.pushState({}, "", normalised);
-    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "overview");
+    setActivePath(normalised); setActiveSection(sectionFromPath(normalised) ?? "drl");
   }
   function navigate(section: AppSection) {
     navigatePath(sectionPaths[section]);
@@ -76,7 +76,7 @@ function AuthenticatedWorkspace({ userId }: { userId: string }) {
         <div className="topbar-heading"><button className="brand-lockup brand-home-button" type="button" onClick={() => navigate("drl")} aria-label="Return to DFM mode selector"><span className="brand-mark">DFM</span><span className="brand-name">DIGITAL FRANCHISE MANAGER</span></button><div className="topbar-title-group"><p className="breadcrumb">{breadcrumb}</p><h1>{pageTitle}</h1></div></div>
         <div className="topbar-meta"><span className="environment-label">LOCAL PREVIEW</span><span className="context-label"><span className="context-indicator" />{activeContext}</span><button className="avatar-button" type="button" aria-label="Open account" onClick={() => navigate("account")}>◉</button></div>
       </header>
-      {!routeImplemented ? <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title"><p className="eyebrow">DFM v3.0 ROUTE</p><h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2><p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p><p className="footnote">Local preview — no live workflow or data operation is available at this destination.</p><button className="secondary-action" type="button" onClick={() => navigate("overview")}>Return to DFM overview</button></section> : null}
+      {!routeImplemented ? <section className="page-content route-placeholder" aria-labelledby="route-placeholder-title"><p className="eyebrow">DFM v3.0 ROUTE</p><h2 id="route-placeholder-title">This workspace is specified, but not implemented yet.</h2><p className="intro-copy">The route <code>{activePath}</code> is part of the DFM-WAS-001 architecture target. Its production workflow, server contracts and permissions must be implemented and verified before it is presented as operational.</p><p className="footnote">Local preview — no live workflow or data operation is available at this destination.</p><button className="secondary-action" type="button" onClick={() => navigate("drl")}>Return to DFM mode selector</button></section> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "logo-studio" ? <ProtectedRoute><LogoStudio /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "stat-centre" ? <ProtectedRoute><StatCentre /></ProtectedRoute> : null}
       {routeImplemented && activeSection === "franchise" && hqRoute?.id === "construction" ? <ProtectedRoute><section className="page-content"><ConstructionStudio franchiseId={userId} /></section></ProtectedRoute> : null}
