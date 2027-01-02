@@ -13,6 +13,16 @@ export interface DrlPlayer {
   readonly isLocked: boolean;
   readonly photoUrl: string | null;
   readonly profileUrl: string | null;
+  /** Optional identity assets supplied by an enriched player catalogue. */
+  readonly clubLogoUrl?: string | null;
+  readonly stateOfOriginLogoUrl?: string | null;
+  readonly rlwcSideLogoUrl?: string | null;
+  readonly overallSkillLevel?: number | null;
+  readonly primaryPosition?: string | null;
+  readonly secondaryPosition?: string | null;
+  readonly isCaptain?: boolean;
+  readonly availability?: "available" | "injured" | "suspended" | "unavailable" | "bye" | null;
+  readonly availabilityLabel?: string | null;
 }
 export interface DrlPlayerCatalogue {
   readonly players: readonly DrlPlayer[];
