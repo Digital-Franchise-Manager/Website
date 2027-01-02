@@ -9,45 +9,42 @@ const EMPTY_CARD_PATH = "M 400.6 19 C 342 19 262 40 191 78 L 157 98 C 150 125 13
 
 type EmptySlotCardProps = {
   label: string;
-  playerId: string;
+  player?: DrlPlayer;
   selected: boolean;
   onClick: () => void;
 };
 
-function EmptySlotCard({ label, playerId, selected, onClick }: EmptySlotCardProps) {
+function EmptySlotCard({ label, player, selected, onClick }: EmptySlotCardProps) {
   return (
     <button
       type="button"
-      className={`roster-slot-card${selected ? " roster-slot-card-active" : ""}${playerId ? " roster-slot-card-filled" : ""}`}
-      aria-label={playerId ? `${label}: ${playerId}. Select to change active slot` : `Select empty ${label} position`}
+      className={`roster-slot-card${selected ? " roster-slot-card-active" : ""}${player ? " roster-slot-card-filled" : ""}`}
+      aria-label={player ? `${label}: ${player.name}. Select to change player` : `Select empty ${label} position`}
       aria-pressed={selected}
       onClick={onClick}
     >
       <svg className="roster-slot-card-shape" viewBox="0 0 864 1152" preserveAspectRatio="none" aria-hidden="true">
         <path d={EMPTY_CARD_PATH} />
       </svg>
-      <span className="roster-slot-card-plus" aria-hidden="true">{playerId ? "✓" : "+"}</span>
       <span className="roster-slot-card-label">{label}</span>
-      {playerId && <span className="roster-slot-card-player">{playerId}</span>}
+      {player?.photoUrl ? <img className="roster-slot-card-photo" src={player.photoUrl} alt="" loading="lazy" /> : null}
+      {player ? (
+        <span className="roster-slot-card-player">{player.name}</span>
+      ) : (
+        <span className="roster-slot-card-plus" aria-hidden="true">+</span>
+      )}
     </button>
   );
 }
 
-export default function ClassicRoster() {
-  const [entries, setEntries] = useState<RosterEntry[]>(() => createRosterSlots(true));
-  const [activeSlotId, setActiveSlotId] = useState<string | null>("starter-HOK-1");
-  const validation = useMemo(() => validateRosterDraft(entries, "classic"), [entries]);
-  const coachAdvice = useMemo(() => getAssistantCoachAdvice(entries, "classic"), [entries]);
-
-  function update(id: string, field: "playerId" | "position", value: string) {
-    setEntries(current => current.map(entry => entry.id === id ? { ...entry, [field]: value } as RosterEntry : entry));
-  }
-
-  function assignPlayer(player: DrlPlayer) {
-    if (entries.some(entry => entry.playerId === player.id)) return;
-    const target = entries.find(entry => entry.id === activeSlotId && !entry.playerId.trim())
-      ?? entries.find(entry => !entry.playerId.trim());
-    if (!target) return;
-    setEntries(current => current.map(entry => entry.id === target.id ? { ...entry, playerId: player.id } as RosterEntry : entry));
-    setActiveSlotId(null);
-  }
+const STARTER_ROWS: readonly { id: string; slotIds: readonly string[] }[] = [
+  { id: "back-three", slotIds: ["starter-WFB-1", "starter-WFB-2", "starter-WFB-3"] },
+  { id: "centres", slotIds: ["starter-CTR-1", "starter-CTR-2"] },
+  { id: "halves", slotIds: ["starter-HLF-1", "starter-HLF-2"] },
+  { id: "edges", slotIds: ["starter-EDG-1", "starter-EDG-2"] },
+  { id: "middles", slotIds: ["starter-MID-1", "starter-MID-2", "starter-MID-3"] },
+  { id: "hooker", slotIds: ["starter-HOK-1"] },
+];  const starterRows = STARTER_ROWS.map(row => ({
+    ...row,
+    entries: row.slotIds.map(id => starters.find(entry => entry.id === id)).filter((entry): entry is RosterEntry => Boolean(entry)),
+  }));
