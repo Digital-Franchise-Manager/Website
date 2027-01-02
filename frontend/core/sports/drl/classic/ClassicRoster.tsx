@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createRosterSlots, type DrlPosition, type RosterEntry } from "../roster/roster.types";
+import { createRosterSlots, type RosterEntry } from "../roster/roster.types";
 import { validateRosterDraft } from "../roster/roster.service";
 import { getAssistantCoachAdvice } from "../roster/assistant-coach.service";
 import PlayerPool from "../players/PlayerPool";
