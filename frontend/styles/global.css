@@ -392,7 +392,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 }
 .roster-slot-card:hover { filter: brightness(1.2); transform: translateY(-2px); }
 .roster-slot-card:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
-.roster-slot-card-shape { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.roster-slot-card-shape { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: .4; }
 .roster-slot-card-shape path {
   fill: rgba(255,255,255,.4);
   fill-opacity: .4;
